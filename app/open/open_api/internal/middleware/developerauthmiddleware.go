@@ -32,10 +32,8 @@ import (
 )
 
 // DeveloperAuthMiddleware 由 .api 的 `middleware: DeveloperAuth` 声明接线。
-// 合并了旧 DeveloperAuthMiddleware（验 Portal JWT）与 RequireDeveloperMiddleware
-//（校验身份存在）两段职责：验签得出 UserID 后把结构化身份写进 context，
-// 任何一步拿不到用户身份都直接 401。logic 统一通过 identity.UserID(ctx) 读取，
-// 不再信任请求头里的 Beaver-User-Id。
+// 验签得出 UserID 后把结构化身份写进 context，拿不到用户身份直接 401。
+// logic 统一通过 identity.UserID(ctx) 读取身份，不信任请求头。
 type DeveloperAuthMiddleware struct {
 	secretKey string
 }

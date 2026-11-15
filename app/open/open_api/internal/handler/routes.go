@@ -31,11 +31,11 @@ import (
 	oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth"
 	oauth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_public"
 	oauth_secret "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_secret"
-	portal_app "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal_app"
-	portal_auth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal_auth_public"
-	portal_bot "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal_bot"
-	portal_digital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal_digital"
-	portal_oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal_oauth"
+	portalapp "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/app"
+	portalauth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/auth_public"
+	portalbot "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/bot"
+	portaldigital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/digital"
+	portaloauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/oauth"
 	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/ws"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 
@@ -193,50 +193,50 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 创建 OAuth 应用
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/app/v1/create",
-					Handler: portal_app.CreateAppHandler(serverCtx),
+					Path:    "/api/developer/app/v1/create",
+					Handler: portalapp.CreateAppHandler(serverCtx),
 				},
 				{
 					// 删除应用
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/app/v1/delete",
-					Handler: portal_app.DeleteAppHandler(serverCtx),
+					Path:    "/api/developer/app/v1/delete",
+					Handler: portalapp.DeleteAppHandler(serverCtx),
 				},
 				{
 					// 获取应用详情
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/app/v1/detail",
-					Handler: portal_app.GetAppDetailHandler(serverCtx),
+					Path:    "/api/developer/app/v1/detail",
+					Handler: portalapp.GetAppDetailHandler(serverCtx),
 				},
 				{
 					// 获取应用列表
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/app/v1/list",
-					Handler: portal_app.GetAppListHandler(serverCtx),
+					Path:    "/api/developer/app/v1/list",
+					Handler: portalapp.GetAppListHandler(serverCtx),
 				},
 				{
 					// 重置应用密钥
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/app/v1/reset_secret",
-					Handler: portal_app.ResetAppSecretHandler(serverCtx),
+					Path:    "/api/developer/app/v1/reset_secret",
+					Handler: portalapp.ResetAppSecretHandler(serverCtx),
 				},
 				{
 					// 获取应用权限列表
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/app/v1/scopes",
-					Handler: portal_app.GetAppScopesHandler(serverCtx),
+					Path:    "/api/developer/app/v1/scopes",
+					Handler: portalapp.GetAppScopesHandler(serverCtx),
 				},
 				{
 					// 更新应用权限
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/app/v1/scopes/update",
-					Handler: portal_app.UpdateAppScopesHandler(serverCtx),
+					Path:    "/api/developer/app/v1/scopes/update",
+					Handler: portalapp.UpdateAppScopesHandler(serverCtx),
 				},
 				{
 					// 更新应用
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/app/v1/update",
-					Handler: portal_app.UpdateAppHandler(serverCtx),
+					Path:    "/api/developer/app/v1/update",
+					Handler: portalapp.UpdateAppHandler(serverCtx),
 				},
 			}...,
 		),
@@ -247,14 +247,14 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 开发者 Portal 登录
 				Method:  http.MethodPost,
-				Path:    "/api/open_portal/auth_public/v1/login",
-				Handler: portal_auth_public.LoginHandler(serverCtx),
+				Path:    "/api/developer/auth_public/v1/login",
+				Handler: portalauth_public.LoginHandler(serverCtx),
 			},
 			{
 				// OAuth 授权码登录
 				Method:  http.MethodPost,
-				Path:    "/api/open_portal/auth_public/v1/oauth_login",
-				Handler: portal_auth_public.OAuthLoginHandler(serverCtx),
+				Path:    "/api/developer/auth_public/v1/oauth_login",
+				Handler: portalauth_public.OAuthLoginHandler(serverCtx),
 			},
 		},
 	)
@@ -266,50 +266,50 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 设置机器人管理员
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/admins/set",
-					Handler: portal_bot.SetBotAdminsHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/admins/set",
+					Handler: portalbot.SetBotAdminsHandler(serverCtx),
 				},
 				{
 					// 创建群通知机器人
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/create",
-					Handler: portal_bot.CreateBotHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/create",
+					Handler: portalbot.CreateBotHandler(serverCtx),
 				},
 				{
 					// 删除机器人
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/delete",
-					Handler: portal_bot.DeleteBotHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/delete",
+					Handler: portalbot.DeleteBotHandler(serverCtx),
 				},
 				{
 					// 机器人详情
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/bot/v1/detail",
-					Handler: portal_bot.GetBotDetailHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/detail",
+					Handler: portalbot.GetBotDetailHandler(serverCtx),
 				},
 				{
 					// 机器人列表
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/bot/v1/list",
-					Handler: portal_bot.ListBotHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/list",
+					Handler: portalbot.ListBotHandler(serverCtx),
 				},
 				{
 					// 重置加签密钥
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/reset_secret",
-					Handler: portal_bot.ResetBotSecretHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/reset_secret",
+					Handler: portalbot.ResetBotSecretHandler(serverCtx),
 				},
 				{
 					// 更新机器人
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/update",
-					Handler: portal_bot.UpdateBotHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/update",
+					Handler: portalbot.UpdateBotHandler(serverCtx),
 				},
 				{
 					// 设置机器人可见用户（partial）
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/bot/v1/viewers/set",
-					Handler: portal_bot.SetBotViewersHandler(serverCtx),
+					Path:    "/api/developer/bot/v1/viewers/set",
+					Handler: portalbot.SetBotViewersHandler(serverCtx),
 				},
 			}...,
 		),
@@ -322,140 +322,140 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 设置数字伙伴管理员
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/admins/set",
-					Handler: portal_digital.SetDigitalAdminsHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/admins/set",
+					Handler: portaldigital.SetDigitalAdminsHandler(serverCtx),
 				},
 				{
 					// 获取数字伙伴编排配置
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/config/get",
-					Handler: portal_digital.GetDigitalConfigHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/config/get",
+					Handler: portaldigital.GetDigitalConfigHandler(serverCtx),
 				},
 				{
 					// 保存数字伙伴编排配置
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/config/save",
-					Handler: portal_digital.SaveDigitalConfigHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/config/save",
+					Handler: portaldigital.SaveDigitalConfigHandler(serverCtx),
 				},
 				{
 					// 创建数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/create",
-					Handler: portal_digital.CreateDigitalHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/create",
+					Handler: portaldigital.CreateDigitalHandler(serverCtx),
 				},
 				{
 					// 删除数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/delete",
-					Handler: portal_digital.DeleteDigitalHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/delete",
+					Handler: portaldigital.DeleteDigitalHandler(serverCtx),
 				},
 				{
 					// 数字伙伴详情
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/detail",
-					Handler: portal_digital.GetDigitalDetailHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/detail",
+					Handler: portaldigital.GetDigitalDetailHandler(serverCtx),
 				},
 				{
 					// 删除知识源
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/delete",
-					Handler: portal_digital.DeleteDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/delete",
+					Handler: portaldigital.DeleteDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 单个知识源详情
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/detail",
-					Handler: portal_digital.DetailDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/detail",
+					Handler: portaldigital.DetailDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 检查在线文档链接：解析 + 鉴权，只校验不建引用
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/doc/check",
-					Handler: portal_digital.CheckDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/doc/check",
+					Handler: portaldigital.CheckDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 删除知识源里的在线文档引用
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/doc/delete",
-					Handler: portal_digital.DeleteDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/doc/delete",
+					Handler: portaldigital.DeleteDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 导入在线文档到知识源（粘贴海狸内部地址）
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/doc/import",
-					Handler: portal_digital.ImportDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/doc/import",
+					Handler: portaldigital.ImportDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 本地文件上传到知识源（docx/xlsx 解析正文后建 file 文档）
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/doc/upload",
-					Handler: portal_digital.UploadDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/doc/upload",
+					Handler: portaldigital.UploadDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 知识源文档列表
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/docs",
-					Handler: portal_digital.ListDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/docs",
+					Handler: portaldigital.ListDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 知识源列表（后端实体）
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/list",
-					Handler: portal_digital.ListDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/list",
+					Handler: portaldigital.ListDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 知识源召回测试
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/retrieve",
-					Handler: portal_digital.RetrieveDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/retrieve",
+					Handler: portaldigital.RetrieveDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 新建 / 更新知识源
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/knowledge/source/save",
-					Handler: portal_digital.SaveDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/knowledge/source/save",
+					Handler: portaldigital.SaveDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 数字伙伴列表
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/list",
-					Handler: portal_digital.ListDigitalHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/list",
+					Handler: portaldigital.ListDigitalHandler(serverCtx),
 				},
 				{
 					// 重置外接凭据密钥
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/reset_secret",
-					Handler: portal_digital.ResetDigitalSecretHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/reset_secret",
+					Handler: portaldigital.ResetDigitalSecretHandler(serverCtx),
 				},
 				{
 					// 工具与 MCP 目录
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/digital/v1/tool/catalog",
-					Handler: portal_digital.ListDigitalCatalogHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/tool/catalog",
+					Handler: portaldigital.ListDigitalCatalogHandler(serverCtx),
 				},
 				{
 					// 删除 MCP 服务
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/tool/mcp/delete",
-					Handler: portal_digital.DeleteDigitalMcpHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/tool/mcp/delete",
+					Handler: portaldigital.DeleteDigitalMcpHandler(serverCtx),
 				},
 				{
 					// 新建/更新 MCP 服务
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/tool/mcp/save",
-					Handler: portal_digital.SaveDigitalMcpHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/tool/mcp/save",
+					Handler: portaldigital.SaveDigitalMcpHandler(serverCtx),
 				},
 				{
 					// 更新数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/update",
-					Handler: portal_digital.UpdateDigitalHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/update",
+					Handler: portaldigital.UpdateDigitalHandler(serverCtx),
 				},
 				{
 					// 设置数字伙伴可见用户（partial）
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/digital/v1/viewers/set",
-					Handler: portal_digital.SetDigitalViewersHandler(serverCtx),
+					Path:    "/api/developer/digital/v1/viewers/set",
+					Handler: portaldigital.SetDigitalViewersHandler(serverCtx),
 				},
 			}...,
 		),
@@ -468,14 +468,14 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 获取 OAuth 配置
 					Method:  http.MethodGet,
-					Path:    "/api/open_portal/oauth/v1/config",
-					Handler: portal_oauth.GetOAuthConfigHandler(serverCtx),
+					Path:    "/api/developer/oauth/v1/config",
+					Handler: portaloauth.GetOAuthConfigHandler(serverCtx),
 				},
 				{
 					// 更新 OAuth 配置
 					Method:  http.MethodPost,
-					Path:    "/api/open_portal/oauth/v1/config_update",
-					Handler: portal_oauth.UpdateOAuthConfigHandler(serverCtx),
+					Path:    "/api/developer/oauth/v1/config_update",
+					Handler: portaloauth.UpdateOAuthConfigHandler(serverCtx),
 				},
 			}...,
 		),

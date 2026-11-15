@@ -30,14 +30,14 @@ type (
 )
 
 @server (
-	group: portal_auth_public
+	group: portal/auth_public
 )
 service open {
 	@doc "开发者 Portal 登录"
 	@handler Login
-	post /api/open_portal/auth_public/v1/login (LoginReq) returns (LoginRes)
+	post /api/developer/auth_public/v1/login (LoginReq) returns (LoginRes)
 
 	@doc "OAuth 授权码登录"
 	@handler OAuthLogin
-	post /api/open_portal/auth_public/v1/oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
+	post /api/developer/auth_public/v1/oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
 }

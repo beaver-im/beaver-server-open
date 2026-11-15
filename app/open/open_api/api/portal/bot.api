@@ -97,39 +97,39 @@ type (
 )
 
 @server (
-	group: portal_bot
+	group: portal/bot
 	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建群通知机器人"
 	@handler CreateBot
-	post /api/open_portal/bot/v1/create (CreateBotReq) returns (CreateBotRes)
+	post /api/developer/bot/v1/create (CreateBotReq) returns (CreateBotRes)
 
 	@doc "机器人列表"
 	@handler ListBot
-	get /api/open_portal/bot/v1/list (ListBotReq) returns (ListBotRes)
+	get /api/developer/bot/v1/list (ListBotReq) returns (ListBotRes)
 
 	@doc "机器人详情"
 	@handler GetBotDetail
-	get /api/open_portal/bot/v1/detail (GetBotDetailReq) returns (GetBotDetailRes)
+	get /api/developer/bot/v1/detail (GetBotDetailReq) returns (GetBotDetailRes)
 
 	@doc "更新机器人"
 	@handler UpdateBot
-	post /api/open_portal/bot/v1/update (UpdateBotReq) returns (UpdateBotRes)
+	post /api/developer/bot/v1/update (UpdateBotReq) returns (UpdateBotRes)
 
 	@doc "删除机器人"
 	@handler DeleteBot
-	post /api/open_portal/bot/v1/delete (DeleteBotReq) returns (DeleteBotRes)
+	post /api/developer/bot/v1/delete (DeleteBotReq) returns (DeleteBotRes)
 
 	@doc "重置加签密钥"
 	@handler ResetBotSecret
-	post /api/open_portal/bot/v1/reset_secret (ResetBotSecretReq) returns (ResetBotSecretRes)
+	post /api/developer/bot/v1/reset_secret (ResetBotSecretReq) returns (ResetBotSecretRes)
 
 	@doc "设置机器人管理员"
 	@handler SetBotAdmins
-	post /api/open_portal/bot/v1/admins/set (SetBotAdminsReq) returns (SetBotAdminsRes)
+	post /api/developer/bot/v1/admins/set (SetBotAdminsReq) returns (SetBotAdminsRes)
 
 	@doc "设置机器人可见用户（partial）"
 	@handler SetBotViewers
-	post /api/open_portal/bot/v1/viewers/set (SetBotViewersReq) returns (SetBotViewersRes)
+	post /api/developer/bot/v1/viewers/set (SetBotViewersReq) returns (SetBotViewersRes)
 }

@@ -342,99 +342,99 @@ type (
 )
 
 @server (
-	group: portal_digital
+	group: portal/digital
 	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建数字伙伴"
 	@handler CreateDigital
-	post /api/open_portal/digital/v1/create (CreateDigitalReq) returns (CreateDigitalRes)
+	post /api/developer/digital/v1/create (CreateDigitalReq) returns (CreateDigitalRes)
 
 	@doc "数字伙伴列表"
 	@handler ListDigital
-	get /api/open_portal/digital/v1/list (ListDigitalReq) returns (ListDigitalRes)
+	get /api/developer/digital/v1/list (ListDigitalReq) returns (ListDigitalRes)
 
 	@doc "数字伙伴详情"
 	@handler GetDigitalDetail
-	get /api/open_portal/digital/v1/detail (GetDigitalDetailReq) returns (GetDigitalDetailRes)
+	get /api/developer/digital/v1/detail (GetDigitalDetailReq) returns (GetDigitalDetailRes)
 
 	@doc "更新数字伙伴"
 	@handler UpdateDigital
-	post /api/open_portal/digital/v1/update (UpdateDigitalReq) returns (UpdateDigitalRes)
+	post /api/developer/digital/v1/update (UpdateDigitalReq) returns (UpdateDigitalRes)
 
 	@doc "删除数字伙伴"
 	@handler DeleteDigital
-	post /api/open_portal/digital/v1/delete (DeleteDigitalReq) returns (DeleteDigitalRes)
+	post /api/developer/digital/v1/delete (DeleteDigitalReq) returns (DeleteDigitalRes)
 
 	@doc "重置外接凭据密钥"
 	@handler ResetDigitalSecret
-	post /api/open_portal/digital/v1/reset_secret (ResetDigitalSecretReq) returns (ResetDigitalSecretRes)
+	post /api/developer/digital/v1/reset_secret (ResetDigitalSecretReq) returns (ResetDigitalSecretRes)
 
 	@doc "设置数字伙伴管理员"
 	@handler SetDigitalAdmins
-	post /api/open_portal/digital/v1/admins/set (SetDigitalAdminsReq) returns (SetDigitalAdminsRes)
+	post /api/developer/digital/v1/admins/set (SetDigitalAdminsReq) returns (SetDigitalAdminsRes)
 
 	@doc "设置数字伙伴可见用户（partial）"
 	@handler SetDigitalViewers
-	post /api/open_portal/digital/v1/viewers/set (SetDigitalViewersReq) returns (SetDigitalViewersRes)
+	post /api/developer/digital/v1/viewers/set (SetDigitalViewersReq) returns (SetDigitalViewersRes)
 
 	@doc "获取数字伙伴编排配置"
 	@handler GetDigitalConfig
-	get /api/open_portal/digital/v1/config/get (GetDigitalConfigReq) returns (GetDigitalConfigRes)
+	get /api/developer/digital/v1/config/get (GetDigitalConfigReq) returns (GetDigitalConfigRes)
 
 	@doc "保存数字伙伴编排配置"
 	@handler SaveDigitalConfig
-	post /api/open_portal/digital/v1/config/save (SaveDigitalConfigReq) returns (SaveDigitalConfigRes)
+	post /api/developer/digital/v1/config/save (SaveDigitalConfigReq) returns (SaveDigitalConfigRes)
 
 	@doc "知识源列表（后端实体）"
 	@handler ListDigitalKnowledgeSource
-	get /api/open_portal/digital/v1/knowledge/source/list (ListDigitalKnowledgeSourceReq) returns (ListDigitalKnowledgeSourceRes)
+	get /api/developer/digital/v1/knowledge/source/list (ListDigitalKnowledgeSourceReq) returns (ListDigitalKnowledgeSourceRes)
 
 	@doc "单个知识源详情"
 	@handler DetailDigitalKnowledgeSource
-	get /api/open_portal/digital/v1/knowledge/source/detail (DetailDigitalKnowledgeSourceReq) returns (DetailDigitalKnowledgeSourceRes)
+	get /api/developer/digital/v1/knowledge/source/detail (DetailDigitalKnowledgeSourceReq) returns (DetailDigitalKnowledgeSourceRes)
 
 	@doc "新建 / 更新知识源"
 	@handler SaveDigitalKnowledgeSource
-	post /api/open_portal/digital/v1/knowledge/source/save (SaveDigitalKnowledgeSourceReq) returns (SaveDigitalKnowledgeSourceRes)
+	post /api/developer/digital/v1/knowledge/source/save (SaveDigitalKnowledgeSourceReq) returns (SaveDigitalKnowledgeSourceRes)
 
 	@doc "删除知识源"
 	@handler DeleteDigitalKnowledgeSource
-	post /api/open_portal/digital/v1/knowledge/source/delete (DeleteDigitalKnowledgeSourceReq) returns (DeleteDigitalKnowledgeSourceRes)
+	post /api/developer/digital/v1/knowledge/source/delete (DeleteDigitalKnowledgeSourceReq) returns (DeleteDigitalKnowledgeSourceRes)
 
 	@doc "导入在线文档到知识源（粘贴海狸内部地址）"
 	@handler ImportDigitalKnowledgeSourceDoc
-	post /api/open_portal/digital/v1/knowledge/source/doc/import (ImportDigitalKnowledgeSourceDocReq) returns (ImportDigitalKnowledgeSourceDocRes)
+	post /api/developer/digital/v1/knowledge/source/doc/import (ImportDigitalKnowledgeSourceDocReq) returns (ImportDigitalKnowledgeSourceDocRes)
 
 	@doc "检查在线文档链接：解析 + 鉴权，只校验不建引用"
 	@handler CheckDigitalKnowledgeSourceDoc
-	post /api/open_portal/digital/v1/knowledge/source/doc/check (CheckDigitalKnowledgeSourceDocReq) returns (CheckDigitalKnowledgeSourceDocRes)
+	post /api/developer/digital/v1/knowledge/source/doc/check (CheckDigitalKnowledgeSourceDocReq) returns (CheckDigitalKnowledgeSourceDocRes)
 
 	@doc "本地文件上传到知识源（docx/xlsx 解析正文后建 file 文档）"
 	@handler UploadDigitalKnowledgeSourceDoc
-	post /api/open_portal/digital/v1/knowledge/source/doc/upload (UploadDigitalKnowledgeSourceDocReq) returns (UploadDigitalKnowledgeSourceDocRes)
+	post /api/developer/digital/v1/knowledge/source/doc/upload (UploadDigitalKnowledgeSourceDocReq) returns (UploadDigitalKnowledgeSourceDocRes)
 
 	@doc "知识源文档列表"
 	@handler ListDigitalKnowledgeSourceDoc
-	get /api/open_portal/digital/v1/knowledge/source/docs (ListDigitalKnowledgeSourceDocReq) returns (ListDigitalKnowledgeSourceDocRes)
+	get /api/developer/digital/v1/knowledge/source/docs (ListDigitalKnowledgeSourceDocReq) returns (ListDigitalKnowledgeSourceDocRes)
 
 	@doc "删除知识源里的在线文档引用"
 	@handler DeleteDigitalKnowledgeSourceDoc
-	post /api/open_portal/digital/v1/knowledge/source/doc/delete (DeleteDigitalKnowledgeSourceDocReq) returns (DeleteDigitalKnowledgeSourceDocRes)
+	post /api/developer/digital/v1/knowledge/source/doc/delete (DeleteDigitalKnowledgeSourceDocReq) returns (DeleteDigitalKnowledgeSourceDocRes)
 
 	@doc "知识源召回测试"
 	@handler RetrieveDigitalKnowledgeSource
-	post /api/open_portal/digital/v1/knowledge/source/retrieve (RetrieveDigitalKnowledgeSourceReq) returns (RetrieveDigitalKnowledgeSourceRes)
+	post /api/developer/digital/v1/knowledge/source/retrieve (RetrieveDigitalKnowledgeSourceReq) returns (RetrieveDigitalKnowledgeSourceRes)
 
 	@doc "工具与 MCP 目录"
 	@handler ListDigitalCatalog
-	get /api/open_portal/digital/v1/tool/catalog (ListDigitalCatalogReq) returns (ListDigitalCatalogRes)
+	get /api/developer/digital/v1/tool/catalog (ListDigitalCatalogReq) returns (ListDigitalCatalogRes)
 
 	@doc "新建/更新 MCP 服务"
 	@handler SaveDigitalMcp
-	post /api/open_portal/digital/v1/tool/mcp/save (SaveDigitalMcpReq) returns (SaveDigitalMcpRes)
+	post /api/developer/digital/v1/tool/mcp/save (SaveDigitalMcpReq) returns (SaveDigitalMcpRes)
 
 	@doc "删除 MCP 服务"
 	@handler DeleteDigitalMcp
-	post /api/open_portal/digital/v1/tool/mcp/delete (DeleteDigitalMcpReq) returns (DeleteDigitalMcpRes)
+	post /api/developer/digital/v1/tool/mcp/delete (DeleteDigitalMcpReq) returns (DeleteDigitalMcpRes)
 }

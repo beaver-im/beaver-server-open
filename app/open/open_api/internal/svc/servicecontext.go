@@ -26,7 +26,6 @@ import (
 	"beaver/core/coregorm"
 	"beaver/core/coreredis"
 	"beaver/core/corerocketmq"
-	"github.com/go-redis/redis"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
@@ -36,6 +35,7 @@ import (
 	aicli "github.com/beaver-im/beaver-server-open/remote/ai"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
 	"github.com/beaver-im/beaver-server-open/remote/server"
+	"github.com/go-redis/redis"
 	"github.com/zeromicro/go-zero/rest"
 	"github.com/zeromicro/go-zero/zrpc"
 	"gorm.io/gorm"
@@ -54,11 +54,8 @@ type ServiceContext struct {
 	InternalToken rest.Middleware
 	// AppSecretAuth /api/open/oauth_secret/* 应用级凭据闸门（App-Id / App-Secret）。
 	AppSecretAuth rest.Middleware
-	// DeveloperAuth /api/open_portal/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
+	// DeveloperAuth /api/developer/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
 	DeveloperAuth rest.Middleware
-	// 旧声明字段保留，避免其它引用断裂（routes 已统一走 DeveloperAuth）。
-	DeveloperAuthMiddleware    rest.Middleware
-	RequireDeveloperMiddleware rest.Middleware
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -87,16 +84,14 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		c.OpenRpc, zrpc.WithUnaryClientInterceptor(zrpc_interceptor.ClientInfoInterceptor)))
 
 	return &ServiceContext{
-		Config:                     c,
-		DB:                         mysqlDb,
-		Redis:                      client,
-		OAuth:                      oauthmiddle.NewQrcode(mysqlDb),
-		OpenRpc:                    openRpc,
-		RocketMQ:                   mqClient,
-		InternalToken:              beaverjwt.NewS2S(c.S2S.Secret, "open:internal"),
-		AppSecretAuth:              middleware.NewAppSecretAuthMiddleware().Handle,
-		DeveloperAuth:              middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
-		DeveloperAuthMiddleware:    middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
-		RequireDeveloperMiddleware: middleware.NewRequireDeveloperMiddleware().Handle,
+		Config:        c,
+		DB:            mysqlDb,
+		Redis:         client,
+		OAuth:         oauthmiddle.NewQrcode(mysqlDb),
+		OpenRpc:       openRpc,
+		RocketMQ:      mqClient,
+		InternalToken: beaverjwt.NewS2S(c.S2S.Secret, "open:internal"),
+		AppSecretAuth: middleware.NewAppSecretAuthMiddleware().Handle,
+		DeveloperAuth: middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
 	}
 }

@@ -30,7 +30,7 @@ import (
 )
 
 // Config open_api 单进程配置：唯一 HTTP 进程，同时承载开放面 /api/open/*
-// 与开发者控制台面 /api/open_portal/*（后者由 DeveloperAuth + RequireDeveloper 分组鉴权）。
+// 与开发者控制台面 /api/developer/*（后者由 DeveloperAuth 分组鉴权）。
 type Config struct {
 	rest.RestConf
 	Mysql struct {
@@ -61,7 +61,7 @@ type Config struct {
 		MaxMessageSize int
 	}
 
-	// 以下为开发者控制台面（原 open_portal）配置，随进程合并归位。
+	// 以下为开发者控制台面配置。
 	Auth struct {
 		AccessSecret string
 		AccessExpire int
