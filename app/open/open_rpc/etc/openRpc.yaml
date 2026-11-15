@@ -1,0 +1,36 @@
+Name: open_rpc
+ListenOn: 0.0.0.0:30900
+Etcd:
+  Hosts:
+  - 127.0.0.1:2379
+  Key: openrpc.rpc
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/beaver_open?charset=utf8mb4&parseTime=True&loc=Local
+Log:
+  Encoding: json
+  TimeFormat: 2006-01-02T15:04:05
+  Stat: false
+RedisConf:
+  Addr: 127.0.0.1:6379
+  Password: '123456'
+  DB: 0
+
+# RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 整体（唯一入口 gateway_api），
+# 其它团队各是独立的产品整体、并列登记；禁止把 A 主体按域拆成多个 BaseURL。
+RemoteProxy:
+  Beaver:
+    BaseURL: http://127.0.0.1:20800
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret
+  Ai:
+    BaseURL: http://127.0.0.1:22200
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret
+  # 在线文档服务（beaver-doc 独立仓）：doc_api=22400。
+  Doc:
+    BaseURL: http://127.0.0.1:22400
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret

@@ -1,0 +1,73 @@
+Name: open
+Host: 0.0.0.0
+Port: 21900
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/beaver_open?charset=utf8mb4&parseTime=True&loc=Local
+Redis:
+  Addr: 127.0.0.1:6379
+  Password: '123456'
+  DB: 0
+Log:
+  Encoding: json
+  TimeFormat: 2006-01-02T15:04:05
+  Stat: false
+Middlewares:
+  Log: false
+Etcd: 127.0.0.1:2379
+OpenRpc:
+  NonBlock: true
+  Etcd:
+    Hosts:
+    - 127.0.0.1:2379
+    Key: openrpc.rpc
+# RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 整体（唯一入口 gateway_api），
+# 其它团队各是独立的产品整体、并列登记；禁止把 A 主体按域拆成多个 BaseURL。
+RemoteProxy:
+  Beaver:
+    BaseURL: http://127.0.0.1:20800
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret
+  Ai:
+    BaseURL: http://127.0.0.1:22200
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret
+  # 在线文档服务（beaver-doc 独立仓）：doc_api=22400。
+  Doc:
+    BaseURL: http://127.0.0.1:22400
+    Auth: client_credentials
+    ClientID: beaver-open
+    ClientSecret: s2s-dev-secret
+
+S2S:
+  Secret: s2s-dev-secret
+  Clients:
+    beaver-backend:
+      ClientID: beaver-backend
+      ClientSecret: s2s-dev-secret
+      Scopes: []
+      Enabled: true
+    beaver-server:
+      ClientID: beaver-server
+      ClientSecret: s2s-dev-secret
+      Scopes: []
+      Enabled: true
+
+RocketMQ:
+  Addr: 127.0.0.1:9876
+WebSocket:
+  PongWait: 300
+  WriteWait: 10
+  PingPeriod: 240
+  MaxMessageSize: 1048576
+
+# 开发者控制台面（原独立控制台进程已并入本进程，统一 21900）
+Auth:
+  AccessSecret: f81d1b2d8f69a503d848a2ad0b9908186bc435d36cf5a885c33491b51613240f38ff672700d60ffdf19466cc9a687620
+  AccessExpire: 43200
+OAuth:
+  BaseUrl: http://192.168.3.4:5173
+Domain: "http://192.168.3.4:20800"
+PortalOAuth:
+  AppId: oauth_2db39e38

@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * beaver-server-header-v1
+ */
+
+package digital
+
+import (
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	"context"
+	"errors"
+
+	"beaver/app/account/account_models/user"
+	beaverlog "beaver/utils/beaverlog"
+	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	server "github.com/wsrh8888/beaver-open/remote/server"
+	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+)
+
+type CreateDigitalLogic struct {
+	ctx    context.Context
+	svcCtx *svc.ServiceContext
+	logger *beaverlog.Logger
+}
+
+func NewCreateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateDigitalLogic {
+	return &CreateDigitalLogic{
+		ctx:    ctx,
+		svcCtx: svcCtx,
+		logger: beaverlog.New("create_digital", ctx),
+	}
+}
+
+func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *types.CreateDigitalRes, err error) {
+	if req.UserID == "" {
+		return nil, errors.New("未登录")
+	}
+	runtime := req.Runtime
+	if runtime != digitalmodels.DigitalRuntimeBuiltin &&
+		runtime != digitalmodels.DigitalRuntimeExternal &&
+		runtime != digitalmodels.DigitalRuntimeWorkflow {
+		return nil, errors.New("runtime 无效")
+	}
+	visibility := req.Visibility
+	if visibility == "" {
+		visibility = digitalmodels.DigitalVisibilityPrivate
+	}
+
+	createRes, err := server.UserCreate(l.ctx, nil, &servertype.UserCreateReq{
+		NickName: req.Name,
+		Abstract: req.Description,
+		UserType: int32(user_models.UserTypeDigital),
+		Source:   int32(user_models.SourceGroup),
+	})
+	if err != nil {
+		return nil, errors.New("创建数字伙伴 IM 用户失败")
+	}
+	if req.Avatar != "" {
+		_, _ = server.UserUpdateDisplay(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+			UserId: createRes.UserID,
+			Avatar: req.Avatar,
+		})
+	}
+
+	partner := digitalmodels.OpenDigital{
+		DigitalID:  createRes.UserID,
+		OwnerID:    req.UserID,
+		Runtime:    runtime,
+		Visibility: visibility,
+		Source:     digitalmodels.DigitalSourceOpen,
+	}
+
+	res := &types.CreateDigitalRes{DigitalID: partner.DigitalID}
+	if runtime == digitalmodels.DigitalRuntimeExternal {
+		appKey, appSecret := generateExternalCredentials()
+		partner.AppKey = appKey
+		partner.AppSecret = appSecret
+		res.AppKey = appKey
+		res.AppSecret = appSecret
+	}
+
+	if err := l.svcCtx.DB.Create(&partner).Error; err != nil {
+		return nil, errors.New("创建数字伙伴失败")
+	}
+	return res, nil
+}
