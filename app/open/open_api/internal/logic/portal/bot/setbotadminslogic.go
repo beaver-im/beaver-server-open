@@ -10,11 +10,14 @@
 package bot
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 
@@ -38,16 +41,16 @@ func NewSetBotAdminsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SetB
 }
 
 func (l *SetBotAdminsLogic) SetBotAdmins(req *types.SetBotAdminsReq) (resp *types.SetBotAdminsRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID); err != nil {
+	if _, err := loadOwnedBot(l.svcCtx.DB, identity.UserID(l.ctx), req.BotID); err != nil {
 		return nil, err
 	}
 
 	// diff 增删：仅操作 role=admin 行，不影响 role=viewer，未变更的不动。
 	tx := l.svcCtx.DB.Begin()
-	if err := syncBotMembers(tx, req.BotID, botmodels.BotMemberRoleAdmin, req.UserIDs, req.UserID); err != nil {
+	if err := syncBotMembers(tx, req.BotID, botmodels.BotMemberRoleAdmin, req.UserIDs, identity.UserID(l.ctx)); err != nil {
 		tx.Rollback()
 		return nil, errors.New("更新管理员失败")
 	}

@@ -10,12 +10,15 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
@@ -34,13 +37,13 @@ func NewDeleteDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Se
 // DeleteDigitalKnowledgeSourceDoc 只删知识源集合里的一条在线文档引用（软删 + 清索引），
 // 不动 doc 域的在线文档本体。鉴权与归属仍按知识源行校验，避免越权删别人的引用。
 func (l *DeleteDigitalKnowledgeSourceDocLogic) DeleteDigitalKnowledgeSourceDoc(req *types.DeleteDigitalKnowledgeSourceDocReq) (resp *types.DeleteDigitalKnowledgeSourceDocRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 	if req.DocumentID == "" {
 		return nil, errors.New("documentId 不能为空")
 	}
-	if _, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID); err != nil {
+	if _, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID); err != nil {
 		return nil, err
 	}
 	if _, rpcErr := ai.DeleteDocument(l.ctx, nil, &aitype.DeleteDocumentReq{

@@ -22,16 +22,19 @@
 package oauth
 
 import (
+	"beaver/common/identity"
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
+
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
-	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 	util "beaver/utils/uuid"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/constants"
@@ -52,7 +55,7 @@ func NewGetH5AuthCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Get
 }
 
 func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *types.GetH5AuthCodeRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 	if req.OAuthID == "" {
@@ -79,7 +82,7 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 	record := oauthmodels.OpenOAuthCode{
 		Code:      authCode,
 		OAuthID:   req.OAuthID,
-		UserID:    req.UserID,
+		UserID:    identity.UserID(l.ctx),
 		Scope:     scope,
 		ExpiresAt: time.Now().Add(ttl),
 		Scene:     "h5_sso",
@@ -87,7 +90,7 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 	if err := l.svcCtx.DB.Create(&record).Error; err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "生成H5授权码失败",
-			Data: map[string]any{"appId": req.OAuthID, "userId": req.UserID, "err": err.Error()},
+			Data: map[string]any{"appId": req.OAuthID, "userId": identity.UserID(l.ctx), "err": err.Error()},
 		})
 		return nil, errors.New("生成授权码失败")
 	}
@@ -96,7 +99,7 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 		Text: "H5授权码生成成功",
 		Data: map[string]any{
 			"appId":  req.OAuthID,
-			"userId": req.UserID,
+			"userId": identity.UserID(l.ctx),
 		},
 	})
 

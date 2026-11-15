@@ -9,7 +9,6 @@ type (
 		Avatar      string `json:"avatar,optional"`
 		Runtime     string `json:"runtime" validate:"required,oneof=builtin external workflow"`
 		Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	CreateDigitalRes {
 		DigitalID string `json:"digitalId"`
@@ -45,7 +44,6 @@ type (
 	ListDigitalReq {
 		Page     int    `form:"page,default=1"`
 		PageSize int    `form:"pageSize,default=10"`
-		UserID   string `header:"Beaver-User-Id"`
 	}
 	ListDigitalRes {
 		Total int64         `json:"total"`
@@ -56,7 +54,6 @@ type (
 type (
 	GetDigitalDetailReq {
 		DigitalID string `form:"digitalId"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	GetDigitalDetailRes {
 		Digital DigitalInfo `json:"digital"`
@@ -73,7 +70,6 @@ type (
 		Description string `json:"description,optional"`
 		Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
 		Runtime     string `json:"runtime,optional" validate:"omitempty,oneof=builtin external workflow"`
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	UpdateDigitalRes {
 		// 切换到长链接接入且此前没有凭据时，这里返回一次性明文，前端需提示用户保存
@@ -85,7 +81,6 @@ type (
 type (
 	DeleteDigitalReq {
 		DigitalID string `json:"digitalId"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	DeleteDigitalRes {}
 )
@@ -93,7 +88,6 @@ type (
 type (
 	ResetDigitalSecretReq {
 		DigitalID string `json:"digitalId"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	ResetDigitalSecretRes {
 		AppSecret string `json:"appSecret"`
@@ -104,7 +98,6 @@ type (
 	SetDigitalAdminsReq {
 		DigitalID string   `json:"digitalId"`
 		UserIDs   []string `json:"userIds"`
-		UserID    string   `header:"Beaver-User-Id"`
 	}
 	SetDigitalAdminsRes {}
 )
@@ -113,7 +106,6 @@ type (
 	SetDigitalViewersReq {
 		DigitalID string   `json:"digitalId"`
 		UserIDs   []string `json:"userIds"`
-		UserID    string   `header:"Beaver-User-Id"`
 	}
 	SetDigitalViewersRes {}
 )
@@ -123,7 +115,6 @@ type (
 type (
 	GetDigitalConfigReq {
 		DigitalID string `form:"digitalId"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	GetDigitalConfigRes {
 		DigitalID      string `json:"digitalId"`
@@ -140,7 +131,6 @@ type (
 		BuiltinConfig  string `json:"builtinConfig,optional"`        // BuiltinConfig JSON（Runtime=builtin 时传）
 		ExternalConfig string `json:"externalConfig,optional"`       // ExternalConfig JSON（Runtime=external 时传）
 		WorkflowConfig string `json:"workflowConfig,optional"`       // WorkflowConfig JSON（Runtime=workflow 时传）
-		UserID         string `header:"Beaver-User-Id"`
 	}
 	SaveDigitalConfigRes {}
 )
@@ -167,7 +157,6 @@ type (
 	}
 	ListDigitalKnowledgeSourceReq {
 		DigitalID string `form:"digitalId"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	ListDigitalKnowledgeSourceRes {
 		List  []DigitalKnowledgeSourceItem `json:"list"`
@@ -182,7 +171,6 @@ type (
 		Name              string `json:"name,optional"`              // 空 = 不改
 		RetrievalTopK     int    `json:"retrievalTopK,optional"`     // 0 = 不改
 		IndexConfig       string `json:"indexConfig,optional"`       // JSON，空 = 不改
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	SaveDigitalKnowledgeSourceRes {
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
@@ -193,7 +181,6 @@ type (
 	DeleteDigitalKnowledgeSourceReq {
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	DeleteDigitalKnowledgeSourceRes {}
 )
@@ -206,7 +193,6 @@ type (
 			KnowledgeSourceID string   `json:"knowledgeSourceId"`
 			DocURLs           []string `json:"docUrls"`             // 海狸内部在线文档地址（可多个）
 			DocType           string   `json:"docType,optional"`    // doc|faq，默认 doc
-			UserID            string   `header:"Beaver-User-Id"`
 		}
 	ImportDigitalKnowledgeSourceDocRes {
 		Imported int      `json:"imported"`        // 成功建立的引用数
@@ -232,7 +218,6 @@ type (
 		DigitalID         string `form:"digitalId"`
 		KnowledgeSourceID string `form:"knowledgeSourceId"`
 		Keyword           string `form:"keyword,optional"`
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	ListDigitalKnowledgeSourceDocRes {
 		List  []DigitalKnowledgeSourceDoc `json:"list"`
@@ -245,7 +230,6 @@ type (
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 		DocumentID        string `json:"documentId"`
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	DeleteDigitalKnowledgeSourceDocRes {}
 )
@@ -256,7 +240,6 @@ type (
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 		Query             string `json:"query"`
 		TopK              int    `json:"topK,optional"` // 0 = 用知识源自身的 retrievalTopK
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	DigitalKnowledgeSourceHit {
 		DocumentID string  `json:"documentId"`
@@ -276,7 +259,6 @@ type (
 	DetailDigitalKnowledgeSourceReq {
 		DigitalID         string `form:"digitalId"`
 		KnowledgeSourceID string `form:"knowledgeSourceId"`
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	DetailDigitalKnowledgeSourceRes {
 		Source DigitalKnowledgeSourceItem `json:"source"`
@@ -286,7 +268,6 @@ type (
 	CheckDigitalKnowledgeSourceDocReq {
 		DigitalID string `json:"digitalId"`
 		DocURL    string `json:"docUrl"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	CheckDigitalKnowledgeSourceDocRes {
 		Valid bool   `json:"valid"`
@@ -302,7 +283,6 @@ type (
 		FileName          string `json:"fileName"`
 		Data              string `json:"data"`
 		DocType           string `json:"docType,optional"`
-		UserID            string `header:"Beaver-User-Id"`
 	}
 	UploadDigitalKnowledgeSourceDocRes {
 		DocumentID string `json:"documentId,optional"`
@@ -334,7 +314,6 @@ type (
 		Tools       string `json:"tools,optional"` // 工具清单 JSON
 	}
 	ListDigitalCatalogReq {
-		UserID string `header:"Beaver-User-Id"`
 	}
 	ListDigitalCatalogRes {
 		Tools      []DigitalToolItem `json:"tools"`
@@ -351,7 +330,6 @@ type (
 		Transport  string `json:"transport,optional"` // stdio|sse|websocket
 		Config      string `json:"config,optional"`    // 连接配置 JSON
 		Tools       string `json:"tools,optional"`     // 能力清单 JSON
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	SaveDigitalMcpRes {
 		McpServerID string `json:"mcpServerId"`
@@ -359,14 +337,13 @@ type (
 	DeleteDigitalMcpReq {
 		DigitalID   string `json:"digitalId"`
 		McpServerID string `json:"mcpServerId"`
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	DeleteDigitalMcpRes {}
 )
 
 @server (
 	group: portal_digital
-	middleware: DeveloperAuthMiddleware, RequireDeveloperMiddleware
+	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建数字伙伴"

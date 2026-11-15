@@ -28,6 +28,7 @@ import (
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket"
 	ws_auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/auth"
 	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"

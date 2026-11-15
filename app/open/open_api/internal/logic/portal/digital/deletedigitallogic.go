@@ -10,12 +10,15 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
@@ -37,10 +40,10 @@ func NewDeleteDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Del
 // DeleteDigital 删除数字伙伴：主表、编排配置、成员、令牌一并软删除，IM 用户同步软删除。
 // 会话与历史消息保留（人已删，历史仍可读），重建同名数字伙伴会拿到新的 DigitalID。
 func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *types.DeleteDigitalRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	partner, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID)
+	partner, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID)
 	if err != nil {
 		return nil, err
 	}

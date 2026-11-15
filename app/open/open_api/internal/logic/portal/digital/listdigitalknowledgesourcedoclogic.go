@@ -10,13 +10,16 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 	"strings"
+
+	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
@@ -35,10 +38,10 @@ func NewListDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Serv
 // ListDigitalKnowledgeSourceDoc 列出知识源索引集合下的文档（即用户粘贴的在线文档引用）。
 // 知识源本身不存文档内容：文档本体与索引在 platform 的集合里，这里只做分页 / 关键字过滤。
 func (l *ListDigitalKnowledgeSourceDocLogic) ListDigitalKnowledgeSourceDoc(req *types.ListDigitalKnowledgeSourceDocReq) (resp *types.ListDigitalKnowledgeSourceDocRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

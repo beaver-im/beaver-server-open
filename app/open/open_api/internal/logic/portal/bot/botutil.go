@@ -13,12 +13,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
-	"strings"
 
 	"gorm.io/gorm"
 )

@@ -7,7 +7,6 @@ type (
 		OAuthID   string `json:"oauthId"`
 		OAuthType string `json:"oauthType"` // h5 / desktop / mobile
 		Config    string `json:"config"`
-		UserID    string `header:"Beaver-User-Id"`
 	}
 	UpdateOAuthConfigRes {}
 )
@@ -15,7 +14,6 @@ type (
 type (
 	GetOAuthConfigReq {
 		OAuthID string `form:"oauthId"`
-		UserID  string `header:"Beaver-User-Id"`
 	}
 	H5OAuthConfigInfo {
 		Enabled      bool     `json:"enabled"`
@@ -44,7 +42,7 @@ type (
 
 @server (
 	group: portal_oauth
-	middleware: DeveloperAuthMiddleware, RequireDeveloperMiddleware
+	middleware: DeveloperAuth
 )
 service open {
 	@doc "获取 OAuth 配置"

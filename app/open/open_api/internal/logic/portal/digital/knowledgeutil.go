@@ -12,11 +12,12 @@ package digital
 import (
 	"encoding/json"
 	"errors"
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"gorm.io/gorm"
 	"strconv"
 	"strings"
 	"time"
+
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"gorm.io/gorm"
 )
 
 // loadDigitalKnowledgeIDs 读数字伙伴运行时检索用的知识库 ID 扁平列表。

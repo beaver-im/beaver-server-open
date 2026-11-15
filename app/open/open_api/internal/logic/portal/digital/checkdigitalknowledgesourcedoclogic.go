@@ -10,12 +10,14 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
@@ -36,10 +38,10 @@ func NewCheckDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Ser
 // 按当前用户调 doc_rpc.GetDoc 鉴权，成功则回带文档标题供前端在弹窗里预览。
 // 只校验、不建立任何引用；真正的导入由 doc/import 完成。
 func (l *CheckDigitalKnowledgeSourceDocLogic) CheckDigitalKnowledgeSourceDoc(req *types.CheckDigitalKnowledgeSourceDocReq) (resp *types.CheckDigitalKnowledgeSourceDocRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
 		return nil, err
 	}
 
@@ -53,7 +55,7 @@ func (l *CheckDigitalKnowledgeSourceDocLogic) CheckDigitalKnowledgeSourceDoc(req
 
 	res, authErr := doccli.GetDoc(l.ctx, nil, &doctype.GetDocReq{
 		DocId:  docID,
-		UserId: req.UserID,
+		UserId: identity.UserID(l.ctx),
 	})
 	if authErr != nil || res == nil || res.Doc == nil {
 		l.logger.Warn(model.LogMsg{Text: "在线文档检查失败", Data: map[string]interface{}{"docId": docID, "err": authErr}})

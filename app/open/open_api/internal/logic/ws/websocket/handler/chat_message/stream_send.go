@@ -32,6 +32,7 @@ import (
 	"beaver/common/wsEnum/wsCommandConst"
 	"beaver/common/wsEnum/wsTypeConst"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 

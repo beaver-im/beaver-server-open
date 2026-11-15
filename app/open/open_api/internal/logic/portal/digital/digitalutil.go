@@ -13,12 +13,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
-	"math/rand"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"

@@ -22,15 +22,20 @@
 package middleware
 
 import (
-	"context"
 	"net/http"
 	"strings"
 
+	"beaver/common/identity"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 	"beaver/utils/jwts"
 )
 
+// DeveloperAuthMiddleware 由 .api 的 `middleware: DeveloperAuth` 声明接线。
+// 合并了旧 DeveloperAuthMiddleware（验 Portal JWT）与 RequireDeveloperMiddleware
+//（校验身份存在）两段职责：验签得出 UserID 后把结构化身份写进 context，
+// 任何一步拿不到用户身份都直接 401。logic 统一通过 identity.UserID(ctx) 读取，
+// 不再信任请求头里的 Beaver-User-Id。
 type DeveloperAuthMiddleware struct {
 	secretKey string
 }
@@ -56,9 +61,17 @@ func (m *DeveloperAuthMiddleware) Handle(next http.HandlerFunc) http.HandlerFunc
 			http.Error(w, `{"code":401,"msg":"令牌无效或已过期"}`, http.StatusUnauthorized)
 			return
 		}
+		if claims.UserID == "" {
+			http.Error(w, `{"code":401,"msg":"未登录"}`, http.StatusUnauthorized)
+			return
+		}
 
-		ctx := context.WithValue(r.Context(), "userId", claims.UserID)
+		ctx := identity.With(r.Context(), identity.Identity{
+			Kind:   identity.KindUser,
+			UserID: claims.UserID,
+		})
 		r = r.WithContext(ctx)
+		// 保留旧头仅为兼容潜在的下游读取，logic 已不依赖它。
 		r.Header.Set("Beaver-User-Id", claims.UserID)
 		next(w, r)
 	}

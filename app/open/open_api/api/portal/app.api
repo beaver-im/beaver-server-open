@@ -7,7 +7,6 @@ type (
 		Name        string `json:"name" validate:"required,min=2,max=50"`
 		Description string `json:"description,optional" validate:"max=200"`
 		Icon        string `json:"icon,optional"`
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	CreateAppRes {
 		OAuthID     string `json:"oauthId"`
@@ -23,7 +22,6 @@ type (
 		Description *string `json:"description,optional" validate:"omitempty,max=200"`
 		Icon        *string `json:"icon,optional"`
 		Status      *int    `json:"status,optional" validate:"omitempty,oneof=0 1"`
-		UserID      string  `header:"Beaver-User-Id"`
 	}
 	UpdateAppRes {}
 )
@@ -31,7 +29,6 @@ type (
 type (
 	DeleteAppReq {
 		OAuthID string `json:"oauthId"`
-		UserID  string `header:"Beaver-User-Id"`
 	}
 	DeleteAppRes {}
 )
@@ -39,7 +36,6 @@ type (
 type (
 	ResetAppSecretReq {
 		OAuthID string `json:"oauthId"`
-		UserID  string `header:"Beaver-User-Id"`
 	}
 	ResetAppSecretRes {
 		OAuthSecret string `json:"oauthSecret"`
@@ -49,7 +45,6 @@ type (
 type (
 	GetAppDetailReq {
 		OAuthID string `form:"oauthId"`
-		UserID  string `header:"Beaver-User-Id"`
 	}
 	AppInfo {
 		OAuthID     string `json:"oauthId"`
@@ -70,7 +65,6 @@ type (
 		Page     int    `form:"page,default=1"`
 		PageSize int    `form:"pageSize,default=10"`
 		Status   int    `form:"status,optional"`
-		UserID   string `header:"Beaver-User-Id"`
 	}
 	GetAppListRes {
 		Total int64     `json:"total"`
@@ -81,7 +75,6 @@ type (
 type (
 	GetAppScopesReq {
 		OAuthID string `form:"oauthId"`
-		UserID  string `header:"Beaver-User-Id"`
 	}
 	ScopeInfo {
 		Scope       string `json:"scope"`
@@ -99,14 +92,13 @@ type (
 	UpdateAppScopesReq {
 		OAuthID string   `json:"oauthId"`
 		Scopes  []string `json:"scopes"`
-		UserID  string   `header:"Beaver-User-Id"`
 	}
 	UpdateAppScopesRes {}
 )
 
 @server (
 	group: portal_app
-	middleware: DeveloperAuthMiddleware, RequireDeveloperMiddleware
+	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建 OAuth 应用"

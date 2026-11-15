@@ -9,7 +9,6 @@ type (
 		Avatar      string `json:"avatar,optional"`
 		GroupID     string `json:"groupId,optional"` // 创建后拉入该群（不落 Bot 表）
 		Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
-		UserID      string `header:"Beaver-User-Id"`
 	}
 	CreateBotRes {
 		BotID      string `json:"botId"`
@@ -37,7 +36,6 @@ type (
 	ListBotReq {
 		Page     int    `form:"page,default=1"`
 		PageSize int    `form:"pageSize,default=10"`
-		UserID   string `header:"Beaver-User-Id"`
 	}
 	ListBotRes {
 		Total int64     `json:"total"`
@@ -48,7 +46,6 @@ type (
 type (
 	GetBotDetailReq {
 		BotID  string `form:"botId"`
-		UserID string `header:"Beaver-User-Id"`
 	}
 	GetBotDetailRes {
 		Bot BotInfo `json:"bot"`
@@ -63,7 +60,6 @@ type (
 		Avatar      *string `json:"avatar,optional"`
 		Description *string `json:"description,optional" validate:"omitempty,max=512"`
 		Visibility  string  `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
-		UserID      string  `header:"Beaver-User-Id"`
 	}
 	UpdateBotRes {}
 )
@@ -71,7 +67,6 @@ type (
 type (
 	DeleteBotReq {
 		BotID  string `json:"botId"`
-		UserID string `header:"Beaver-User-Id"`
 	}
 	DeleteBotRes {}
 )
@@ -79,7 +74,6 @@ type (
 type (
 	ResetBotSecretReq {
 		BotID  string `json:"botId"`
-		UserID string `header:"Beaver-User-Id"`
 	}
 	ResetBotSecretRes {
 		Secret string `json:"secret"`
@@ -90,7 +84,6 @@ type (
 	SetBotAdminsReq {
 		BotID   string   `json:"botId"`
 		UserIDs []string `json:"userIds"`
-		UserID  string   `header:"Beaver-User-Id"`
 	}
 	SetBotAdminsRes {}
 )
@@ -99,14 +92,13 @@ type (
 	SetBotViewersReq {
 		BotID   string   `json:"botId"`
 		UserIDs []string `json:"userIds"`
-		UserID  string   `header:"Beaver-User-Id"`
 	}
 	SetBotViewersRes {}
 )
 
 @server (
 	group: portal_bot
-	middleware: DeveloperAuthMiddleware, RequireDeveloperMiddleware
+	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建群通知机器人"

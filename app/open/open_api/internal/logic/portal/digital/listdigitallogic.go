@@ -22,11 +22,14 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
@@ -42,7 +45,7 @@ func NewListDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListD
 }
 
 func (l *ListDigitalLogic) ListDigital(req *types.ListDigitalReq) (resp *types.ListDigitalRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 	page := req.Page
@@ -54,7 +57,7 @@ func (l *ListDigitalLogic) ListDigital(req *types.ListDigitalReq) (resp *types.L
 		pageSize = 10
 	}
 
-	query := l.svcCtx.DB.Model(&digitalmodels.OpenDigital{}).Where("owner_id = ?", req.UserID)
+	query := l.svcCtx.DB.Model(&digitalmodels.OpenDigital{}).Where("owner_id = ?", identity.UserID(l.ctx))
 	var total int64
 	if err := query.Count(&total).Error; err != nil {
 		return nil, errors.New("查询失败")

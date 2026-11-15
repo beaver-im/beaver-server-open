@@ -10,12 +10,15 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"strings"
 
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
@@ -33,10 +36,10 @@ func NewUpdateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 }
 
 func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *types.UpdateDigitalRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	partner, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID)
+	partner, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID)
 	if err != nil {
 		return nil, err
 	}

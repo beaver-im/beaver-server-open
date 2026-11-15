@@ -50,6 +50,7 @@ type (
 
 @server (
 	group: digital
+	jwt: Auth
 )
 service open {
 	@doc "获取 Digital 自身信息"

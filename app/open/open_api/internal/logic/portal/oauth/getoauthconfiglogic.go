@@ -22,13 +22,15 @@
 package oauth
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
-	"net/url"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -52,7 +54,7 @@ func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp
 	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
 		return nil, err
 	}
-	if app.OwnerID != req.UserID {
+	if app.OwnerID != identity.UserID(l.ctx) {
 		return nil, errors.New("无权查看此应用")
 	}
 

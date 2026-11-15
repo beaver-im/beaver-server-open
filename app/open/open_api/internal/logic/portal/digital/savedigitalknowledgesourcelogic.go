@@ -10,14 +10,17 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+	"strings"
+
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
-	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
@@ -39,10 +42,10 @@ func NewSaveDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.Service
 // 知识源 ≠ 文档本体：文档正文的权威源在 doc 域在线文档库（普通用户所有），新建时只建一个
 // platform 索引集合，用户后续粘贴的在线文档地址会作为引用挂在这个集合上。
 func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.SaveDigitalKnowledgeSourceReq) (resp *types.SaveDigitalKnowledgeSourceRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
 		return nil, err
 	}
 
@@ -74,14 +77,14 @@ func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.
 		row = knowledgemodels.OpenKnowledgeSource{
 			SourceID:      newKnowledgeSourceID(),
 			DigitalID:     req.DigitalID,
-			OwnerID:       req.UserID,
+			OwnerID:       identity.UserID(l.ctx),
 			Name:          name,
 			RetrievalTopK: topK,
 			IndexConfig:   strings.TrimSpace(req.IndexConfig),
 			KnowledgeIDs:  knowledgemodels.KnowledgeIDList{collRes.CollectionId},
 		}
 	} else {
-		loaded, loadErr := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+		loaded, loadErr := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
 		if loadErr != nil {
 			return nil, loadErr
 		}

@@ -10,10 +10,12 @@
 package bot
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
@@ -30,10 +32,10 @@ func NewResetBotSecretLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Re
 }
 
 func (l *ResetBotSecretLogic) ResetBotSecret(req *types.ResetBotSecretReq) (*types.ResetBotSecretRes, error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID)
+	row, err := loadOwnedBot(l.svcCtx.DB, identity.UserID(l.ctx), req.BotID)
 	if err != nil {
 		return nil, err
 	}

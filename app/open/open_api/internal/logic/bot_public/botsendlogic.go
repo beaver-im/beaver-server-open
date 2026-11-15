@@ -27,13 +27,15 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
-	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	"net"
 	"strings"
 	"time"
 
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
+
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	server "github.com/beaver-im/beaver-server-open/remote/server"

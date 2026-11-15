@@ -10,12 +10,15 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
-	"beaver/app/account/account_models/user"
+	user_models "beaver/app/account/account_models/user"
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
@@ -37,7 +40,7 @@ func NewCreateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Cre
 }
 
 func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *types.CreateDigitalRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 	runtime := req.Runtime
@@ -69,7 +72,7 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 
 	partner := digitalmodels.OpenDigital{
 		DigitalID:  createRes.UserID,
-		OwnerID:    req.UserID,
+		OwnerID:    identity.UserID(l.ctx),
 		Runtime:    runtime,
 		Visibility: visibility,
 		Source:     digitalmodels.DigitalSourceOpen,

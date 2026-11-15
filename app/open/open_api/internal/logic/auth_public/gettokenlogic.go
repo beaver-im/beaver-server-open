@@ -14,11 +14,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"time"
+
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )

@@ -52,7 +52,11 @@ type ServiceContext struct {
 	RocketMQ *corerocketmq.Client
 	// InternalToken /internal/* S2S Bearer 验签闸门（受众 open:internal）。
 	InternalToken rest.Middleware
-	// 控制台面 /api/open_portal/* 的开发者 JWT 分组鉴权。
+	// AppSecretAuth /api/open/oauth_secret/* 应用级凭据闸门（App-Id / App-Secret）。
+	AppSecretAuth rest.Middleware
+	// DeveloperAuth /api/open_portal/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
+	DeveloperAuth rest.Middleware
+	// 旧声明字段保留，避免其它引用断裂（routes 已统一走 DeveloperAuth）。
 	DeveloperAuthMiddleware    rest.Middleware
 	RequireDeveloperMiddleware rest.Middleware
 }
@@ -90,6 +94,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		OpenRpc:                    openRpc,
 		RocketMQ:                   mqClient,
 		InternalToken:              beaverjwt.NewS2S(c.S2S.Secret, "open:internal"),
+		AppSecretAuth:              middleware.NewAppSecretAuthMiddleware().Handle,
+		DeveloperAuth:              middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
 		DeveloperAuthMiddleware:    middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
 		RequireDeveloperMiddleware: middleware.NewRequireDeveloperMiddleware().Handle,
 	}

@@ -10,13 +10,16 @@
 package app
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 	"fmt"
+
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 
@@ -47,7 +50,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 		OAuthSecret:     oauthSecret,
 		Name:            req.Name,
 		Description:     req.Description,
-		OwnerID:         req.UserID,
+		OwnerID:         identity.UserID(l.ctx),
 		Status:          1,
 		Icon:            req.Icon,
 		AccessTokenTTL:  7200,
@@ -59,7 +62,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 		return nil, errors.New("创建应用失败")
 	}
 
-	l.logger.Info(model.LogMsg{Text: "应用创建成功", Data: map[string]interface{}{"oauth_id": oauthID, "user_id": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "应用创建成功", Data: map[string]interface{}{"oauth_id": oauthID, "user_id": identity.UserID(l.ctx)}})
 
 	return &types.CreateAppRes{
 		OAuthID:     oauthID,

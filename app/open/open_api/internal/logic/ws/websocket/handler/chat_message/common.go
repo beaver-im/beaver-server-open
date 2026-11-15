@@ -28,6 +28,7 @@ import (
 	chat_models "beaver/app/message/message_models"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/conversation"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 

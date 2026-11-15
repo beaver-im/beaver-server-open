@@ -10,10 +10,12 @@
 package bot
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
@@ -29,10 +31,10 @@ func NewGetBotDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetB
 }
 
 func (l *GetBotDetailLogic) GetBotDetail(req *types.GetBotDetailReq) (*types.GetBotDetailRes, error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID)
+	row, err := loadOwnedBot(l.svcCtx.DB, identity.UserID(l.ctx), req.BotID)
 	if err != nil {
 		return nil, err
 	}

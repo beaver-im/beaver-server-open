@@ -1,10 +1,9 @@
 syntax = "v1"
 
-// ==================== OAuth 用户级接口（JWT，Gateway 注入 Beaver-User-Id）====================
+// ==================== OAuth 用户级接口（jwt: Auth，网关放行后由业务面校验用户身份）====================
 
 type (
 	GetH5AuthCodeReq {
-		UserID  string `header:"Beaver-User-Id"`
 		OAuthID string `json:"oauthId"`
 	}
 	GetH5AuthCodeRes {
@@ -15,7 +14,6 @@ type (
 
 type (
 	ScanQrCodeReq {
-		UserID  string `header:"Beaver-User-Id"`
 		SceneID string `json:"sceneId"`
 	}
 	ScanQrCodeRes {
@@ -25,7 +23,6 @@ type (
 
 type (
 	ConfirmQrCodeReq {
-		UserID  string `header:"Beaver-User-Id"`
 		SceneID string `json:"sceneId"`
 	}
 	ConfirmQrCodeRes {
@@ -35,7 +32,6 @@ type (
 
 type (
 	CancelQrCodeReq {
-		UserID  string `header:"Beaver-User-Id"`
 		SceneID string `json:"sceneId"`
 	}
 	CancelQrCodeRes {
@@ -45,6 +41,7 @@ type (
 
 @server (
 	group: oauth
+	jwt: Auth
 )
 service open {
 	@doc "PC 客户端生成 authCode（用于快捷登录）"

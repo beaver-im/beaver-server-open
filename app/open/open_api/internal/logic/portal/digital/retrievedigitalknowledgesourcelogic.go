@@ -10,14 +10,17 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+	"strings"
+
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
-	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
@@ -36,10 +39,10 @@ func NewRetrieveDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.Ser
 // RetrieveDigitalKnowledgeSource 对该知识源索引集合做一次召回测试。
 // 用户添加的在线文档引用都挂在这个集合上，检索口径与运行时一致。
 func (l *RetrieveDigitalKnowledgeSourceLogic) RetrieveDigitalKnowledgeSource(req *types.RetrieveDigitalKnowledgeSourceReq) (resp *types.RetrieveDigitalKnowledgeSourceRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

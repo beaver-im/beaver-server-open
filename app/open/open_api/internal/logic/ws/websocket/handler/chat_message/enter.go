@@ -27,6 +27,7 @@ import (
 
 	type_struct "beaver/app/ws/ws_api/types"
 	"beaver/common/wsEnum/wsTypeConst"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 

@@ -22,11 +22,14 @@
 package app
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
@@ -46,12 +49,12 @@ func NewGetAppDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetA
 }
 
 func (l *GetAppDetailLogic) GetAppDetail(req *types.GetAppDetailReq) (resp *types.GetAppDetailRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 
 	var app appmodels.OpenOAuth
-	if err := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).First(&app).Error; err != nil {
+	if err := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, identity.UserID(l.ctx)).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或无权限访问")
 	}
 

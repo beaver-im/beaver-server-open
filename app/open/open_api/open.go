@@ -55,10 +55,6 @@ func main() {
 	ctx := svc.NewServiceContext(c)
 	handler.RegisterHandlers(server, ctx)
 
-	// 开发者控制台面（原 open_portal 独立进程）：/api/open_portal/* 与开放面同进程，
-	// 由 routes_portal.go 自带 DeveloperAuth + RequireDeveloper 中间件分组鉴权。
-	handler.RegisterPortalHandlers(server, ctx)
-
 	// S2S 内部编排面（供 A 主体核心服务调用开放能力）：换票端点不挂 Bearer 中间件，
 	// 业务端点挂 InternalToken 验签。
 	server.AddRoutes([]rest.Route{

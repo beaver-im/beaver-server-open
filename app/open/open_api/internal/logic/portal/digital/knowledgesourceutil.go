@@ -14,11 +14,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
-	"gorm.io/gorm"
 	"net/url"
 	"strings"
 	"time"
+
+	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	"gorm.io/gorm"
 )
 
 // loadOwnedKnowledgeSource 先校验数字伙伴归属，再按 (source_id, digital_id) 取知识源。

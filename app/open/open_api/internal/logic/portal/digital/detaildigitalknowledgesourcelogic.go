@@ -10,10 +10,12 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
@@ -31,10 +33,10 @@ func NewDetailDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.Servi
 // DetailDigitalKnowledgeSource 按 id 取回单个知识源实体，供子路由进入时加载。
 // 归属校验走 loadOwnedKnowledgeSource：跨数字伙伴不能读别人的知识源。
 func (l *DetailDigitalKnowledgeSourceLogic) DetailDigitalKnowledgeSource(req *types.DetailDigitalKnowledgeSourceReq) (resp *types.DetailDigitalKnowledgeSourceRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

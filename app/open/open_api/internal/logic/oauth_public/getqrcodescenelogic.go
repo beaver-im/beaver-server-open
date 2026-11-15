@@ -24,11 +24,13 @@ package oauth_public
 import (
 	"context"
 	"encoding/json"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	"strings"
 	"time"
 
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+
 	beaverlog "beaver/utils/beaverlog"
+
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

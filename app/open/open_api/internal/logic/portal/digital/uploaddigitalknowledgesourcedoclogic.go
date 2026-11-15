@@ -10,15 +10,18 @@
 package digital
 
 import (
+	"beaver/common/identity"
 	"context"
 	"encoding/base64"
 	"errors"
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 	"path"
 	"strings"
 
+	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
@@ -42,10 +45,10 @@ func NewUploadDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Se
 // 与在线文档（source_type=doc、引用云文档）不同，本地文件是「导入快照」：
 // 正文已落在 platform，后续不会跟随某个在线源更新。
 func (l *UploadDigitalKnowledgeSourceDocLogic) UploadDigitalKnowledgeSourceDoc(req *types.UploadDigitalKnowledgeSourceDocReq) (resp *types.UploadDigitalKnowledgeSourceDocRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

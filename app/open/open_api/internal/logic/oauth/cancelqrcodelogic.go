@@ -22,11 +22,13 @@
 package oauth
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
@@ -46,17 +48,17 @@ func NewCancelQrCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Canc
 }
 
 func (l *CancelQrCodeLogic) CancelQrCode(req *types.CancelQrCodeReq) (resp *types.CancelQrCodeRes, err error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
 	if req.SceneID == "" {
 		return nil, errors.New("sceneId 不能为空")
 	}
 
-	if err := l.svcCtx.OAuth.Cancel(req.SceneID, req.UserID); err != nil {
+	if err := l.svcCtx.OAuth.Cancel(req.SceneID, identity.UserID(l.ctx)); err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "扫码取消失败",
-			Data: map[string]any{"sceneId": req.SceneID, "userId": req.UserID, "err": err.Error()},
+			Data: map[string]any{"sceneId": req.SceneID, "userId": identity.UserID(l.ctx), "err": err.Error()},
 		})
 		return nil, err
 	}
@@ -65,7 +67,7 @@ func (l *CancelQrCodeLogic) CancelQrCode(req *types.CancelQrCodeReq) (resp *type
 		Text: "OAuth扫码取消成功",
 		Data: map[string]any{
 			"sceneId": req.SceneID,
-			"userId":  req.UserID,
+			"userId":  identity.UserID(l.ctx),
 		},
 	})
 

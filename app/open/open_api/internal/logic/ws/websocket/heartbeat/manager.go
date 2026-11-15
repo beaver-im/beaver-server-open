@@ -29,6 +29,7 @@ import (
 	"beaver/common/wsEnum/wsCommandConst"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
 
 	"github.com/gorilla/websocket"

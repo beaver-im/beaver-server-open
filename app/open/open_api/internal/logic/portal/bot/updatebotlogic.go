@@ -10,11 +10,13 @@
 package bot
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
@@ -33,10 +35,10 @@ func NewUpdateBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateB
 }
 
 func (l *UpdateBotLogic) UpdateBot(req *types.UpdateBotReq) (*types.UpdateBotRes, error) {
-	if req.UserID == "" {
+	if identity.UserID(l.ctx) == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID)
+	row, err := loadOwnedBot(l.svcCtx.DB, identity.UserID(l.ctx), req.BotID)
 	if err != nil {
 		return nil, err
 	}

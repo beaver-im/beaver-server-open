@@ -12,10 +12,12 @@ package digital
 import (
 	"context"
 	"errors"
+
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"

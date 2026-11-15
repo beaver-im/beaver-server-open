@@ -22,12 +22,15 @@
 package app
 
 import (
+	"beaver/common/identity"
 	"context"
 	"errors"
+
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 
@@ -56,7 +59,7 @@ func (l *ResetAppSecretLogic) ResetAppSecret(req *types.ResetAppSecretReq) (resp
 
 	// 更新密钥
 	result := l.svcCtx.DB.Model(&appmodels.OpenOAuth{}).
-		Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).
+		Where("oauth_id = ? AND owner_id = ?", req.OAuthID, identity.UserID(l.ctx)).
 		Update("oauth_secret_hash", newSecret)
 
 	if result.Error != nil {
