@@ -28,7 +28,7 @@ RemoteProxy:
     Auth: client_credentials
     ClientID: beaver-open
     ClientSecret: s2s-dev-secret
-  # 在线文档服务（beaver-doc 独立仓）：doc_api=22400。
+  # 在线文档服务（beaver-server-online 独立仓）：doc_api=22400。
   Doc:
     BaseURL: http://127.0.0.1:22400
     Auth: client_credentials
