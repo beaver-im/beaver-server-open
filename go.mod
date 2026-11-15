@@ -1,4 +1,4 @@
-module github.com/wsrh8888/beaver-open
+module github.com/beaver-im/beaver-server-open
 
 go 1.26.8
 

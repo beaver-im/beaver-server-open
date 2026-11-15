@@ -25,8 +25,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-open/commonconfig"
-	doctype "github.com/wsrh8888/beaver-open/types/remote/doc"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
+	doctype "github.com/beaver-im/beaver-server-open/types/remote/doc"
 )
 
 // GetDoc 读取在线文档元信息（标题 / 类型 / 同步状态等）。

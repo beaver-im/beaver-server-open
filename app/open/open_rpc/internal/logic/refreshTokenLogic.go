@@ -10,14 +10,14 @@
 package logic
 
 import (
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"time"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"

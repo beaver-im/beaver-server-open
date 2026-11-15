@@ -25,9 +25,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	"net/url"
 
 	beaverlog "beaver/utils/beaverlog"

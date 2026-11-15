@@ -23,9 +23,9 @@ package bot_public
 
 import (
 	"beaver/common/response"
-	logic "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/bot_public"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/bot_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"net"
 	"net/http"
 	"strings"

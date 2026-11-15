@@ -27,12 +27,12 @@ import (
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/utils"
-	"github.com/wsrh8888/beaver-open/common/openevent"
-	server "github.com/wsrh8888/beaver-open/remote/server"
-	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/utils"
+	"github.com/beaver-im/beaver-server-open/common/openevent"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type AddDigitalToGroupLogic struct {

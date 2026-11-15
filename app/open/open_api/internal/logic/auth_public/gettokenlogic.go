@@ -14,13 +14,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
 
 type GetTokenLogic struct {

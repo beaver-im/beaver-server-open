@@ -27,7 +27,7 @@ import (
 
 	type_struct "beaver/app/ws/ws_api/types"
 	"beaver/common/wsEnum/wsTypeConst"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 
 // Handle 机器人上行 CHAT_MESSAGE 业务帧的分派入口。

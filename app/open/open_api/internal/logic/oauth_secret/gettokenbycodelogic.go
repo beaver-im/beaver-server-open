@@ -24,14 +24,14 @@ package oauth_secret
 import (
 	"context"
 	"errors"
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 )
 
 type GetTokenByCodeLogic struct {

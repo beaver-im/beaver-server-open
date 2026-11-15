@@ -10,9 +10,9 @@
 package logic
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	"time"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 )
 
 func toOpenOAuthItem(app appmodels.OpenOAuth) *open_rpc.OpenOAuthItem {

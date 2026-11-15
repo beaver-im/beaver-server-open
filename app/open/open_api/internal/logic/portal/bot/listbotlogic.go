@@ -12,11 +12,11 @@ package bot
 import (
 	"context"
 	"errors"
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 
 	beaverlog "beaver/utils/beaverlog"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
 
 type ListBotLogic struct {

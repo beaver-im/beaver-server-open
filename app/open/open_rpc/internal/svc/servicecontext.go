@@ -22,12 +22,12 @@
 package svc
 
 import (
-	"github.com/wsrh8888/beaver-open/commonconfig"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
 
 	"beaver/core/coregorm"
 	"beaver/core/coreredis"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/internal/config"
-	"github.com/wsrh8888/beaver-open/remote/server"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/config"
+	"github.com/beaver-im/beaver-server-open/remote/server"
 
 	"github.com/go-redis/redis"
 	"gorm.io/gorm"

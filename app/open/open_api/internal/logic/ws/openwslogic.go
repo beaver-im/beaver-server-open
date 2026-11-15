@@ -28,12 +28,12 @@ import (
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	ws "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket"
-	ws_auth "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/auth"
-	ws_conn "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/conn"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/heartbeat"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket"
+	ws_auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/auth"
+	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/heartbeat"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 
 	"github.com/gorilla/websocket"
 )

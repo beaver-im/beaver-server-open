@@ -29,8 +29,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-open/commonconfig"
-	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 func UserListInfo(ctx context.Context, header http.Header, in *servertype.UserListInfoReq) (*servertype.UserListInfoRes, error) {

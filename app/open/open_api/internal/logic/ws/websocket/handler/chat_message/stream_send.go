@@ -32,7 +32,7 @@ import (
 	"beaver/common/wsEnum/wsCommandConst"
 	"beaver/common/wsEnum/wsTypeConst"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 
 // StreamBody 机器人上行的流式增量帧体。

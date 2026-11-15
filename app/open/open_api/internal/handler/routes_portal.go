@@ -25,12 +25,12 @@ package handler
 import (
 	"net/http"
 
-	app "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/portal/app"
-	auth_public "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/portal/auth_public"
-	bot "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/portal/bot"
-	digital "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/portal/digital"
-	oauth "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/portal/oauth"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	app "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/app"
+	auth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/auth_public"
+	bot "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/bot"
+	digital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/digital"
+	oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/portal/oauth"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
 )

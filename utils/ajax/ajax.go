@@ -29,7 +29,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wsrh8888/beaver-open/common/traceid"
+	"github.com/beaver-im/beaver-server-open/common/traceid"
 )
 
 // Transport 内网出站共享连接池。内网 S2S 并发量级低一档，池子按 32/主机足够。

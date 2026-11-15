@@ -34,8 +34,8 @@ import (
 	"beaver/core/corerocketmq"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	ws_conn "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/conn"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 
 // MqConsumerLogic 消费 IM 事件并推送给在线机器人连接。

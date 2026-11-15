@@ -28,11 +28,11 @@ import (
 	"regexp"
 
 	"beaver/core/coregorm"
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
-	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"gorm.io/gorm"
 )
 

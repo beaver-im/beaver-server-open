@@ -29,10 +29,10 @@ import (
 	"beaver/common/wsEnum/wsCommandConst"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	ws_conn "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/conn"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/handler/chat_message"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/ws/websocket/heartbeat"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/handler/chat_message"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/heartbeat"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 
 	"github.com/gorilla/websocket"
 )

@@ -12,12 +12,12 @@ package oauth
 import (
 	"encoding/json"
 	"errors"
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"time"
 
 	util "beaver/utils/uuid"
-	"github.com/wsrh8888/beaver-open/common/constants"
+	"github.com/beaver-im/beaver-server-open/common/constants"
 	"gorm.io/gorm"
 )
 

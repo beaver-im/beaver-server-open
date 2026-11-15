@@ -28,7 +28,7 @@ import (
 	chat_models "beaver/app/message/message_models"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/conversation"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 
 var logger = beaverlog.New("open_ws_chat_message")

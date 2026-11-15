@@ -11,7 +11,7 @@ package utils
 
 import (
 	"errors"
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"gorm.io/gorm"
 )
 

@@ -10,13 +10,13 @@
 package logic
 
 import (
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	"context"
 	"errors"
 
 	uuidUtil "beaver/utils/uuid"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )

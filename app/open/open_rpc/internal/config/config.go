@@ -22,7 +22,7 @@
 package config
 
 import (
-	"github.com/wsrh8888/beaver-open/commonconfig"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
 	"github.com/zeromicro/go-zero/zrpc"
 )
 

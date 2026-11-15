@@ -24,10 +24,10 @@ package seed
 import (
 	"encoding/json"
 	"fmt"
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	"log"
 
-	"github.com/wsrh8888/beaver-open/common/constants"
+	"github.com/beaver-im/beaver-server-open/common/constants"
 
 	"gorm.io/gorm"
 )

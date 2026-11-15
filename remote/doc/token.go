@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/wsrh8888/beaver-open/commonconfig"
-	remotetype "github.com/wsrh8888/beaver-open/types/remote"
-	"github.com/wsrh8888/beaver-open/utils/ajax"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
+	remotetype "github.com/beaver-im/beaver-server-open/types/remote"
+	"github.com/beaver-im/beaver-server-open/utils/ajax"
 )
 
 // GetToken 用 client_credentials 换一次出站令牌，返回 access_token 与有效期（秒，0 表示对端没给）。

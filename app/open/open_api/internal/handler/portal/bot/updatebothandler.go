@@ -11,9 +11,9 @@ package bot
 
 import (
 	"beaver/common/response"
-	logic "github.com/wsrh8888/beaver-open/app/open/open_api/internal/logic/portal/bot"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/portal/bot"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"net/http"
 
 	"github.com/zeromicro/go-zero/rest/httpx"

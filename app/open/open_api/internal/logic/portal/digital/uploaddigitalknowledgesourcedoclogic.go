@@ -13,15 +13,15 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	ai "github.com/wsrh8888/beaver-open/remote/ai"
+	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 	"path"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	aitype "github.com/wsrh8888/beaver-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 )
 
 // maxKnowledgeUploadBytes 单个本地文件的 base64 解码后上限（20MB，与 doc 域导入一致）。

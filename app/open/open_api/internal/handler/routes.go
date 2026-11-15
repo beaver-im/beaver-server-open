@@ -25,14 +25,14 @@ package handler
 import (
 	"net/http"
 
-	auth_public "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/auth_public"
-	bot_public "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/bot_public"
-	digital "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/digital"
-	oauth "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/oauth"
-	oauth_public "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/oauth_public"
-	oauth_secret "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/oauth_secret"
-	ws "github.com/wsrh8888/beaver-open/app/open/open_api/internal/handler/ws"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
+	auth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/auth_public"
+	bot_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/bot_public"
+	digital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/digital"
+	oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth"
+	oauth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_public"
+	oauth_secret "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_secret"
+	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/ws"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
 )

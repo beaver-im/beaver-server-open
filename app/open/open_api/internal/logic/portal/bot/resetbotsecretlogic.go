@@ -14,9 +14,9 @@ import (
 	"errors"
 
 	beaverlog "beaver/utils/beaverlog"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 )
 
 type ResetBotSecretLogic struct {

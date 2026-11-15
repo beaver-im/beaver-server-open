@@ -12,7 +12,7 @@ package auth
 import (
 	"errors"
 
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/utils"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/utils"
 
 	"gorm.io/gorm"
 )

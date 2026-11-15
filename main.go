@@ -31,8 +31,8 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/wsrh8888/beaver-open/database"
-	"github.com/wsrh8888/beaver-open/database/seed"
+	"github.com/beaver-im/beaver-server-open/database"
+	"github.com/beaver-im/beaver-server-open/database/seed"
 )
 
 const openDSN = "root:123456@tcp(127.0.0.1:3306)/beaver_open?charset=utf8mb4&parseTime=True&loc=Local"

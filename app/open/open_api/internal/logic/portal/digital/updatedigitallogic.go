@@ -12,14 +12,14 @@ package digital
 import (
 	"context"
 	"errors"
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	server "github.com/wsrh8888/beaver-open/remote/server"
-	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type UpdateDigitalLogic struct {

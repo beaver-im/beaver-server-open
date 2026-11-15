@@ -10,10 +10,10 @@
 package logic
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"context"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )

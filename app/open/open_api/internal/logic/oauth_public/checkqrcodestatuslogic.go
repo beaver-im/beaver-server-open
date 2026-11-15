@@ -24,14 +24,14 @@ package oauth_public
 import (
 	"context"
 	"fmt"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	oauthmiddle "github.com/wsrh8888/beaver-open/app/open/open_api/internal/middle/oauth"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 )
 
 type CheckQrCodeStatusLogic struct {

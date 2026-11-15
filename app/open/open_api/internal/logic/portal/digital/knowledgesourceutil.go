@@ -14,7 +14,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
+	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	"gorm.io/gorm"
 	"net/url"
 	"strings"

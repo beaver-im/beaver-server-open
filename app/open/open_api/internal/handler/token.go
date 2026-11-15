@@ -25,8 +25,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/config"
-	"github.com/wsrh8888/beaver-open/middleware/jwt"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
+	"github.com/beaver-im/beaver-server-open/middleware/jwt"
 )
 
 // TokenHandler 内部编排面的 /internal/token 端点：OAuth2 client_credentials 换发 JWT access token。

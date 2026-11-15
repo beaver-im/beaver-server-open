@@ -12,15 +12,15 @@ package digital
 import (
 	"context"
 	"errors"
-	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
-	ai "github.com/wsrh8888/beaver-open/remote/ai"
+	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	aitype "github.com/wsrh8888/beaver-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 )
 
 type SaveDigitalKnowledgeSourceLogic struct {

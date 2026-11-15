@@ -27,17 +27,17 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	"net"
 	"strings"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
-	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
-	server "github.com/wsrh8888/beaver-open/remote/server"
-	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type BotSendLogic struct {
