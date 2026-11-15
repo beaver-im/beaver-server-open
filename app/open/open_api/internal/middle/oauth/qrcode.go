@@ -10,10 +10,10 @@
 package oauth
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"encoding/json"
 	"errors"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"time"
 
 	util "beaver/utils/uuid"

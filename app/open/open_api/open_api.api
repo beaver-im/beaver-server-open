@@ -5,8 +5,6 @@ import "api/oauth.api"
 import "api/oauth_secret.api"
 import "api/digital.api"
 import "api/bot_public.api"
-
-// goctl api go -api open_api.api -dir . --home ../../../template
 import "api/portal/auth_public.api"
 import "api/portal/app.api"
 import "api/portal/bot.api"

@@ -10,8 +10,8 @@
 package utils
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"errors"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"gorm.io/gorm"
 )
 

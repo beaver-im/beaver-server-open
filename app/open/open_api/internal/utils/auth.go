@@ -10,13 +10,13 @@
 package utils
 
 import (
+	"errors"
 	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
-	"errors"
+	"gorm.io/gorm"
 	"strings"
 	"time"
-	"gorm.io/gorm"
 )
 
 func parseBearerToken(authorization string) string {
