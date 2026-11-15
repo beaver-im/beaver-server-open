@@ -10,15 +10,15 @@
 package digital
 
 import (
-	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
+	"gorm.io/gorm"
 	"net/url"
 	"strings"
 	"time"
-	"gorm.io/gorm"
 )
 
 // loadOwnedKnowledgeSource 先校验数字伙伴归属，再按 (source_id, digital_id) 取知识源。

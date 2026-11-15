@@ -22,12 +22,12 @@
 package bot_public
 
 import (
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 	"net"
 	"strings"
 	"time"

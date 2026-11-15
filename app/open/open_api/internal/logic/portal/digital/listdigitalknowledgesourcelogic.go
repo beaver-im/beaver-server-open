@@ -10,9 +10,9 @@
 package digital
 
 import (
-	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
 	"context"
 	"errors"
+	knowledgemodels "github.com/wsrh8888/beaver-open/app/open/open_models/knowledge"
 	ai "github.com/wsrh8888/beaver-open/remote/ai"
 
 	beaverlog "beaver/utils/beaverlog"

@@ -22,9 +22,9 @@
 package oauth_public
 
 import (
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"context"
 	"fmt"
+	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"

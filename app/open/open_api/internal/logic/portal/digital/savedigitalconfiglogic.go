@@ -22,12 +22,12 @@
 package digital
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"context"
 	"encoding/json"
 	"errors"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 
 	"github.com/zeromicro/go-zero/core/logx"
 

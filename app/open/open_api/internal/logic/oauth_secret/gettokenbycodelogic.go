@@ -22,10 +22,10 @@
 package oauth_secret
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"context"
 	"errors"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"

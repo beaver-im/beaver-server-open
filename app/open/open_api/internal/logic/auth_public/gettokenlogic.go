@@ -10,11 +10,11 @@
 package auth_public
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"

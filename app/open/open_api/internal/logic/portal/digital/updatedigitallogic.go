@@ -10,9 +10,9 @@
 package digital
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"context"
 	"errors"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"

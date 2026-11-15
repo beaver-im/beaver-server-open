@@ -22,16 +22,16 @@
 package app
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"context"
 	"encoding/json"
 	"errors"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
-	"github.com/wsrh8888/beaver-open/common/constants"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/wsrh8888/beaver-open/common/constants"
 )
 
 type UpdateAppScopesLogic struct {

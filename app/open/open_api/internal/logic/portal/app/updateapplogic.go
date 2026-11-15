@@ -22,9 +22,9 @@
 package app
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"context"
 	"errors"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"

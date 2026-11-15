@@ -22,19 +22,19 @@
 package oauth
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"context"
 	"encoding/json"
 	"errors"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 	util "beaver/utils/uuid"
-	"github.com/wsrh8888/beaver-open/common/constants"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/wsrh8888/beaver-open/common/constants"
 )
 
 type GetH5AuthCodeLogic struct {

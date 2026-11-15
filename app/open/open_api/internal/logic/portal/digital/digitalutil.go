@@ -10,15 +10,15 @@
 package digital
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"context"
 	"errors"
 	"fmt"
-	"math/rand"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	server "github.com/wsrh8888/beaver-open/remote/server"
 	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"math/rand"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"

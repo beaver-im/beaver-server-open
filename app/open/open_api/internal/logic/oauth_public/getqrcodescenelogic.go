@@ -22,17 +22,17 @@
 package oauth_public
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"context"
 	"encoding/json"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"strings"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
-	"github.com/wsrh8888/beaver-open/common/constants"
 	oauthmiddle "github.com/wsrh8888/beaver-open/app/open/open_api/internal/middle/oauth"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/wsrh8888/beaver-open/common/constants"
 )
 
 type GetQrCodeSceneLogic struct {

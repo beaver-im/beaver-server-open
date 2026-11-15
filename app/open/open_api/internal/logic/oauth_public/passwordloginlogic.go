@@ -22,20 +22,20 @@
 package oauth_public
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
-	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
+	oauthmodels "github.com/wsrh8888/beaver-open/app/open/open_models/oauth"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 	util "beaver/utils/uuid"
-	"github.com/wsrh8888/beaver-open/common/constants"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	"github.com/wsrh8888/beaver-open/common/constants"
 	server "github.com/wsrh8888/beaver-open/remote/server"
 	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
 

@@ -10,9 +10,9 @@
 package bot
 
 import (
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 	"context"
 	"errors"
+	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 
 	beaverlog "beaver/utils/beaverlog"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"

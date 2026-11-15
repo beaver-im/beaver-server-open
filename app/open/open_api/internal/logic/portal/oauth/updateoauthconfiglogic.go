@@ -22,12 +22,12 @@
 package oauth
 
 import (
-	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 	"context"
 	"encoding/json"
 	"errors"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	appmodels "github.com/wsrh8888/beaver-open/app/open/open_models/app"
 
 	beaverlog "beaver/utils/beaverlog"
 )

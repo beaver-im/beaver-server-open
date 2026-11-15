@@ -10,15 +10,15 @@
 package bot
 
 import (
-	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/svc"
 	"github.com/wsrh8888/beaver-open/app/open/open_api/internal/types"
+	botmodels "github.com/wsrh8888/beaver-open/app/open/open_models/bot"
 	server "github.com/wsrh8888/beaver-open/remote/server"
 	servertype "github.com/wsrh8888/beaver-open/types/remote/server"
+	"strings"
 
 	"gorm.io/gorm"
 )

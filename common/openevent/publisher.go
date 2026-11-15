@@ -37,7 +37,7 @@ import (
 //
 // 参数：
 //   - digitalID      数字伙伴 IM 用户 ID。既是路由键（open_api 的连接注册表按 digitalId 索引），
-//                    也是事件归属的数字伙伴。
+//     也是事件归属的数字伙伴。
 //   - eventType      事件类型，取值见本包 Event* 常量。会作为 WS 帧的 data.type 下发。
 //   - conversationID 会话 ID。消息类事件必填；关系类事件（关注/取关/进群/出群）可传空串。
 //   - body           事件体，原样进入 WS 帧的 content.data.body。

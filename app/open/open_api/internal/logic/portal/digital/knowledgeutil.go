@@ -10,13 +10,13 @@
 package digital
 
 import (
-	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
 	"encoding/json"
 	"errors"
+	digitalmodels "github.com/wsrh8888/beaver-open/app/open/open_models/digital"
+	"gorm.io/gorm"
 	"strconv"
 	"strings"
 	"time"
-	"gorm.io/gorm"
 )
 
 // loadDigitalKnowledgeIDs 读数字伙伴运行时检索用的知识库 ID 扁平列表。
