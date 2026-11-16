@@ -7,7 +7,7 @@
  * beaver-server-header-v1
  */
 
-package logic
+package tokenlogic
 
 import (
 	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"

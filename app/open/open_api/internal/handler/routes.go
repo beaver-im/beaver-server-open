@@ -63,6 +63,79 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 开发者 Portal 登录
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/developer/v1/auth_login",
+				Handler: developer.LoginHandler(serverCtx),
+			},
+			{
+				// OAuth 授权码登录
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/developer/v1/auth_oauth_login",
+				Handler: developer.OAuthLoginHandler(serverCtx),
+			},
+		},
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.DeveloperAuth},
+			[]rest.Route{
+				{
+					// 创建 OAuth 应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/app_create",
+					Handler: developer.CreateAppHandler(serverCtx),
+				},
+				{
+					// 删除应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/app_delete",
+					Handler: developer.DeleteAppHandler(serverCtx),
+				},
+				{
+					// 获取应用详情
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/developer/v1/app_detail",
+					Handler: developer.GetAppDetailHandler(serverCtx),
+				},
+				{
+					// 获取应用列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/developer/v1/app_list",
+					Handler: developer.GetAppListHandler(serverCtx),
+				},
+				{
+					// 重置应用密钥
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/app_reset_secret",
+					Handler: developer.ResetAppSecretHandler(serverCtx),
+				},
+				{
+					// 获取应用权限列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/developer/v1/app_scopes",
+					Handler: developer.GetAppScopesHandler(serverCtx),
+				},
+				{
+					// 更新应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/app_update",
+					Handler: developer.UpdateAppHandler(serverCtx),
+				},
+				{
+					// 更新应用权限
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/app_update_scopes",
+					Handler: developer.UpdateAppScopesHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.DeveloperAuth},
 			[]rest.Route{
@@ -213,99 +286,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.DeveloperAuth},
 			[]rest.Route{
 				{
-					// 获取 OAuth 配置
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/oauth_config_get",
-					Handler: developer.GetOAuthConfigHandler(serverCtx),
-				},
-				{
-					// 更新 OAuth 配置
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/oauth_config_update",
-					Handler: developer.UpdateOAuthConfigHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 开发者 Portal 登录
-				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer/v1/auth_login",
-				Handler: developer.LoginHandler(serverCtx),
-			},
-			{
-				// OAuth 授权码登录
-				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer/v1/auth_oauth_login",
-				Handler: developer.OAuthLoginHandler(serverCtx),
-			},
-		},
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.DeveloperAuth},
-			[]rest.Route{
-				{
-					// 创建 OAuth 应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_create",
-					Handler: developer.CreateAppHandler(serverCtx),
-				},
-				{
-					// 删除应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_delete",
-					Handler: developer.DeleteAppHandler(serverCtx),
-				},
-				{
-					// 获取应用详情
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_detail",
-					Handler: developer.GetAppDetailHandler(serverCtx),
-				},
-				{
-					// 获取应用列表
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_list",
-					Handler: developer.GetAppListHandler(serverCtx),
-				},
-				{
-					// 重置应用密钥
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_reset_secret",
-					Handler: developer.ResetAppSecretHandler(serverCtx),
-				},
-				{
-					// 获取应用权限列表
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_scopes",
-					Handler: developer.GetAppScopesHandler(serverCtx),
-				},
-				{
-					// 更新应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_update",
-					Handler: developer.UpdateAppHandler(serverCtx),
-				},
-				{
-					// 更新应用权限
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_update_scopes",
-					Handler: developer.UpdateAppScopesHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.DeveloperAuth},
-			[]rest.Route{
-				{
 					// 创建群通知机器人
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/developer/v1/bot_create",
@@ -352,6 +332,26 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/developer/v1/bot_update",
 					Handler: developer.UpdateBotHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.DeveloperAuth},
+			[]rest.Route{
+				{
+					// 获取 OAuth 配置
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/developer/v1/oauth_config_get",
+					Handler: developer.GetOAuthConfigHandler(serverCtx),
+				},
+				{
+					// 更新 OAuth 配置
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/oauth_config_update",
+					Handler: developer.UpdateOAuthConfigHandler(serverCtx),
 				},
 			}...,
 		),

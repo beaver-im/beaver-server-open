@@ -19,709 +19,917 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Open_ExchangeToken_FullMethodName      = "/open_rpc.open/ExchangeToken"
-	Open_GetUserInfo_FullMethodName        = "/open_rpc.open/GetUserInfo"
-	Open_ValidateToken_FullMethodName      = "/open_rpc.open/ValidateToken"
-	Open_RefreshToken_FullMethodName       = "/open_rpc.open/RefreshToken"
-	Open_CreateBot_FullMethodName          = "/open_rpc.open/CreateBot"
-	Open_DeleteBot_FullMethodName          = "/open_rpc.open/DeleteBot"
-	Open_ResetBotSecret_FullMethodName     = "/open_rpc.open/ResetBotSecret"
-	Open_GetBotInfo_FullMethodName         = "/open_rpc.open/GetBotInfo"
-	Open_UpdateBot_FullMethodName          = "/open_rpc.open/UpdateBot"
-	Open_ListBots_FullMethodName           = "/open_rpc.open/ListBots"
-	Open_GetDigitalByUserID_FullMethodName = "/open_rpc.open/GetDigitalByUserID"
-	Open_GetDigitalConfig_FullMethodName   = "/open_rpc.open/GetDigitalConfig"
-	Open_ListOpenOAuth_FullMethodName      = "/open_rpc.open/ListOpenOAuth"
-	Open_UpdateOpenOAuth_FullMethodName    = "/open_rpc.open/UpdateOpenOAuth"
-	Open_ListDigitals_FullMethodName       = "/open_rpc.open/ListDigitals"
-	Open_CreateDigital_FullMethodName      = "/open_rpc.open/CreateDigital"
-	Open_UpdateDigital_FullMethodName      = "/open_rpc.open/UpdateDigital"
+	Token_ExchangeToken_FullMethodName = "/open_rpc.token/ExchangeToken"
+	Token_GetUserInfo_FullMethodName   = "/open_rpc.token/GetUserInfo"
+	Token_ValidateToken_FullMethodName = "/open_rpc.token/ValidateToken"
+	Token_RefreshToken_FullMethodName  = "/open_rpc.token/RefreshToken"
 )
 
-// OpenClient is the client API for Open service.
+// TokenClient is the client API for Token service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type OpenClient interface {
+//
+// 令牌域：client_credentials 换票、用户信息、校验与刷新
+type TokenClient interface {
 	ExchangeToken(ctx context.Context, in *ExchangeTokenReq, opts ...grpc.CallOption) (*ExchangeTokenRes, error)
 	GetUserInfo(ctx context.Context, in *GetUserInfoReq, opts ...grpc.CallOption) (*GetUserInfoRes, error)
 	ValidateToken(ctx context.Context, in *ValidateTokenReq, opts ...grpc.CallOption) (*ValidateTokenRes, error)
 	RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*RefreshTokenRes, error)
-	CreateBot(ctx context.Context, in *CreateBotReq, opts ...grpc.CallOption) (*CreateBotRes, error)
-	DeleteBot(ctx context.Context, in *DeleteBotReq, opts ...grpc.CallOption) (*DeleteBotRes, error)
-	ResetBotSecret(ctx context.Context, in *ResetBotSecretReq, opts ...grpc.CallOption) (*ResetBotSecretRes, error)
-	GetBotInfo(ctx context.Context, in *GetBotInfoReq, opts ...grpc.CallOption) (*GetBotInfoRes, error)
-	UpdateBot(ctx context.Context, in *UpdateBotReq, opts ...grpc.CallOption) (*UpdateBotRes, error)
-	ListBots(ctx context.Context, in *ListBotsReq, opts ...grpc.CallOption) (*ListBotsRes, error)
-	GetDigitalByUserID(ctx context.Context, in *GetDigitalByUserIDReq, opts ...grpc.CallOption) (*GetDigitalByUserIDRes, error)
-	GetDigitalConfig(ctx context.Context, in *GetDigitalConfigReq, opts ...grpc.CallOption) (*GetDigitalConfigRes, error)
-	ListOpenOAuth(ctx context.Context, in *ListOpenOAuthReq, opts ...grpc.CallOption) (*ListOpenOAuthRes, error)
-	UpdateOpenOAuth(ctx context.Context, in *UpdateOpenOAuthReq, opts ...grpc.CallOption) (*UpdateOpenOAuthRes, error)
-	ListDigitals(ctx context.Context, in *ListDigitalsReq, opts ...grpc.CallOption) (*ListDigitalsRes, error)
-	CreateDigital(ctx context.Context, in *CreateDigitalReq, opts ...grpc.CallOption) (*CreateDigitalRes, error)
-	UpdateDigital(ctx context.Context, in *UpdateDigitalReq, opts ...grpc.CallOption) (*UpdateDigitalRes, error)
 }
 
-type openClient struct {
+type tokenClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewOpenClient(cc grpc.ClientConnInterface) OpenClient {
-	return &openClient{cc}
+func NewTokenClient(cc grpc.ClientConnInterface) TokenClient {
+	return &tokenClient{cc}
 }
 
-func (c *openClient) ExchangeToken(ctx context.Context, in *ExchangeTokenReq, opts ...grpc.CallOption) (*ExchangeTokenRes, error) {
+func (c *tokenClient) ExchangeToken(ctx context.Context, in *ExchangeTokenReq, opts ...grpc.CallOption) (*ExchangeTokenRes, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ExchangeTokenRes)
-	err := c.cc.Invoke(ctx, Open_ExchangeToken_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, Token_ExchangeToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *openClient) GetUserInfo(ctx context.Context, in *GetUserInfoReq, opts ...grpc.CallOption) (*GetUserInfoRes, error) {
+func (c *tokenClient) GetUserInfo(ctx context.Context, in *GetUserInfoReq, opts ...grpc.CallOption) (*GetUserInfoRes, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetUserInfoRes)
-	err := c.cc.Invoke(ctx, Open_GetUserInfo_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, Token_GetUserInfo_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *openClient) ValidateToken(ctx context.Context, in *ValidateTokenReq, opts ...grpc.CallOption) (*ValidateTokenRes, error) {
+func (c *tokenClient) ValidateToken(ctx context.Context, in *ValidateTokenReq, opts ...grpc.CallOption) (*ValidateTokenRes, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ValidateTokenRes)
-	err := c.cc.Invoke(ctx, Open_ValidateToken_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, Token_ValidateToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *openClient) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*RefreshTokenRes, error) {
+func (c *tokenClient) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*RefreshTokenRes, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RefreshTokenRes)
-	err := c.cc.Invoke(ctx, Open_RefreshToken_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, Token_RefreshToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *openClient) CreateBot(ctx context.Context, in *CreateBotReq, opts ...grpc.CallOption) (*CreateBotRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateBotRes)
-	err := c.cc.Invoke(ctx, Open_CreateBot_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) DeleteBot(ctx context.Context, in *DeleteBotReq, opts ...grpc.CallOption) (*DeleteBotRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteBotRes)
-	err := c.cc.Invoke(ctx, Open_DeleteBot_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) ResetBotSecret(ctx context.Context, in *ResetBotSecretReq, opts ...grpc.CallOption) (*ResetBotSecretRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ResetBotSecretRes)
-	err := c.cc.Invoke(ctx, Open_ResetBotSecret_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) GetBotInfo(ctx context.Context, in *GetBotInfoReq, opts ...grpc.CallOption) (*GetBotInfoRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetBotInfoRes)
-	err := c.cc.Invoke(ctx, Open_GetBotInfo_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) UpdateBot(ctx context.Context, in *UpdateBotReq, opts ...grpc.CallOption) (*UpdateBotRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateBotRes)
-	err := c.cc.Invoke(ctx, Open_UpdateBot_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) ListBots(ctx context.Context, in *ListBotsReq, opts ...grpc.CallOption) (*ListBotsRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListBotsRes)
-	err := c.cc.Invoke(ctx, Open_ListBots_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) GetDigitalByUserID(ctx context.Context, in *GetDigitalByUserIDReq, opts ...grpc.CallOption) (*GetDigitalByUserIDRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetDigitalByUserIDRes)
-	err := c.cc.Invoke(ctx, Open_GetDigitalByUserID_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) GetDigitalConfig(ctx context.Context, in *GetDigitalConfigReq, opts ...grpc.CallOption) (*GetDigitalConfigRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetDigitalConfigRes)
-	err := c.cc.Invoke(ctx, Open_GetDigitalConfig_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) ListOpenOAuth(ctx context.Context, in *ListOpenOAuthReq, opts ...grpc.CallOption) (*ListOpenOAuthRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListOpenOAuthRes)
-	err := c.cc.Invoke(ctx, Open_ListOpenOAuth_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) UpdateOpenOAuth(ctx context.Context, in *UpdateOpenOAuthReq, opts ...grpc.CallOption) (*UpdateOpenOAuthRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateOpenOAuthRes)
-	err := c.cc.Invoke(ctx, Open_UpdateOpenOAuth_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) ListDigitals(ctx context.Context, in *ListDigitalsReq, opts ...grpc.CallOption) (*ListDigitalsRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListDigitalsRes)
-	err := c.cc.Invoke(ctx, Open_ListDigitals_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) CreateDigital(ctx context.Context, in *CreateDigitalReq, opts ...grpc.CallOption) (*CreateDigitalRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateDigitalRes)
-	err := c.cc.Invoke(ctx, Open_CreateDigital_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *openClient) UpdateDigital(ctx context.Context, in *UpdateDigitalReq, opts ...grpc.CallOption) (*UpdateDigitalRes, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateDigitalRes)
-	err := c.cc.Invoke(ctx, Open_UpdateDigital_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// OpenServer is the server API for Open service.
-// All implementations must embed UnimplementedOpenServer
+// TokenServer is the server API for Token service.
+// All implementations must embed UnimplementedTokenServer
 // for forward compatibility.
-type OpenServer interface {
+//
+// 令牌域：client_credentials 换票、用户信息、校验与刷新
+type TokenServer interface {
 	ExchangeToken(context.Context, *ExchangeTokenReq) (*ExchangeTokenRes, error)
 	GetUserInfo(context.Context, *GetUserInfoReq) (*GetUserInfoRes, error)
 	ValidateToken(context.Context, *ValidateTokenReq) (*ValidateTokenRes, error)
 	RefreshToken(context.Context, *RefreshTokenReq) (*RefreshTokenRes, error)
-	CreateBot(context.Context, *CreateBotReq) (*CreateBotRes, error)
-	DeleteBot(context.Context, *DeleteBotReq) (*DeleteBotRes, error)
-	ResetBotSecret(context.Context, *ResetBotSecretReq) (*ResetBotSecretRes, error)
-	GetBotInfo(context.Context, *GetBotInfoReq) (*GetBotInfoRes, error)
-	UpdateBot(context.Context, *UpdateBotReq) (*UpdateBotRes, error)
-	ListBots(context.Context, *ListBotsReq) (*ListBotsRes, error)
-	GetDigitalByUserID(context.Context, *GetDigitalByUserIDReq) (*GetDigitalByUserIDRes, error)
-	GetDigitalConfig(context.Context, *GetDigitalConfigReq) (*GetDigitalConfigRes, error)
-	ListOpenOAuth(context.Context, *ListOpenOAuthReq) (*ListOpenOAuthRes, error)
-	UpdateOpenOAuth(context.Context, *UpdateOpenOAuthReq) (*UpdateOpenOAuthRes, error)
-	ListDigitals(context.Context, *ListDigitalsReq) (*ListDigitalsRes, error)
-	CreateDigital(context.Context, *CreateDigitalReq) (*CreateDigitalRes, error)
-	UpdateDigital(context.Context, *UpdateDigitalReq) (*UpdateDigitalRes, error)
-	mustEmbedUnimplementedOpenServer()
+	mustEmbedUnimplementedTokenServer()
 }
 
-// UnimplementedOpenServer must be embedded to have
+// UnimplementedTokenServer must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedOpenServer struct{}
+type UnimplementedTokenServer struct{}
 
-func (UnimplementedOpenServer) ExchangeToken(context.Context, *ExchangeTokenReq) (*ExchangeTokenRes, error) {
+func (UnimplementedTokenServer) ExchangeToken(context.Context, *ExchangeTokenReq) (*ExchangeTokenRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ExchangeToken not implemented")
 }
-func (UnimplementedOpenServer) GetUserInfo(context.Context, *GetUserInfoReq) (*GetUserInfoRes, error) {
+func (UnimplementedTokenServer) GetUserInfo(context.Context, *GetUserInfoReq) (*GetUserInfoRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUserInfo not implemented")
 }
-func (UnimplementedOpenServer) ValidateToken(context.Context, *ValidateTokenReq) (*ValidateTokenRes, error) {
+func (UnimplementedTokenServer) ValidateToken(context.Context, *ValidateTokenReq) (*ValidateTokenRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ValidateToken not implemented")
 }
-func (UnimplementedOpenServer) RefreshToken(context.Context, *RefreshTokenReq) (*RefreshTokenRes, error) {
+func (UnimplementedTokenServer) RefreshToken(context.Context, *RefreshTokenReq) (*RefreshTokenRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RefreshToken not implemented")
 }
-func (UnimplementedOpenServer) CreateBot(context.Context, *CreateBotReq) (*CreateBotRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreateBot not implemented")
-}
-func (UnimplementedOpenServer) DeleteBot(context.Context, *DeleteBotReq) (*DeleteBotRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method DeleteBot not implemented")
-}
-func (UnimplementedOpenServer) ResetBotSecret(context.Context, *ResetBotSecretReq) (*ResetBotSecretRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ResetBotSecret not implemented")
-}
-func (UnimplementedOpenServer) GetBotInfo(context.Context, *GetBotInfoReq) (*GetBotInfoRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetBotInfo not implemented")
-}
-func (UnimplementedOpenServer) UpdateBot(context.Context, *UpdateBotReq) (*UpdateBotRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateBot not implemented")
-}
-func (UnimplementedOpenServer) ListBots(context.Context, *ListBotsReq) (*ListBotsRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListBots not implemented")
-}
-func (UnimplementedOpenServer) GetDigitalByUserID(context.Context, *GetDigitalByUserIDReq) (*GetDigitalByUserIDRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetDigitalByUserID not implemented")
-}
-func (UnimplementedOpenServer) GetDigitalConfig(context.Context, *GetDigitalConfigReq) (*GetDigitalConfigRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetDigitalConfig not implemented")
-}
-func (UnimplementedOpenServer) ListOpenOAuth(context.Context, *ListOpenOAuthReq) (*ListOpenOAuthRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListOpenOAuth not implemented")
-}
-func (UnimplementedOpenServer) UpdateOpenOAuth(context.Context, *UpdateOpenOAuthReq) (*UpdateOpenOAuthRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateOpenOAuth not implemented")
-}
-func (UnimplementedOpenServer) ListDigitals(context.Context, *ListDigitalsReq) (*ListDigitalsRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListDigitals not implemented")
-}
-func (UnimplementedOpenServer) CreateDigital(context.Context, *CreateDigitalReq) (*CreateDigitalRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreateDigital not implemented")
-}
-func (UnimplementedOpenServer) UpdateDigital(context.Context, *UpdateDigitalReq) (*UpdateDigitalRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateDigital not implemented")
-}
-func (UnimplementedOpenServer) mustEmbedUnimplementedOpenServer() {}
-func (UnimplementedOpenServer) testEmbeddedByValue()              {}
+func (UnimplementedTokenServer) mustEmbedUnimplementedTokenServer() {}
+func (UnimplementedTokenServer) testEmbeddedByValue()               {}
 
-// UnsafeOpenServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to OpenServer will
+// UnsafeTokenServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to TokenServer will
 // result in compilation errors.
-type UnsafeOpenServer interface {
-	mustEmbedUnimplementedOpenServer()
+type UnsafeTokenServer interface {
+	mustEmbedUnimplementedTokenServer()
 }
 
-func RegisterOpenServer(s grpc.ServiceRegistrar, srv OpenServer) {
-	// If the following call pancis, it indicates UnimplementedOpenServer was
+func RegisterTokenServer(s grpc.ServiceRegistrar, srv TokenServer) {
+	// If the following call pancis, it indicates UnimplementedTokenServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&Open_ServiceDesc, srv)
+	s.RegisterService(&Token_ServiceDesc, srv)
 }
 
-func _Open_ExchangeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Token_ExchangeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ExchangeTokenReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).ExchangeToken(ctx, in)
+		return srv.(TokenServer).ExchangeToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_ExchangeToken_FullMethodName,
+		FullMethod: Token_ExchangeToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ExchangeToken(ctx, req.(*ExchangeTokenReq))
+		return srv.(TokenServer).ExchangeToken(ctx, req.(*ExchangeTokenReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_GetUserInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Token_GetUserInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetUserInfoReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).GetUserInfo(ctx, in)
+		return srv.(TokenServer).GetUserInfo(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_GetUserInfo_FullMethodName,
+		FullMethod: Token_GetUserInfo_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).GetUserInfo(ctx, req.(*GetUserInfoReq))
+		return srv.(TokenServer).GetUserInfo(ctx, req.(*GetUserInfoReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_ValidateToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Token_ValidateToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ValidateTokenReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).ValidateToken(ctx, in)
+		return srv.(TokenServer).ValidateToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_ValidateToken_FullMethodName,
+		FullMethod: Token_ValidateToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ValidateToken(ctx, req.(*ValidateTokenReq))
+		return srv.(TokenServer).ValidateToken(ctx, req.(*ValidateTokenReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_RefreshToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Token_RefreshToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RefreshTokenReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).RefreshToken(ctx, in)
+		return srv.(TokenServer).RefreshToken(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_RefreshToken_FullMethodName,
+		FullMethod: Token_RefreshToken_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).RefreshToken(ctx, req.(*RefreshTokenReq))
+		return srv.(TokenServer).RefreshToken(ctx, req.(*RefreshTokenReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_CreateBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+// Token_ServiceDesc is the grpc.ServiceDesc for Token service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Token_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "open_rpc.token",
+	HandlerType: (*TokenServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ExchangeToken",
+			Handler:    _Token_ExchangeToken_Handler,
+		},
+		{
+			MethodName: "GetUserInfo",
+			Handler:    _Token_GetUserInfo_Handler,
+		},
+		{
+			MethodName: "ValidateToken",
+			Handler:    _Token_ValidateToken_Handler,
+		},
+		{
+			MethodName: "RefreshToken",
+			Handler:    _Token_RefreshToken_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "open_rpc.proto",
+}
+
+const (
+	Bot_CreateBot_FullMethodName      = "/open_rpc.bot/CreateBot"
+	Bot_DeleteBot_FullMethodName      = "/open_rpc.bot/DeleteBot"
+	Bot_ResetBotSecret_FullMethodName = "/open_rpc.bot/ResetBotSecret"
+	Bot_GetBotInfo_FullMethodName     = "/open_rpc.bot/GetBotInfo"
+	Bot_UpdateBot_FullMethodName      = "/open_rpc.bot/UpdateBot"
+	Bot_ListBots_FullMethodName       = "/open_rpc.bot/ListBots"
+)
+
+// BotClient is the client API for Bot service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// 机器人域
+type BotClient interface {
+	CreateBot(ctx context.Context, in *CreateBotReq, opts ...grpc.CallOption) (*CreateBotRes, error)
+	DeleteBot(ctx context.Context, in *DeleteBotReq, opts ...grpc.CallOption) (*DeleteBotRes, error)
+	ResetBotSecret(ctx context.Context, in *ResetBotSecretReq, opts ...grpc.CallOption) (*ResetBotSecretRes, error)
+	GetBotInfo(ctx context.Context, in *GetBotInfoReq, opts ...grpc.CallOption) (*GetBotInfoRes, error)
+	UpdateBot(ctx context.Context, in *UpdateBotReq, opts ...grpc.CallOption) (*UpdateBotRes, error)
+	ListBots(ctx context.Context, in *ListBotsReq, opts ...grpc.CallOption) (*ListBotsRes, error)
+}
+
+type botClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewBotClient(cc grpc.ClientConnInterface) BotClient {
+	return &botClient{cc}
+}
+
+func (c *botClient) CreateBot(ctx context.Context, in *CreateBotReq, opts ...grpc.CallOption) (*CreateBotRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateBotRes)
+	err := c.cc.Invoke(ctx, Bot_CreateBot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *botClient) DeleteBot(ctx context.Context, in *DeleteBotReq, opts ...grpc.CallOption) (*DeleteBotRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteBotRes)
+	err := c.cc.Invoke(ctx, Bot_DeleteBot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *botClient) ResetBotSecret(ctx context.Context, in *ResetBotSecretReq, opts ...grpc.CallOption) (*ResetBotSecretRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResetBotSecretRes)
+	err := c.cc.Invoke(ctx, Bot_ResetBotSecret_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *botClient) GetBotInfo(ctx context.Context, in *GetBotInfoReq, opts ...grpc.CallOption) (*GetBotInfoRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBotInfoRes)
+	err := c.cc.Invoke(ctx, Bot_GetBotInfo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *botClient) UpdateBot(ctx context.Context, in *UpdateBotReq, opts ...grpc.CallOption) (*UpdateBotRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateBotRes)
+	err := c.cc.Invoke(ctx, Bot_UpdateBot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *botClient) ListBots(ctx context.Context, in *ListBotsReq, opts ...grpc.CallOption) (*ListBotsRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListBotsRes)
+	err := c.cc.Invoke(ctx, Bot_ListBots_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// BotServer is the server API for Bot service.
+// All implementations must embed UnimplementedBotServer
+// for forward compatibility.
+//
+// 机器人域
+type BotServer interface {
+	CreateBot(context.Context, *CreateBotReq) (*CreateBotRes, error)
+	DeleteBot(context.Context, *DeleteBotReq) (*DeleteBotRes, error)
+	ResetBotSecret(context.Context, *ResetBotSecretReq) (*ResetBotSecretRes, error)
+	GetBotInfo(context.Context, *GetBotInfoReq) (*GetBotInfoRes, error)
+	UpdateBot(context.Context, *UpdateBotReq) (*UpdateBotRes, error)
+	ListBots(context.Context, *ListBotsReq) (*ListBotsRes, error)
+	mustEmbedUnimplementedBotServer()
+}
+
+// UnimplementedBotServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedBotServer struct{}
+
+func (UnimplementedBotServer) CreateBot(context.Context, *CreateBotReq) (*CreateBotRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateBot not implemented")
+}
+func (UnimplementedBotServer) DeleteBot(context.Context, *DeleteBotReq) (*DeleteBotRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteBot not implemented")
+}
+func (UnimplementedBotServer) ResetBotSecret(context.Context, *ResetBotSecretReq) (*ResetBotSecretRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ResetBotSecret not implemented")
+}
+func (UnimplementedBotServer) GetBotInfo(context.Context, *GetBotInfoReq) (*GetBotInfoRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetBotInfo not implemented")
+}
+func (UnimplementedBotServer) UpdateBot(context.Context, *UpdateBotReq) (*UpdateBotRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateBot not implemented")
+}
+func (UnimplementedBotServer) ListBots(context.Context, *ListBotsReq) (*ListBotsRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListBots not implemented")
+}
+func (UnimplementedBotServer) mustEmbedUnimplementedBotServer() {}
+func (UnimplementedBotServer) testEmbeddedByValue()             {}
+
+// UnsafeBotServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to BotServer will
+// result in compilation errors.
+type UnsafeBotServer interface {
+	mustEmbedUnimplementedBotServer()
+}
+
+func RegisterBotServer(s grpc.ServiceRegistrar, srv BotServer) {
+	// If the following call pancis, it indicates UnimplementedBotServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Bot_ServiceDesc, srv)
+}
+
+func _Bot_CreateBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateBotReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).CreateBot(ctx, in)
+		return srv.(BotServer).CreateBot(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_CreateBot_FullMethodName,
+		FullMethod: Bot_CreateBot_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).CreateBot(ctx, req.(*CreateBotReq))
+		return srv.(BotServer).CreateBot(ctx, req.(*CreateBotReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_DeleteBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Bot_DeleteBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteBotReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).DeleteBot(ctx, in)
+		return srv.(BotServer).DeleteBot(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_DeleteBot_FullMethodName,
+		FullMethod: Bot_DeleteBot_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).DeleteBot(ctx, req.(*DeleteBotReq))
+		return srv.(BotServer).DeleteBot(ctx, req.(*DeleteBotReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_ResetBotSecret_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Bot_ResetBotSecret_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ResetBotSecretReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).ResetBotSecret(ctx, in)
+		return srv.(BotServer).ResetBotSecret(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_ResetBotSecret_FullMethodName,
+		FullMethod: Bot_ResetBotSecret_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ResetBotSecret(ctx, req.(*ResetBotSecretReq))
+		return srv.(BotServer).ResetBotSecret(ctx, req.(*ResetBotSecretReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_GetBotInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Bot_GetBotInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetBotInfoReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).GetBotInfo(ctx, in)
+		return srv.(BotServer).GetBotInfo(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_GetBotInfo_FullMethodName,
+		FullMethod: Bot_GetBotInfo_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).GetBotInfo(ctx, req.(*GetBotInfoReq))
+		return srv.(BotServer).GetBotInfo(ctx, req.(*GetBotInfoReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_UpdateBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Bot_UpdateBot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateBotReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).UpdateBot(ctx, in)
+		return srv.(BotServer).UpdateBot(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_UpdateBot_FullMethodName,
+		FullMethod: Bot_UpdateBot_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).UpdateBot(ctx, req.(*UpdateBotReq))
+		return srv.(BotServer).UpdateBot(ctx, req.(*UpdateBotReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_ListBots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Bot_ListBots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListBotsReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).ListBots(ctx, in)
+		return srv.(BotServer).ListBots(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_ListBots_FullMethodName,
+		FullMethod: Bot_ListBots_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ListBots(ctx, req.(*ListBotsReq))
+		return srv.(BotServer).ListBots(ctx, req.(*ListBotsReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_GetDigitalByUserID_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+// Bot_ServiceDesc is the grpc.ServiceDesc for Bot service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Bot_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "open_rpc.bot",
+	HandlerType: (*BotServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateBot",
+			Handler:    _Bot_CreateBot_Handler,
+		},
+		{
+			MethodName: "DeleteBot",
+			Handler:    _Bot_DeleteBot_Handler,
+		},
+		{
+			MethodName: "ResetBotSecret",
+			Handler:    _Bot_ResetBotSecret_Handler,
+		},
+		{
+			MethodName: "GetBotInfo",
+			Handler:    _Bot_GetBotInfo_Handler,
+		},
+		{
+			MethodName: "UpdateBot",
+			Handler:    _Bot_UpdateBot_Handler,
+		},
+		{
+			MethodName: "ListBots",
+			Handler:    _Bot_ListBots_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "open_rpc.proto",
+}
+
+const (
+	Digital_GetDigitalByUserID_FullMethodName = "/open_rpc.digital/GetDigitalByUserID"
+	Digital_GetDigitalConfig_FullMethodName   = "/open_rpc.digital/GetDigitalConfig"
+	Digital_ListDigitals_FullMethodName       = "/open_rpc.digital/ListDigitals"
+	Digital_CreateDigital_FullMethodName      = "/open_rpc.digital/CreateDigital"
+	Digital_UpdateDigital_FullMethodName      = "/open_rpc.digital/UpdateDigital"
+)
+
+// DigitalClient is the client API for Digital service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// 数字人域
+type DigitalClient interface {
+	GetDigitalByUserID(ctx context.Context, in *GetDigitalByUserIDReq, opts ...grpc.CallOption) (*GetDigitalByUserIDRes, error)
+	GetDigitalConfig(ctx context.Context, in *GetDigitalConfigReq, opts ...grpc.CallOption) (*GetDigitalConfigRes, error)
+	ListDigitals(ctx context.Context, in *ListDigitalsReq, opts ...grpc.CallOption) (*ListDigitalsRes, error)
+	CreateDigital(ctx context.Context, in *CreateDigitalReq, opts ...grpc.CallOption) (*CreateDigitalRes, error)
+	UpdateDigital(ctx context.Context, in *UpdateDigitalReq, opts ...grpc.CallOption) (*UpdateDigitalRes, error)
+}
+
+type digitalClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewDigitalClient(cc grpc.ClientConnInterface) DigitalClient {
+	return &digitalClient{cc}
+}
+
+func (c *digitalClient) GetDigitalByUserID(ctx context.Context, in *GetDigitalByUserIDReq, opts ...grpc.CallOption) (*GetDigitalByUserIDRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDigitalByUserIDRes)
+	err := c.cc.Invoke(ctx, Digital_GetDigitalByUserID_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *digitalClient) GetDigitalConfig(ctx context.Context, in *GetDigitalConfigReq, opts ...grpc.CallOption) (*GetDigitalConfigRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDigitalConfigRes)
+	err := c.cc.Invoke(ctx, Digital_GetDigitalConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *digitalClient) ListDigitals(ctx context.Context, in *ListDigitalsReq, opts ...grpc.CallOption) (*ListDigitalsRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDigitalsRes)
+	err := c.cc.Invoke(ctx, Digital_ListDigitals_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *digitalClient) CreateDigital(ctx context.Context, in *CreateDigitalReq, opts ...grpc.CallOption) (*CreateDigitalRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateDigitalRes)
+	err := c.cc.Invoke(ctx, Digital_CreateDigital_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *digitalClient) UpdateDigital(ctx context.Context, in *UpdateDigitalReq, opts ...grpc.CallOption) (*UpdateDigitalRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateDigitalRes)
+	err := c.cc.Invoke(ctx, Digital_UpdateDigital_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// DigitalServer is the server API for Digital service.
+// All implementations must embed UnimplementedDigitalServer
+// for forward compatibility.
+//
+// 数字人域
+type DigitalServer interface {
+	GetDigitalByUserID(context.Context, *GetDigitalByUserIDReq) (*GetDigitalByUserIDRes, error)
+	GetDigitalConfig(context.Context, *GetDigitalConfigReq) (*GetDigitalConfigRes, error)
+	ListDigitals(context.Context, *ListDigitalsReq) (*ListDigitalsRes, error)
+	CreateDigital(context.Context, *CreateDigitalReq) (*CreateDigitalRes, error)
+	UpdateDigital(context.Context, *UpdateDigitalReq) (*UpdateDigitalRes, error)
+	mustEmbedUnimplementedDigitalServer()
+}
+
+// UnimplementedDigitalServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedDigitalServer struct{}
+
+func (UnimplementedDigitalServer) GetDigitalByUserID(context.Context, *GetDigitalByUserIDReq) (*GetDigitalByUserIDRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetDigitalByUserID not implemented")
+}
+func (UnimplementedDigitalServer) GetDigitalConfig(context.Context, *GetDigitalConfigReq) (*GetDigitalConfigRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetDigitalConfig not implemented")
+}
+func (UnimplementedDigitalServer) ListDigitals(context.Context, *ListDigitalsReq) (*ListDigitalsRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListDigitals not implemented")
+}
+func (UnimplementedDigitalServer) CreateDigital(context.Context, *CreateDigitalReq) (*CreateDigitalRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateDigital not implemented")
+}
+func (UnimplementedDigitalServer) UpdateDigital(context.Context, *UpdateDigitalReq) (*UpdateDigitalRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateDigital not implemented")
+}
+func (UnimplementedDigitalServer) mustEmbedUnimplementedDigitalServer() {}
+func (UnimplementedDigitalServer) testEmbeddedByValue()                 {}
+
+// UnsafeDigitalServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to DigitalServer will
+// result in compilation errors.
+type UnsafeDigitalServer interface {
+	mustEmbedUnimplementedDigitalServer()
+}
+
+func RegisterDigitalServer(s grpc.ServiceRegistrar, srv DigitalServer) {
+	// If the following call pancis, it indicates UnimplementedDigitalServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Digital_ServiceDesc, srv)
+}
+
+func _Digital_GetDigitalByUserID_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetDigitalByUserIDReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).GetDigitalByUserID(ctx, in)
+		return srv.(DigitalServer).GetDigitalByUserID(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_GetDigitalByUserID_FullMethodName,
+		FullMethod: Digital_GetDigitalByUserID_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).GetDigitalByUserID(ctx, req.(*GetDigitalByUserIDReq))
+		return srv.(DigitalServer).GetDigitalByUserID(ctx, req.(*GetDigitalByUserIDReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_GetDigitalConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Digital_GetDigitalConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetDigitalConfigReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).GetDigitalConfig(ctx, in)
+		return srv.(DigitalServer).GetDigitalConfig(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_GetDigitalConfig_FullMethodName,
+		FullMethod: Digital_GetDigitalConfig_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).GetDigitalConfig(ctx, req.(*GetDigitalConfigReq))
+		return srv.(DigitalServer).GetDigitalConfig(ctx, req.(*GetDigitalConfigReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_ListOpenOAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListOpenOAuthReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OpenServer).ListOpenOAuth(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Open_ListOpenOAuth_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ListOpenOAuth(ctx, req.(*ListOpenOAuthReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Open_UpdateOpenOAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateOpenOAuthReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OpenServer).UpdateOpenOAuth(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Open_UpdateOpenOAuth_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).UpdateOpenOAuth(ctx, req.(*UpdateOpenOAuthReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Open_ListDigitals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Digital_ListDigitals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListDigitalsReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).ListDigitals(ctx, in)
+		return srv.(DigitalServer).ListDigitals(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_ListDigitals_FullMethodName,
+		FullMethod: Digital_ListDigitals_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).ListDigitals(ctx, req.(*ListDigitalsReq))
+		return srv.(DigitalServer).ListDigitals(ctx, req.(*ListDigitalsReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_CreateDigital_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Digital_CreateDigital_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateDigitalReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).CreateDigital(ctx, in)
+		return srv.(DigitalServer).CreateDigital(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_CreateDigital_FullMethodName,
+		FullMethod: Digital_CreateDigital_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).CreateDigital(ctx, req.(*CreateDigitalReq))
+		return srv.(DigitalServer).CreateDigital(ctx, req.(*CreateDigitalReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Open_UpdateDigital_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _Digital_UpdateDigital_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateDigitalReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(OpenServer).UpdateDigital(ctx, in)
+		return srv.(DigitalServer).UpdateDigital(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Open_UpdateDigital_FullMethodName,
+		FullMethod: Digital_UpdateDigital_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OpenServer).UpdateDigital(ctx, req.(*UpdateDigitalReq))
+		return srv.(DigitalServer).UpdateDigital(ctx, req.(*UpdateDigitalReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// Open_ServiceDesc is the grpc.ServiceDesc for Open service.
+// Digital_ServiceDesc is the grpc.ServiceDesc for Digital service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var Open_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "open_rpc.open",
-	HandlerType: (*OpenServer)(nil),
+var Digital_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "open_rpc.digital",
+	HandlerType: (*DigitalServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ExchangeToken",
-			Handler:    _Open_ExchangeToken_Handler,
-		},
-		{
-			MethodName: "GetUserInfo",
-			Handler:    _Open_GetUserInfo_Handler,
-		},
-		{
-			MethodName: "ValidateToken",
-			Handler:    _Open_ValidateToken_Handler,
-		},
-		{
-			MethodName: "RefreshToken",
-			Handler:    _Open_RefreshToken_Handler,
-		},
-		{
-			MethodName: "CreateBot",
-			Handler:    _Open_CreateBot_Handler,
-		},
-		{
-			MethodName: "DeleteBot",
-			Handler:    _Open_DeleteBot_Handler,
-		},
-		{
-			MethodName: "ResetBotSecret",
-			Handler:    _Open_ResetBotSecret_Handler,
-		},
-		{
-			MethodName: "GetBotInfo",
-			Handler:    _Open_GetBotInfo_Handler,
-		},
-		{
-			MethodName: "UpdateBot",
-			Handler:    _Open_UpdateBot_Handler,
-		},
-		{
-			MethodName: "ListBots",
-			Handler:    _Open_ListBots_Handler,
-		},
-		{
 			MethodName: "GetDigitalByUserID",
-			Handler:    _Open_GetDigitalByUserID_Handler,
+			Handler:    _Digital_GetDigitalByUserID_Handler,
 		},
 		{
 			MethodName: "GetDigitalConfig",
-			Handler:    _Open_GetDigitalConfig_Handler,
-		},
-		{
-			MethodName: "ListOpenOAuth",
-			Handler:    _Open_ListOpenOAuth_Handler,
-		},
-		{
-			MethodName: "UpdateOpenOAuth",
-			Handler:    _Open_UpdateOpenOAuth_Handler,
+			Handler:    _Digital_GetDigitalConfig_Handler,
 		},
 		{
 			MethodName: "ListDigitals",
-			Handler:    _Open_ListDigitals_Handler,
+			Handler:    _Digital_ListDigitals_Handler,
 		},
 		{
 			MethodName: "CreateDigital",
-			Handler:    _Open_CreateDigital_Handler,
+			Handler:    _Digital_CreateDigital_Handler,
 		},
 		{
 			MethodName: "UpdateDigital",
-			Handler:    _Open_UpdateDigital_Handler,
+			Handler:    _Digital_UpdateDigital_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "open_rpc.proto",
+}
+
+const (
+	Oauth_ListOpenOAuth_FullMethodName   = "/open_rpc.oauth/ListOpenOAuth"
+	Oauth_UpdateOpenOAuth_FullMethodName = "/open_rpc.oauth/UpdateOpenOAuth"
+)
+
+// OauthClient is the client API for Oauth service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// 开放授权应用域
+type OauthClient interface {
+	ListOpenOAuth(ctx context.Context, in *ListOpenOAuthReq, opts ...grpc.CallOption) (*ListOpenOAuthRes, error)
+	UpdateOpenOAuth(ctx context.Context, in *UpdateOpenOAuthReq, opts ...grpc.CallOption) (*UpdateOpenOAuthRes, error)
+}
+
+type oauthClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewOauthClient(cc grpc.ClientConnInterface) OauthClient {
+	return &oauthClient{cc}
+}
+
+func (c *oauthClient) ListOpenOAuth(ctx context.Context, in *ListOpenOAuthReq, opts ...grpc.CallOption) (*ListOpenOAuthRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOpenOAuthRes)
+	err := c.cc.Invoke(ctx, Oauth_ListOpenOAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oauthClient) UpdateOpenOAuth(ctx context.Context, in *UpdateOpenOAuthReq, opts ...grpc.CallOption) (*UpdateOpenOAuthRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateOpenOAuthRes)
+	err := c.cc.Invoke(ctx, Oauth_UpdateOpenOAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// OauthServer is the server API for Oauth service.
+// All implementations must embed UnimplementedOauthServer
+// for forward compatibility.
+//
+// 开放授权应用域
+type OauthServer interface {
+	ListOpenOAuth(context.Context, *ListOpenOAuthReq) (*ListOpenOAuthRes, error)
+	UpdateOpenOAuth(context.Context, *UpdateOpenOAuthReq) (*UpdateOpenOAuthRes, error)
+	mustEmbedUnimplementedOauthServer()
+}
+
+// UnimplementedOauthServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedOauthServer struct{}
+
+func (UnimplementedOauthServer) ListOpenOAuth(context.Context, *ListOpenOAuthReq) (*ListOpenOAuthRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListOpenOAuth not implemented")
+}
+func (UnimplementedOauthServer) UpdateOpenOAuth(context.Context, *UpdateOpenOAuthReq) (*UpdateOpenOAuthRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateOpenOAuth not implemented")
+}
+func (UnimplementedOauthServer) mustEmbedUnimplementedOauthServer() {}
+func (UnimplementedOauthServer) testEmbeddedByValue()               {}
+
+// UnsafeOauthServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to OauthServer will
+// result in compilation errors.
+type UnsafeOauthServer interface {
+	mustEmbedUnimplementedOauthServer()
+}
+
+func RegisterOauthServer(s grpc.ServiceRegistrar, srv OauthServer) {
+	// If the following call pancis, it indicates UnimplementedOauthServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Oauth_ServiceDesc, srv)
+}
+
+func _Oauth_ListOpenOAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOpenOAuthReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OauthServer).ListOpenOAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Oauth_ListOpenOAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OauthServer).ListOpenOAuth(ctx, req.(*ListOpenOAuthReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Oauth_UpdateOpenOAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOpenOAuthReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OauthServer).UpdateOpenOAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Oauth_UpdateOpenOAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OauthServer).UpdateOpenOAuth(ctx, req.(*UpdateOpenOAuthReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// Oauth_ServiceDesc is the grpc.ServiceDesc for Oauth service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Oauth_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "open_rpc.oauth",
+	HandlerType: (*OauthServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ListOpenOAuth",
+			Handler:    _Oauth_ListOpenOAuth_Handler,
+		},
+		{
+			MethodName: "UpdateOpenOAuth",
+			Handler:    _Oauth_UpdateOpenOAuth_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

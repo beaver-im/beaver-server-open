@@ -37,7 +37,7 @@ func loadOwnedBot(db *gorm.DB, ownerID, botID string) (*botmodels.OpenBot, error
 
 func buildBotWebhookURL(apiBase, token string) string {
 	base := strings.TrimSuffix(apiBase, "/")
-	return fmt.Sprintf("%s/open/api/open/bot_public/v1/send?token=%s", base, token)
+	return fmt.Sprintf("%s/beaver-open/api/open/bot_public/v1/send?token=%s", base, token)
 }
 
 func loadBotAdminIDs(db *gorm.DB, botID string) []string {

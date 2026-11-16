@@ -267,24 +267,37 @@ message UpdateDigitalReq {
 
 message UpdateDigitalRes {}
 
-service open {
+// 令牌域：client_credentials 换票、用户信息、校验与刷新
+service token {
   rpc ExchangeToken(ExchangeTokenReq) returns (ExchangeTokenRes);
   rpc GetUserInfo(GetUserInfoReq) returns (GetUserInfoRes);
   rpc ValidateToken(ValidateTokenReq) returns (ValidateTokenRes);
   rpc RefreshToken(RefreshTokenReq) returns (RefreshTokenRes);
+}
+
+// 机器人域
+service bot {
   rpc CreateBot(CreateBotReq) returns (CreateBotRes);
   rpc DeleteBot(DeleteBotReq) returns (DeleteBotRes);
   rpc ResetBotSecret(ResetBotSecretReq) returns (ResetBotSecretRes);
   rpc GetBotInfo(GetBotInfoReq) returns (GetBotInfoRes);
   rpc UpdateBot(UpdateBotReq) returns (UpdateBotRes);
   rpc ListBots(ListBotsReq) returns (ListBotsRes);
+}
+
+// 数字人域
+service digital {
   rpc GetDigitalByUserID(GetDigitalByUserIDReq) returns (GetDigitalByUserIDRes);
   rpc GetDigitalConfig(GetDigitalConfigReq) returns (GetDigitalConfigRes);
-  rpc ListOpenOAuth(ListOpenOAuthReq) returns (ListOpenOAuthRes);
-  rpc UpdateOpenOAuth(UpdateOpenOAuthReq) returns (UpdateOpenOAuthRes);
   rpc ListDigitals(ListDigitalsReq) returns (ListDigitalsRes);
   rpc CreateDigital(CreateDigitalReq) returns (CreateDigitalRes);
   rpc UpdateDigital(UpdateDigitalReq) returns (UpdateDigitalRes);
 }
 
-// goctl rpc protoc open_rpc.proto --go_out=./types --go-grpc_out=./types --zrpc_out=. --home ../../../template
+// 开放授权应用域
+service oauth {
+  rpc ListOpenOAuth(ListOpenOAuthReq) returns (ListOpenOAuthRes);
+  rpc UpdateOpenOAuth(UpdateOpenOAuthReq) returns (UpdateOpenOAuthRes);
+}
+
+// goctl rpc protoc open_rpc.proto --go_out=./types --go-grpc_out=./types --zrpc_out=. -m --home ../../../template

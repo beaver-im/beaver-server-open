@@ -7,7 +7,7 @@
  * beaver-server-header-v1
  */
 
-package logic
+package botlogic
 
 import (
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
@@ -22,7 +22,7 @@ import (
 	"beaver/utils/beaverlog/model"
 )
 
-const botPublicWebhookPath = "/open/api/open/bot_public/v1/send"
+const botPublicWebhookPath = "/beaver-open/api/open/bot_public/v1/send"
 
 type CreateBotLogic struct {
 	ctx    context.Context

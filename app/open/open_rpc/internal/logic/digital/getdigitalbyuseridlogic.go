@@ -7,7 +7,7 @@
  * beaver-server-header-v1
  */
 
-package logic
+package digitallogic
 
 import (
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"

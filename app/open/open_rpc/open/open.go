@@ -106,86 +106,86 @@ func NewOpen(cli zrpc.Client) Open {
 }
 
 func (m *defaultOpen) ExchangeToken(ctx context.Context, in *ExchangeTokenReq, opts ...grpc.CallOption) (*ExchangeTokenRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewTokenClient(m.cli.Conn())
 	return client.ExchangeToken(ctx, in, opts...)
 }
 
 func (m *defaultOpen) GetUserInfo(ctx context.Context, in *GetUserInfoReq, opts ...grpc.CallOption) (*GetUserInfoRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewTokenClient(m.cli.Conn())
 	return client.GetUserInfo(ctx, in, opts...)
 }
 
 func (m *defaultOpen) ValidateToken(ctx context.Context, in *ValidateTokenReq, opts ...grpc.CallOption) (*ValidateTokenRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewTokenClient(m.cli.Conn())
 	return client.ValidateToken(ctx, in, opts...)
 }
 
 func (m *defaultOpen) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*RefreshTokenRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewTokenClient(m.cli.Conn())
 	return client.RefreshToken(ctx, in, opts...)
 }
 
 func (m *defaultOpen) CreateBot(ctx context.Context, in *CreateBotReq, opts ...grpc.CallOption) (*CreateBotRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.CreateBot(ctx, in, opts...)
 }
 
 func (m *defaultOpen) DeleteBot(ctx context.Context, in *DeleteBotReq, opts ...grpc.CallOption) (*DeleteBotRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.DeleteBot(ctx, in, opts...)
 }
 
 func (m *defaultOpen) ResetBotSecret(ctx context.Context, in *ResetBotSecretReq, opts ...grpc.CallOption) (*ResetBotSecretRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.ResetBotSecret(ctx, in, opts...)
 }
 
 func (m *defaultOpen) GetBotInfo(ctx context.Context, in *GetBotInfoReq, opts ...grpc.CallOption) (*GetBotInfoRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.GetBotInfo(ctx, in, opts...)
 }
 
 func (m *defaultOpen) UpdateBot(ctx context.Context, in *UpdateBotReq, opts ...grpc.CallOption) (*UpdateBotRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.UpdateBot(ctx, in, opts...)
 }
 
 func (m *defaultOpen) ListBots(ctx context.Context, in *ListBotsReq, opts ...grpc.CallOption) (*ListBotsRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewBotClient(m.cli.Conn())
 	return client.ListBots(ctx, in, opts...)
 }
 
 func (m *defaultOpen) GetDigitalByUserID(ctx context.Context, in *GetDigitalByUserIDReq, opts ...grpc.CallOption) (*GetDigitalByUserIDRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewDigitalClient(m.cli.Conn())
 	return client.GetDigitalByUserID(ctx, in, opts...)
 }
 
 func (m *defaultOpen) GetDigitalConfig(ctx context.Context, in *GetDigitalConfigReq, opts ...grpc.CallOption) (*GetDigitalConfigRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewDigitalClient(m.cli.Conn())
 	return client.GetDigitalConfig(ctx, in, opts...)
 }
 
 func (m *defaultOpen) ListOpenOAuth(ctx context.Context, in *ListOpenOAuthReq, opts ...grpc.CallOption) (*ListOpenOAuthRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewOauthClient(m.cli.Conn())
 	return client.ListOpenOAuth(ctx, in, opts...)
 }
 
 func (m *defaultOpen) UpdateOpenOAuth(ctx context.Context, in *UpdateOpenOAuthReq, opts ...grpc.CallOption) (*UpdateOpenOAuthRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewOauthClient(m.cli.Conn())
 	return client.UpdateOpenOAuth(ctx, in, opts...)
 }
 
 func (m *defaultOpen) ListDigitals(ctx context.Context, in *ListDigitalsReq, opts ...grpc.CallOption) (*ListDigitalsRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewDigitalClient(m.cli.Conn())
 	return client.ListDigitals(ctx, in, opts...)
 }
 
 func (m *defaultOpen) CreateDigital(ctx context.Context, in *CreateDigitalReq, opts ...grpc.CallOption) (*CreateDigitalRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewDigitalClient(m.cli.Conn())
 	return client.CreateDigital(ctx, in, opts...)
 }
 
 func (m *defaultOpen) UpdateDigital(ctx context.Context, in *UpdateDigitalReq, opts ...grpc.CallOption) (*UpdateDigitalRes, error) {
-	client := open_rpc.NewOpenClient(m.cli.Conn())
+	client := open_rpc.NewDigitalClient(m.cli.Conn())
 	return client.UpdateDigital(ctx, in, opts...)
 }

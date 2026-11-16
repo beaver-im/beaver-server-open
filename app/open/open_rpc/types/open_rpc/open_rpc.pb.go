@@ -2715,26 +2715,29 @@ const file_open_rpc_proto_rawDesc = "" +
 	"llmModelId\x12\x14\n" +
 	"\x05tools\x18\b \x01(\tR\x05tools\x12$\n" +
 	"\x0emcp_server_ids\x18\t \x01(\tR\fmcpServerIds\"\x12\n" +
-	"\x10UpdateDigitalRes2\xb8\t\n" +
-	"\x04open\x12G\n" +
+	"\x10UpdateDigitalRes2\xa2\x02\n" +
+	"\x05token\x12G\n" +
 	"\rExchangeToken\x12\x1a.open_rpc.ExchangeTokenReq\x1a\x1a.open_rpc.ExchangeTokenRes\x12A\n" +
 	"\vGetUserInfo\x12\x18.open_rpc.GetUserInfoReq\x1a\x18.open_rpc.GetUserInfoRes\x12G\n" +
 	"\rValidateToken\x12\x1a.open_rpc.ValidateTokenReq\x1a\x1a.open_rpc.ValidateTokenRes\x12D\n" +
-	"\fRefreshToken\x12\x19.open_rpc.RefreshTokenReq\x1a\x19.open_rpc.RefreshTokenRes\x12;\n" +
+	"\fRefreshToken\x12\x19.open_rpc.RefreshTokenReq\x1a\x19.open_rpc.RefreshTokenRes2\x82\x03\n" +
+	"\x03bot\x12;\n" +
 	"\tCreateBot\x12\x16.open_rpc.CreateBotReq\x1a\x16.open_rpc.CreateBotRes\x12;\n" +
 	"\tDeleteBot\x12\x16.open_rpc.DeleteBotReq\x1a\x16.open_rpc.DeleteBotRes\x12J\n" +
 	"\x0eResetBotSecret\x12\x1b.open_rpc.ResetBotSecretReq\x1a\x1b.open_rpc.ResetBotSecretRes\x12>\n" +
 	"\n" +
 	"GetBotInfo\x12\x17.open_rpc.GetBotInfoReq\x1a\x17.open_rpc.GetBotInfoRes\x12;\n" +
 	"\tUpdateBot\x12\x16.open_rpc.UpdateBotReq\x1a\x16.open_rpc.UpdateBotRes\x128\n" +
-	"\bListBots\x12\x15.open_rpc.ListBotsReq\x1a\x15.open_rpc.ListBotsRes\x12V\n" +
+	"\bListBots\x12\x15.open_rpc.ListBotsReq\x1a\x15.open_rpc.ListBotsRes2\x8b\x03\n" +
+	"\adigital\x12V\n" +
 	"\x12GetDigitalByUserID\x12\x1f.open_rpc.GetDigitalByUserIDReq\x1a\x1f.open_rpc.GetDigitalByUserIDRes\x12P\n" +
-	"\x10GetDigitalConfig\x12\x1d.open_rpc.GetDigitalConfigReq\x1a\x1d.open_rpc.GetDigitalConfigRes\x12G\n" +
-	"\rListOpenOAuth\x12\x1a.open_rpc.ListOpenOAuthReq\x1a\x1a.open_rpc.ListOpenOAuthRes\x12M\n" +
-	"\x0fUpdateOpenOAuth\x12\x1c.open_rpc.UpdateOpenOAuthReq\x1a\x1c.open_rpc.UpdateOpenOAuthRes\x12D\n" +
+	"\x10GetDigitalConfig\x12\x1d.open_rpc.GetDigitalConfigReq\x1a\x1d.open_rpc.GetDigitalConfigRes\x12D\n" +
 	"\fListDigitals\x12\x19.open_rpc.ListDigitalsReq\x1a\x19.open_rpc.ListDigitalsRes\x12G\n" +
 	"\rCreateDigital\x12\x1a.open_rpc.CreateDigitalReq\x1a\x1a.open_rpc.CreateDigitalRes\x12G\n" +
-	"\rUpdateDigital\x12\x1a.open_rpc.UpdateDigitalReq\x1a\x1a.open_rpc.UpdateDigitalResB\fZ\n" +
+	"\rUpdateDigital\x12\x1a.open_rpc.UpdateDigitalReq\x1a\x1a.open_rpc.UpdateDigitalRes2\x9f\x01\n" +
+	"\x05oauth\x12G\n" +
+	"\rListOpenOAuth\x12\x1a.open_rpc.ListOpenOAuthReq\x1a\x1a.open_rpc.ListOpenOAuthRes\x12M\n" +
+	"\x0fUpdateOpenOAuth\x12\x1c.open_rpc.UpdateOpenOAuthReq\x1a\x1c.open_rpc.UpdateOpenOAuthResB\fZ\n" +
 	"./open_rpcb\x06proto3"
 
 var (
@@ -2796,40 +2799,40 @@ var file_open_rpc_proto_depIdxs = []int32{
 	19, // 2: open_rpc.ListBotsRes.list:type_name -> open_rpc.BotItem
 	26, // 3: open_rpc.ListOpenOAuthRes.list:type_name -> open_rpc.OpenOAuthItem
 	31, // 4: open_rpc.ListDigitalsRes.list:type_name -> open_rpc.DigitalItem
-	0,  // 5: open_rpc.open.ExchangeToken:input_type -> open_rpc.ExchangeTokenReq
-	2,  // 6: open_rpc.open.GetUserInfo:input_type -> open_rpc.GetUserInfoReq
-	4,  // 7: open_rpc.open.ValidateToken:input_type -> open_rpc.ValidateTokenReq
-	6,  // 8: open_rpc.open.RefreshToken:input_type -> open_rpc.RefreshTokenReq
-	8,  // 9: open_rpc.open.CreateBot:input_type -> open_rpc.CreateBotReq
-	10, // 10: open_rpc.open.DeleteBot:input_type -> open_rpc.DeleteBotReq
-	12, // 11: open_rpc.open.ResetBotSecret:input_type -> open_rpc.ResetBotSecretReq
-	14, // 12: open_rpc.open.GetBotInfo:input_type -> open_rpc.GetBotInfoReq
-	17, // 13: open_rpc.open.UpdateBot:input_type -> open_rpc.UpdateBotReq
-	20, // 14: open_rpc.open.ListBots:input_type -> open_rpc.ListBotsReq
-	22, // 15: open_rpc.open.GetDigitalByUserID:input_type -> open_rpc.GetDigitalByUserIDReq
-	24, // 16: open_rpc.open.GetDigitalConfig:input_type -> open_rpc.GetDigitalConfigReq
-	27, // 17: open_rpc.open.ListOpenOAuth:input_type -> open_rpc.ListOpenOAuthReq
-	29, // 18: open_rpc.open.UpdateOpenOAuth:input_type -> open_rpc.UpdateOpenOAuthReq
-	32, // 19: open_rpc.open.ListDigitals:input_type -> open_rpc.ListDigitalsReq
-	34, // 20: open_rpc.open.CreateDigital:input_type -> open_rpc.CreateDigitalReq
-	36, // 21: open_rpc.open.UpdateDigital:input_type -> open_rpc.UpdateDigitalReq
-	1,  // 22: open_rpc.open.ExchangeToken:output_type -> open_rpc.ExchangeTokenRes
-	3,  // 23: open_rpc.open.GetUserInfo:output_type -> open_rpc.GetUserInfoRes
-	5,  // 24: open_rpc.open.ValidateToken:output_type -> open_rpc.ValidateTokenRes
-	7,  // 25: open_rpc.open.RefreshToken:output_type -> open_rpc.RefreshTokenRes
-	9,  // 26: open_rpc.open.CreateBot:output_type -> open_rpc.CreateBotRes
-	11, // 27: open_rpc.open.DeleteBot:output_type -> open_rpc.DeleteBotRes
-	13, // 28: open_rpc.open.ResetBotSecret:output_type -> open_rpc.ResetBotSecretRes
-	16, // 29: open_rpc.open.GetBotInfo:output_type -> open_rpc.GetBotInfoRes
-	18, // 30: open_rpc.open.UpdateBot:output_type -> open_rpc.UpdateBotRes
-	21, // 31: open_rpc.open.ListBots:output_type -> open_rpc.ListBotsRes
-	23, // 32: open_rpc.open.GetDigitalByUserID:output_type -> open_rpc.GetDigitalByUserIDRes
-	25, // 33: open_rpc.open.GetDigitalConfig:output_type -> open_rpc.GetDigitalConfigRes
-	28, // 34: open_rpc.open.ListOpenOAuth:output_type -> open_rpc.ListOpenOAuthRes
-	30, // 35: open_rpc.open.UpdateOpenOAuth:output_type -> open_rpc.UpdateOpenOAuthRes
-	33, // 36: open_rpc.open.ListDigitals:output_type -> open_rpc.ListDigitalsRes
-	35, // 37: open_rpc.open.CreateDigital:output_type -> open_rpc.CreateDigitalRes
-	37, // 38: open_rpc.open.UpdateDigital:output_type -> open_rpc.UpdateDigitalRes
+	0,  // 5: open_rpc.token.ExchangeToken:input_type -> open_rpc.ExchangeTokenReq
+	2,  // 6: open_rpc.token.GetUserInfo:input_type -> open_rpc.GetUserInfoReq
+	4,  // 7: open_rpc.token.ValidateToken:input_type -> open_rpc.ValidateTokenReq
+	6,  // 8: open_rpc.token.RefreshToken:input_type -> open_rpc.RefreshTokenReq
+	8,  // 9: open_rpc.bot.CreateBot:input_type -> open_rpc.CreateBotReq
+	10, // 10: open_rpc.bot.DeleteBot:input_type -> open_rpc.DeleteBotReq
+	12, // 11: open_rpc.bot.ResetBotSecret:input_type -> open_rpc.ResetBotSecretReq
+	14, // 12: open_rpc.bot.GetBotInfo:input_type -> open_rpc.GetBotInfoReq
+	17, // 13: open_rpc.bot.UpdateBot:input_type -> open_rpc.UpdateBotReq
+	20, // 14: open_rpc.bot.ListBots:input_type -> open_rpc.ListBotsReq
+	22, // 15: open_rpc.digital.GetDigitalByUserID:input_type -> open_rpc.GetDigitalByUserIDReq
+	24, // 16: open_rpc.digital.GetDigitalConfig:input_type -> open_rpc.GetDigitalConfigReq
+	32, // 17: open_rpc.digital.ListDigitals:input_type -> open_rpc.ListDigitalsReq
+	34, // 18: open_rpc.digital.CreateDigital:input_type -> open_rpc.CreateDigitalReq
+	36, // 19: open_rpc.digital.UpdateDigital:input_type -> open_rpc.UpdateDigitalReq
+	27, // 20: open_rpc.oauth.ListOpenOAuth:input_type -> open_rpc.ListOpenOAuthReq
+	29, // 21: open_rpc.oauth.UpdateOpenOAuth:input_type -> open_rpc.UpdateOpenOAuthReq
+	1,  // 22: open_rpc.token.ExchangeToken:output_type -> open_rpc.ExchangeTokenRes
+	3,  // 23: open_rpc.token.GetUserInfo:output_type -> open_rpc.GetUserInfoRes
+	5,  // 24: open_rpc.token.ValidateToken:output_type -> open_rpc.ValidateTokenRes
+	7,  // 25: open_rpc.token.RefreshToken:output_type -> open_rpc.RefreshTokenRes
+	9,  // 26: open_rpc.bot.CreateBot:output_type -> open_rpc.CreateBotRes
+	11, // 27: open_rpc.bot.DeleteBot:output_type -> open_rpc.DeleteBotRes
+	13, // 28: open_rpc.bot.ResetBotSecret:output_type -> open_rpc.ResetBotSecretRes
+	16, // 29: open_rpc.bot.GetBotInfo:output_type -> open_rpc.GetBotInfoRes
+	18, // 30: open_rpc.bot.UpdateBot:output_type -> open_rpc.UpdateBotRes
+	21, // 31: open_rpc.bot.ListBots:output_type -> open_rpc.ListBotsRes
+	23, // 32: open_rpc.digital.GetDigitalByUserID:output_type -> open_rpc.GetDigitalByUserIDRes
+	25, // 33: open_rpc.digital.GetDigitalConfig:output_type -> open_rpc.GetDigitalConfigRes
+	33, // 34: open_rpc.digital.ListDigitals:output_type -> open_rpc.ListDigitalsRes
+	35, // 35: open_rpc.digital.CreateDigital:output_type -> open_rpc.CreateDigitalRes
+	37, // 36: open_rpc.digital.UpdateDigital:output_type -> open_rpc.UpdateDigitalRes
+	28, // 37: open_rpc.oauth.ListOpenOAuth:output_type -> open_rpc.ListOpenOAuthRes
+	30, // 38: open_rpc.oauth.UpdateOpenOAuth:output_type -> open_rpc.UpdateOpenOAuthRes
 	22, // [22:39] is the sub-list for method output_type
 	5,  // [5:22] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
@@ -2850,7 +2853,7 @@ func file_open_rpc_proto_init() {
 			NumEnums:      0,
 			NumMessages:   38,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   4,
 		},
 		GoTypes:           file_open_rpc_proto_goTypes,
 		DependencyIndexes: file_open_rpc_proto_depIdxs,

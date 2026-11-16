@@ -27,7 +27,10 @@ import (
 
 	"beaver/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/config"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/server"
+	botServer "github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/server/bot"
+	digitalServer "github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/server/digital"
+	oauthServer "github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/server/oauth"
+	tokenServer "github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/server/token"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
@@ -50,7 +53,10 @@ func main() {
 	ctx := svc.NewServiceContext(c)
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		open_rpc.RegisterOpenServer(grpcServer, server.NewOpenServer(ctx))
+		open_rpc.RegisterTokenServer(grpcServer, tokenServer.NewTokenServer(ctx))
+		open_rpc.RegisterBotServer(grpcServer, botServer.NewBotServer(ctx))
+		open_rpc.RegisterDigitalServer(grpcServer, digitalServer.NewDigitalServer(ctx))
+		open_rpc.RegisterOauthServer(grpcServer, oauthServer.NewOauthServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)

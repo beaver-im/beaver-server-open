@@ -7,53 +7,49 @@
  * beaver-server-header-v1
  */
 
-package logic
+package botlogic
 
 import (
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	"context"
 	"errors"
-
-	uuidUtil "beaver/utils/uuid"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
 
-type ResetBotSecretLogic struct {
+type GetBotInfoLogic struct {
 	ctx    context.Context
 	svcCtx *svc.ServiceContext
 	logger *beaverlog.Logger
 }
 
-func NewResetBotSecretLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ResetBotSecretLogic {
-	return &ResetBotSecretLogic{
+func NewGetBotInfoLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetBotInfoLogic {
+	return &GetBotInfoLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,
-		logger: beaverlog.New("reset_bot_secret", ctx),
+		logger: beaverlog.New("get_bot_info", ctx),
 	}
 }
 
-func (l *ResetBotSecretLogic) ResetBotSecret(in *open_rpc.ResetBotSecretReq) (*open_rpc.ResetBotSecretRes, error) {
-	if in.BotId == "" {
-		return nil, errors.New("bot_id 不能为空")
-	}
-
+func (l *GetBotInfoLogic) GetBotInfo(in *open_rpc.GetBotInfoReq) (*open_rpc.GetBotInfoRes, error) {
 	var bot botmodels.OpenBot
 	if err := l.svcCtx.DB.Where("bot_id = ?", in.BotId).First(&bot).Error; err != nil {
 		return nil, errors.New("机器人不存在")
 	}
 
-	secret := uuidUtil.NewV4().String()
-	if err := l.svcCtx.DB.Model(&bot).Updates(map[string]interface{}{
-		"signature_enabled": 1,
-		"signature_secret":  secret,
-	}).Error; err != nil {
-		return nil, errors.New("重置密钥失败")
-	}
-
-	return &open_rpc.ResetBotSecretRes{
-		SignatureSecret: secret,
+	return &open_rpc.GetBotInfoRes{
+		Id:               uint32(bot.ID),
+		BotId:            bot.BotID,
+		OwnerId:          bot.OwnerID,
+		Visibility:       bot.Visibility,
+		SignatureEnabled: int32(bot.SignatureEnabled),
+		Security: &open_rpc.BotSecurity{
+			KeywordsEnabled:    bot.Security.KeywordsEnabled,
+			Keywords:           bot.Security.Keywords,
+			IpWhitelistEnabled: bot.Security.IPWhitelistEnabled,
+			IpWhitelist:        bot.Security.IPWhitelist,
+		},
 	}, nil
 }
