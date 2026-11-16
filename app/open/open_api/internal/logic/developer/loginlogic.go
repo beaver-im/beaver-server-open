@@ -26,9 +26,9 @@ import (
 	"errors"
 	"time"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
-	"beaver/utils/jwts"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/jwts"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

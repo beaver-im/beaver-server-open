@@ -27,7 +27,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"beaver/core/coregorm"
+	"github.com/beaver-im/beaver-server-open/pkg/core/coregorm"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"

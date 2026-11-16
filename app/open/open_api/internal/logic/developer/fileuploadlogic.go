@@ -8,7 +8,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 )
 
 // goctl 会把 logx 写进 imports，占位避免未使用导入。

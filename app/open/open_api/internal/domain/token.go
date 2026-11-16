@@ -10,7 +10,7 @@
 package domain
 
 import (
-	"beaver/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -19,7 +19,7 @@ import (
 
 	"gorm.io/gorm"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 )

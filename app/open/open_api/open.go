@@ -22,9 +22,9 @@
 package main
 
 import (
-	"beaver/common/etcd"
-	commonMiddleware "beaver/common/middleware/http"
-	"beaver/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/pkg/common/etcd"
+	commonMiddleware "github.com/beaver-im/beaver-server-open/pkg/common/middleware/http"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 	"flag"
 	"fmt"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"

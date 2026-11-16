@@ -12,7 +12,7 @@ package handler
 import (
 	"net/http"
 
-	"beaver/common/response"
+	"github.com/beaver-im/beaver-server-open/pkg/common/response"
 	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/developer"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

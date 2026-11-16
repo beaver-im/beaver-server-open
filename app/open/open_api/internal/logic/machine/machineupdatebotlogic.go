@@ -28,7 +28,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 )
 
 type MachineUpdateBotLogic struct {

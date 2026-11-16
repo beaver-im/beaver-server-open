@@ -15,8 +15,8 @@ import (
 
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 
-	user_models "beaver/app/account/account_models/user"
-	beaverlog "beaver/utils/beaverlog"
+	user_models "github.com/beaver-im/beaver-server-open/pkg/app/account/account_models/user"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

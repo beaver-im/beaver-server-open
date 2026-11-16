@@ -28,8 +28,8 @@ import (
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
 
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"

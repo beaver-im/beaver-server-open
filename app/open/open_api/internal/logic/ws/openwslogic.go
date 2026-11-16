@@ -26,8 +26,8 @@ import (
 	"net/http"
 	"time"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
 
 	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket"
 	ws_auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/auth"

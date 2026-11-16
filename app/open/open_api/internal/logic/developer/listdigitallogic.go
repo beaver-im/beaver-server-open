@@ -27,7 +27,7 @@ import (
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
