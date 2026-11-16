@@ -26,7 +26,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineListOpenOAuthLogic(ctx context.Context, svcCtx *svc.ServiceContex
 
 // MachineListOpenOAuth OAuth 应用列表。
 func (l *MachineListOpenOAuthLogic) MachineListOpenOAuth(req *types.MachineListOpenOAuthReq) (*types.MachineListOpenOAuthRes, error) {
-	out, err := l.svcCtx.OpenRpc.ListOpenOAuth(l.ctx, &open_rpc.ListOpenOAuthReq{
+	out, err := domain.ListOpenOAuth(l.ctx, l.svcCtx.DB, &domain.ListOpenOAuthReq{
 		Page:        req.Page,
 		PageSize:    req.PageSize,
 		Keyword:     req.Keyword,

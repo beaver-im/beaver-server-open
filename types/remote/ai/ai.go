@@ -25,11 +25,16 @@
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
 package ai
 
-type AgentAppItem struct {
+// AgentItem 是渠道无关的 AI 编排定义（agents 表线格式）。
+// 唯一真相源在 beaver-ai；knowledge_ids 由 agent_knowledge_bindings 组装后返回，不回写本表。
+type AgentItem struct {
 	Id               uint64 `json:"id,omitempty"`
-	AppId            string `json:"app_id,omitempty"`
+	AgentID          string `json:"agent_id,omitempty"`
 	Name             string `json:"name,omitempty"`
-	Scene            string `json:"scene,omitempty"`
+	Description      string `json:"description,omitempty"`
+	OwnerUserId      string `json:"owner_user_id,omitempty"`
+	Source           string `json:"source,omitempty"`
+	Runtime          string `json:"runtime,omitempty"`
 	SystemPrompt     string `json:"system_prompt,omitempty"`
 	LlmModelId       string `json:"llm_model_id,omitempty"`
 	ModelParams      string `json:"model_params,omitempty"`
@@ -39,8 +44,10 @@ type AgentAppItem struct {
 	OpeningMessage   string `json:"opening_message,omitempty"`
 	OpeningQuestions string `json:"opening_questions,omitempty"`
 	Variables        string `json:"variables,omitempty"`
+	WorkflowConfig   string `json:"workflow_config,omitempty"`
 	Status           int32  `json:"status,omitempty"`
 	Sort             int32  `json:"sort,omitempty"`
+	Version          int64  `json:"version,omitempty"`
 	CreatedBy        string `json:"created_by,omitempty"`
 	CreatedAt        string `json:"created_at,omitempty"`
 	UpdatedAt        string `json:"updated_at,omitempty"`
@@ -121,21 +128,22 @@ type AgentToolItem struct {
 	FileName    string `json:"file_name,omitempty"`
 }
 
+// AiAssistantItem 只是 scene ↔ agent_id 的绑定，编排字段一律去 GetAgent 取。
 type AiAssistantItem struct {
-	Scene          string `json:"scene,omitempty"`
-	Name           string `json:"name,omitempty"`
-	SystemPrompt   string `json:"system_prompt,omitempty"`
-	LlmModelId     string `json:"llm_model_id,omitempty"`
-	ModelParams    string `json:"model_params,omitempty"`
-	Tools          string `json:"tools,omitempty"`
-	McpServerIds   string `json:"mcp_server_ids,omitempty"`
-	OpeningMessage string `json:"opening_message,omitempty"`
-	Status         int32  `json:"status,omitempty"`
+	Scene    string `json:"scene,omitempty"`
+	AgentID  string `json:"agent_id,omitempty"`
+	Name     string `json:"name,omitempty"`
+	Status   int32  `json:"status,omitempty"`
+	Version  int64  `json:"version,omitempty"`
 }
 
-type CreateAgentAppReq struct {
+type CreateAgentReq struct {
+	AgentID          string `json:"agent_id,omitempty"`
 	Name             string `json:"name,omitempty"`
-	Scene            string `json:"scene,omitempty"`
+	Description      string `json:"description,omitempty"`
+	OwnerUserId      string `json:"owner_user_id,omitempty"`
+	Source           string `json:"source,omitempty"`
+	Runtime          string `json:"runtime,omitempty"`
 	SystemPrompt     string `json:"system_prompt,omitempty"`
 	LlmModelId       string `json:"llm_model_id,omitempty"`
 	ModelParams      string `json:"model_params,omitempty"`
@@ -145,13 +153,14 @@ type CreateAgentAppReq struct {
 	OpeningMessage   string `json:"opening_message,omitempty"`
 	OpeningQuestions string `json:"opening_questions,omitempty"`
 	Variables        string `json:"variables,omitempty"`
+	WorkflowConfig   string `json:"workflow_config,omitempty"`
 	Status           int32  `json:"status,omitempty"`
 	Sort             int32  `json:"sort,omitempty"`
 	CreatedBy        string `json:"created_by,omitempty"`
 }
 
-type CreateAgentAppRes struct {
-	AppId string `json:"app_id,omitempty"`
+type CreateAgentRes struct {
+	AgentID string `json:"agent_id,omitempty"`
 }
 
 type CreateAgentCredentialReq struct {
@@ -264,11 +273,11 @@ type CreateDocumentRes struct {
 	DocumentId string `json:"document_id,omitempty"`
 }
 
-type DeleteAgentAppReq struct {
-	AppId string `json:"app_id,omitempty"`
+type DeleteAgentReq struct {
+	AgentID string `json:"agent_id,omitempty"`
 }
 
-type DeleteAgentAppRes struct {
+type DeleteAgentRes struct {
 }
 
 type DeleteAgentCredentialReq struct {
@@ -315,13 +324,13 @@ type DeleteDocumentReq struct {
 type DeleteDocumentRes struct {
 }
 
-type GetAgentAppReq struct {
-	AppId string `json:"app_id,omitempty"`
-	Scene string `json:"scene,omitempty"`
+type GetAgentReq struct {
+	AgentID string `json:"agent_id,omitempty"`
+	Scene   string `json:"scene,omitempty"`
 }
 
-type GetAgentAppRes struct {
-	App *AgentAppItem `json:"app,omitempty"`
+type GetAgentRes struct {
+	Agent *AgentItem `json:"agent,omitempty"`
 }
 
 type GetAgentMcpServerReq struct {
@@ -435,16 +444,17 @@ type KnowledgeHit struct {
 	CollectionId string  `json:"collection_id,omitempty"`
 }
 
-type ListAgentAppsReq struct {
-	Scene    string `json:"scene,omitempty"`
+type ListAgentsReq struct {
+	Source   string `json:"source,omitempty"`
+	Runtime  string `json:"runtime,omitempty"`
 	Status   int32  `json:"status,omitempty"`
 	Page     int32  `json:"page,omitempty"`
 	PageSize int32  `json:"page_size,omitempty"`
 }
 
-type ListAgentAppsRes struct {
-	Total int64           `json:"total,omitempty"`
-	Apps  []*AgentAppItem `json:"apps,omitempty"`
+type ListAgentsRes struct {
+	Total  int64        `json:"total,omitempty"`
+	Agents []*AgentItem `json:"agents,omitempty"`
 }
 
 type ListAgentCredentialsReq struct {
@@ -539,15 +549,10 @@ type RetrieveCollectionRes struct {
 }
 
 type SaveAiAssistantReq struct {
-	Scene          string `json:"scene,omitempty"`
-	Name           string `json:"name,omitempty"`
-	SystemPrompt   string `json:"system_prompt,omitempty"`
-	LlmModelId     string `json:"llm_model_id,omitempty"`
-	ModelParams    string `json:"model_params,omitempty"`
-	Tools          string `json:"tools,omitempty"`
-	McpServerIds   string `json:"mcp_server_ids,omitempty"`
-	OpeningMessage string `json:"opening_message,omitempty"`
-	Status         int32  `json:"status,omitempty"`
+	Scene   string `json:"scene,omitempty"`
+	AgentID string `json:"agent_id,omitempty"`
+	Name    string `json:"name,omitempty"`
+	Status  int32  `json:"status,omitempty"`
 }
 
 type SaveAiAssistantRes struct {
@@ -565,21 +570,23 @@ type SaveWorkspacePathRes struct {
 }
 
 type SearchKnowledgeReq struct {
-	AppId  string `json:"app_id,omitempty"`
-	Scene  string `json:"scene,omitempty"`
-	Query  string `json:"query,omitempty"`
-	TopK   int32  `json:"top_k,omitempty"`
-	UserId string `json:"user_id,omitempty"`
+	AgentID string `json:"agent_id,omitempty"`
+	Scene   string `json:"scene,omitempty"`
+	Query   string `json:"query,omitempty"`
+	TopK    int32  `json:"top_k,omitempty"`
+	UserId  string `json:"user_id,omitempty"`
 }
 
 type SearchKnowledgeRes struct {
 	Hits []*KnowledgeHit `json:"hits,omitempty"`
 }
 
-type UpdateAgentAppReq struct {
-	AppId            string `json:"app_id,omitempty"`
+type UpdateAgentReq struct {
+	AgentID          string `json:"agent_id,omitempty"`
 	Name             string `json:"name,omitempty"`
-	Scene            string `json:"scene,omitempty"`
+	Description      string `json:"description,omitempty"`
+	Source           string `json:"source,omitempty"`
+	Runtime          string `json:"runtime,omitempty"`
 	SystemPrompt     string `json:"system_prompt,omitempty"`
 	LlmModelId       string `json:"llm_model_id,omitempty"`
 	ModelParams      string `json:"model_params,omitempty"`
@@ -589,11 +596,13 @@ type UpdateAgentAppReq struct {
 	OpeningMessage   string `json:"opening_message,omitempty"`
 	OpeningQuestions string `json:"opening_questions,omitempty"`
 	Variables        string `json:"variables,omitempty"`
+	WorkflowConfig   string `json:"workflow_config,omitempty"`
 	Status           int32  `json:"status,omitempty"`
 	Sort             int32  `json:"sort,omitempty"`
+	Version          int64  `json:"version,omitempty"`
 }
 
-type UpdateAgentAppRes struct {
+type UpdateAgentRes struct {
 }
 
 type UpdateAgentCredentialReq struct {

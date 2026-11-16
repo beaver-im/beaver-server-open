@@ -25,7 +25,6 @@ import (
 	"context"
 	"errors"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -33,7 +32,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 )
 
 type GetTokenByCodeLogic struct {
@@ -61,7 +60,7 @@ func (l *GetTokenByCodeLogic) GetTokenByCode(req *types.GetTokenByCodeReq) (resp
 		return nil, errors.New("code 不能为空")
 	}
 
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ? AND oauth_secret_hash = ? AND status = ?", req.OAuthID, req.OAuthSecret, 1).First(&app).Error; err != nil {
 		l.logger.Warn(model.LogMsg{
 			Text: "应用凭证错误",
@@ -70,13 +69,13 @@ func (l *GetTokenByCodeLogic) GetTokenByCode(req *types.GetTokenByCodeReq) (resp
 		return nil, errors.New("应用不存在或凭证错误")
 	}
 
-	rpcResp, err := l.svcCtx.OpenRpc.ExchangeToken(l.ctx, &open_rpc.ExchangeTokenReq{
+	rpcResp, err := domain.ExchangeToken(l.ctx, l.svcCtx.DB, &domain.ExchangeTokenReq{
 		OauthId: req.OAuthID,
 		Code:    req.Code,
 	})
 	if err != nil {
 		l.logger.Error(model.LogMsg{
-			Text: "换发令牌RPC失败",
+			Text: "换发令牌失败",
 			Data: map[string]any{"oauthId": req.OAuthID, "err": err.Error()},
 		})
 		return nil, err

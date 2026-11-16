@@ -1,0 +1,183 @@
+syntax = "v1"
+
+// ==================== 进程内领域类型（open_api domain 包，由 goctl 生成 internal/domain/types.go）====================
+//
+// 这些类型原为 open_rpc 的 proto message。open_rpc 进程删除后，领域逻辑收进 open_api
+// 的 internal/domain 包，Req/Res 在此定义并用 goctl 生成，避免手写 DTO。
+// 仅保留 open_api 实际调用的方法所需类型；GetUserInfo/ValidateToken/RefreshToken/GetBotInfo
+// 四个无人调用的方法及其专属类型随 open_rpc 一并删除。
+// 注意：本 .api 的 stub service 只为满足 goctl「必须有 service」的约束，生成的
+// handler/logic/routes/svc/config 全部丢弃，只取 internal/types/types.go 移入 domain 包。
+type (
+	// ---------- 令牌域 ----------
+	ExchangeTokenReq {
+		OauthId string `json:"oauthId"`
+		Code    string `json:"code"`
+	}
+	ExchangeTokenRes {
+		AccessToken  string `json:"accessToken"`
+		RefreshToken string `json:"refreshToken"`
+		ExpiresIn    int64  `json:"expiresIn"`
+		TokenType    string `json:"tokenType"`
+		UserId       string `json:"userId"`
+	}
+	// ---------- 群通知机器人 Bot ----------
+	CreateBotReq {
+		BotId      string `json:"botId"`
+		OwnerId    string `json:"ownerId"`
+		Visibility string `json:"visibility,optional"` // private|partial|public，默认 private
+	}
+	CreateBotRes {
+		Id              uint32 `json:"id"`
+		BotId           string `json:"botId"`
+		Token           string `json:"token"`
+		WebhookUrl      string `json:"webhookUrl"`
+		SignatureSecret string `json:"signatureSecret"` // 仅创建时返回明文
+	}
+	DeleteBotReq {
+		BotId string `json:"botId"`
+	}
+	DeleteBotRes  {}
+	ResetBotSecretReq {
+		BotId string `json:"botId"`
+	}
+	ResetBotSecretRes {
+		SignatureSecret string `json:"signatureSecret"`
+	}
+	UpdateBotReq {
+		BotId            string       `json:"botId"`
+		Visibility       string       `json:"visibility"`
+		SignatureEnabled int32        `json:"signatureEnabled"` // -1 表示不改；0/1 设置
+		Security         *BotSecurity `json:"security,optional"`
+		Status           int32        `json:"status"` // -1 表示不改；0 禁用 1 启用
+	}
+	UpdateBotRes  {}
+	BotSecurity {
+		KeywordsEnabled    bool     `json:"keywordsEnabled"`
+		Keywords           []string `json:"keywords"`
+		IpWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+		IpWhitelist        []string `json:"ipWhitelist"`
+	}
+	BotItem {
+		Id               uint32 `json:"id"`
+		BotId            string `json:"botId"`
+		OwnerId          string `json:"ownerId"`
+		Visibility       string `json:"visibility"`
+		Status           int32  `json:"status"`
+		SignatureEnabled int32  `json:"signatureEnabled"`
+		CreatedAt        int64  `json:"createdAt"`
+	}
+	ListBotsReq {
+		Page        int32  `json:"page"`
+		PageSize    int32  `json:"pageSize"`
+		Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+		Status      int32  `json:"status"` // -1 全部 0 禁用 1 启用
+		OwnerUserId string `json:"ownerUserId,optional"`
+	}
+	ListBotsRes {
+		Total int64     `json:"total"`
+		List  []BotItem `json:"list"`
+	}
+	// ---------- 数字伙伴 Digital ----------
+	GetDigitalByUserIDReq {
+		DigitalUserId string `json:"digitalUserId"`
+	}
+	GetDigitalByUserIDRes {
+		Found         bool   `json:"found"`
+		DigitalKey    string `json:"digitalKey"`
+		DigitalUserId string `json:"digitalUserId"`
+		Runtime       string `json:"runtime"` // builtin|external|workflow
+	}
+	GetDigitalConfigReq {
+		DigitalId string `json:"digitalId"`
+	}
+	GetDigitalConfigRes {
+		DigitalId      string `json:"digitalId"`
+		Runtime        string `json:"runtime"` // builtin|external|workflow
+		AgentId        string `json:"agentId"` // 所绑 Agent.agent_id;external 可为空
+		ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑),如 callbackUrl
+	}
+	DigitalItem {
+		DigitalId   string `json:"digitalId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Avatar      string `json:"avatar"`
+		OwnerId     string `json:"ownerId"`
+		AgentId     string `json:"agentId"` // 所绑 Agent,渠道只存引用
+		Runtime     string `json:"runtime"`
+		Visibility  string `json:"visibility"`
+		Status      int32  `json:"status"` // 1启用 2停用
+		Source      string `json:"source"` // system|open
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	ListDigitalsReq {
+		Source   string `json:"source,optional"` // system|open，空表示全部
+		Status   int32  `json:"status"` // -1全部 1启用 2停用
+		Page     int32  `json:"page"`
+		PageSize int32  `json:"pageSize"`
+	}
+	ListDigitalsRes {
+		Total int64         `json:"total"`
+		List  []DigitalItem `json:"list"`
+	}
+	CreateDigitalReq {
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Avatar      string `json:"avatar"`
+		Runtime     string `json:"runtime"` // builtin|external|workflow
+		Visibility  string `json:"visibility"` // private|partial|public
+		Source      string `json:"source"` // system|open
+		OwnerId     string `json:"ownerId"`
+		AgentId     string `json:"agentId"` // 所绑 Agent;builtin/workflow 必填
+	}
+	CreateDigitalRes {
+		DigitalId     string `json:"digitalId"`
+		DigitalKey    string `json:"digitalKey"`
+		DigitalSecret string `json:"digitalSecret"` // 仅 external 创建时返回一次
+	}
+	UpdateDigitalReq {
+		DigitalId  string `json:"digitalId"`
+		Name       string `json:"name"`
+		Visibility string `json:"visibility"`
+		Status     int32  `json:"status"` // 1启用 2停用
+		AgentId    string `json:"agentId,optional"` // 改绑定
+	}
+	UpdateDigitalRes  {}
+	// ---------- OAuth 应用（门户/管理）----------
+	OpenOAuthItem {
+		OauthId     string `json:"oauthId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Icon        string `json:"icon"`
+		OwnerUserId string `json:"ownerUserId"`
+		Status      int32  `json:"status"`
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	ListOpenOAuthReq {
+		Page        int32  `json:"page"`
+		PageSize    int32  `json:"pageSize"`
+		Keyword     string `json:"keyword,optional"`
+		OwnerUserId string `json:"ownerUserId,optional"`
+		Status      int32  `json:"status"`
+		OauthId     string `json:"oauthId,optional"`
+	}
+	ListOpenOAuthRes {
+		Total int64           `json:"total"`
+		List  []OpenOAuthItem `json:"list"`
+	}
+	UpdateOpenOAuthReq {
+		OauthIds   []string `json:"oauthIds"`
+		Status     int32    `json:"status"`
+		OperatorId string   `json:"operatorId"`
+	}
+	UpdateOpenOAuthRes {
+		AffectedCount int64 `json:"affectedCount"`
+	}
+)
+
+// stub service：仅为满足 goctl 约束，生成产物全部丢弃，只取 types.go。
+service domain-api {
+	@handler domainNoop
+	get /internal/domain/noop returns (ExchangeTokenReq)
+}
+

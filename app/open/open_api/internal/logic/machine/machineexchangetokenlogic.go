@@ -26,7 +26,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineExchangeTokenLogic(ctx context.Context, svcCtx *svc.ServiceContex
 
 // MachineExchangeToken 用授权码换取用户 Token。
 func (l *MachineExchangeTokenLogic) MachineExchangeToken(req *types.MachineExchangeTokenReq) (*types.MachineExchangeTokenRes, error) {
-	out, err := l.svcCtx.OpenRpc.ExchangeToken(l.ctx, &open_rpc.ExchangeTokenReq{
+	out, err := domain.ExchangeToken(l.ctx, l.svcCtx.DB, &domain.ExchangeTokenReq{
 		OauthId: req.OauthID,
 		Code:    req.Code,
 	})

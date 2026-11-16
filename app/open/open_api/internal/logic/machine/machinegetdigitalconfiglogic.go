@@ -24,9 +24,9 @@ package machine
 import (
 	"context"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineGetDigitalConfigLogic(ctx context.Context, svcCtx *svc.ServiceCon
 
 // MachineGetDigitalConfig 查询数字伙伴编排配置。
 func (l *MachineGetDigitalConfigLogic) MachineGetDigitalConfig(req *types.MachineGetDigitalConfigReq) (*types.MachineGetDigitalConfigRes, error) {
-	out, err := l.svcCtx.OpenRpc.GetDigitalConfig(l.ctx, &open_rpc.GetDigitalConfigReq{
+	out, err := domain.GetDigitalConfig(l.ctx, l.svcCtx.DB, &domain.GetDigitalConfigReq{
 		DigitalId: req.DigitalID,
 	})
 	if err != nil {
@@ -56,9 +56,7 @@ func (l *MachineGetDigitalConfigLogic) MachineGetDigitalConfig(req *types.Machin
 	return &types.MachineGetDigitalConfigRes{
 		DigitalID:      out.DigitalId,
 		Runtime:        out.Runtime,
-		BuiltinConfig:  out.BuiltinConfig,
+		AgentID:        out.AgentId,
 		ExternalConfig: out.ExternalConfig,
-		WorkflowConfig: out.WorkflowConfig,
-		AppID:          out.AppId,
 	}, nil
 }

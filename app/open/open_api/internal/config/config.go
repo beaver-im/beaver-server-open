@@ -26,7 +26,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/utils/s2s"
 
 	"github.com/zeromicro/go-zero/rest"
-	"github.com/zeromicro/go-zero/zrpc"
 )
 
 // Config open_api 单进程配置：唯一 HTTP 进程，同时承载开放面
@@ -42,8 +41,6 @@ type Config struct {
 		Db       int
 	}
 	Etcd string
-	// OpenRpc 本仓内 gRPC（open_api -> open_rpc），允许走 etcd。
-	OpenRpc zrpc.RpcClientConf
 	// RemoteProxy 唯一出站注册表：Beaver 是 A 主体 gateway_api 唯一入口，其余为其它团队。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
 	// S2S 入站凭据：本服务的机器面（/beaver-open/api/open/machine/v1/*）是给其它团队调用的入站面，fail-closed。
@@ -78,6 +75,6 @@ type Config struct {
 	}
 	Domain      string
 	PortalOAuth struct {
-		AppId string
+		OAuthId string
 	}
 }

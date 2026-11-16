@@ -28,11 +28,10 @@ import (
 	"regexp"
 
 	"beaver/core/coregorm"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
-	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"gorm.io/gorm"
 )
 
@@ -60,7 +59,7 @@ func RunMigrations(dataSource string) (*gorm.DB, error) {
 
 	db := coregorm.InitGorm(base + "/" + openDBName + "?charset=utf8mb4&parseTime=True&loc=Local")
 	if err := db.AutoMigrate(
-		&appmodels.OpenOAuth{},
+		&oauthmodels.OpenOAuth{},
 		&oauthmodels.OpenOAuthToken{},
 		&oauthmodels.OpenOAuthCode{},
 		&oauthmodels.OpenOAuthQrCode{},
@@ -69,10 +68,42 @@ func RunMigrations(dataSource string) (*gorm.DB, error) {
 		&digitalmodels.OpenDigital{},
 		&digitalmodels.OpenDigitalMember{},
 		&digitalmodels.OpenDigitalToken{},
-		&digitalmodels.OpenDigitalConfig{},
+		&digitalmodels.OpenDigitalChannelConfig{},
 		&knowledgemodels.OpenKnowledgeSource{},
 	); err != nil {
 		return nil, fmt.Errorf("database: %s 迁移失败: %w", openDBName, err)
 	}
+
+	// work_id「非空才唯一」:生成列 NULLIF(work_id,'') + 唯一索引。
+	// 空串→NULL,MySQL 唯一索引允许多个 NULL;已申请工号→非空值→唯一。
+	if err := migrateWorkIDUnique(db); err != nil {
+		return nil, fmt.Errorf("database: work_id 唯一约束迁移失败: %w", err)
+	}
 	return db, nil
+}
+
+// migrateWorkIDUnique 幂等创建生成列与唯一索引(GORM tag 无法表达生成列)。
+func migrateWorkIDUnique(db *gorm.DB) error {
+	if err := db.Exec(
+		"ALTER TABLE `open_digital` ADD COLUMN `work_id_unique` varchar(32) " +
+			"GENERATED ALWAYS AS (NULLIF(work_id, '')) STORED NULL",
+	).Error; err != nil && !isDuplicateColumn(err) {
+		return err
+	}
+	if err := db.Exec(
+		"CREATE UNIQUE INDEX `uk_open_digital_work_id` ON `open_digital` (`work_id_unique`)",
+	).Error; err != nil && !isDuplicateIndex(err) {
+		return err
+	}
+	return nil
+}
+
+func isDuplicateColumn(err error) bool {
+	return err != nil && (regexp.MustCompile(`(?i)duplicate column`).MatchString(err.Error()) ||
+		regexp.MustCompile(`(?i)1060`).MatchString(err.Error()))
+}
+
+func isDuplicateIndex(err error) bool {
+	return err != nil && (regexp.MustCompile(`(?i)duplicate key`).MatchString(err.Error()) ||
+		regexp.MustCompile(`(?i)1061`).MatchString(err.Error()))
 }

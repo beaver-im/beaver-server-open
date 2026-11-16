@@ -13,8 +13,8 @@ type (
 	}
 	CreateDigitalRes {
 		DigitalID string `json:"digitalId"`
-		AppKey    string `json:"appKey,optional"`
-		AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+		DigitalKey    string `json:"digitalKey,optional"`
+		DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 	}
 )
 
@@ -25,17 +25,14 @@ type (
 		Avatar      string   `json:"avatar,optional"`
 		WorkID      string   `json:"workId,optional"` // 工号，空=未申请
 		Description string   `json:"description"`
+		AgentID     string   `json:"agentId"` // 所绑 Agent,渠道只存引用
 		Runtime     string   `json:"runtime"`
 		Visibility  string   `json:"visibility"`
-		Status      int      `json:"status"` // 1启用 0停用（OpenDigital.Status，建表默认 1；不是发布状态，服务端目前没有发布流程）
-		AppKey      string   `json:"appKey,optional"`
-		AppSecret   string   `json:"appSecret,optional"` // 掩码；external 才有
+		Status      int      `json:"status"` // 1启用 2停用（全库统一）
+		DigitalKey      string   `json:"digitalKey,optional"`
+		DigitalSecret   string   `json:"digitalSecret,optional"` // 掩码；external 才有
 		AdminIDs    []string `json:"adminIds,optional"`
 		ViewerIDs   []string `json:"viewerIds,optional"`
-		// 编排配置里的引用数量，列表卡片直接展示，免去逐条拉配置
-		ToolCount      int   `json:"toolCount"`
-		KnowledgeCount int   `json:"knowledgeCount"`
-		McpCount       int   `json:"mcpCount"`
 		CreatedAt      int64 `json:"createdAt"`
 		UpdatedAt      int64 `json:"updatedAt"`
 	}
@@ -77,8 +74,8 @@ type (
 	}
 	UpdateDigitalRes {
 		// 切换到长链接接入且此前没有凭据时，这里返回一次性明文，前端需提示用户保存
-		AppKey    string `json:"appKey,optional"`
-		AppSecret string `json:"appSecret,optional"`
+		DigitalKey    string `json:"digitalKey,optional"`
+		DigitalSecret string `json:"digitalSecret,optional"`
 	}
 )
 
@@ -96,7 +93,7 @@ type (
 		DigitalID string `json:"digitalId"`
 	}
 	ResetDigitalSecretRes {
-		AppSecret string `json:"appSecret"`
+		DigitalSecret string `json:"digitalSecret"`
 	}
 )
 
@@ -128,9 +125,8 @@ type (
 	GetDigitalConfigRes {
 		DigitalID      string `json:"digitalId"`
 		Runtime        string `json:"runtime"`                       // builtin|external|workflow
-		BuiltinConfig  string `json:"builtinConfig,optional"`        // BuiltinConfig JSON（Runtime=builtin 时非空）
-		ExternalConfig string `json:"externalConfig,optional"`       // ExternalConfig JSON（Runtime=external 时非空）
-		WorkflowConfig string `json:"workflowConfig,optional"`       // WorkflowConfig JSON（Runtime=workflow 时非空）
+		AgentID        string `json:"agentId"`                       // 所绑 Agent.agent_id,external 可为空
+		ExternalConfig string `json:"externalConfig,optional"`       // 渠道参数 JSON(非大脑),如 callbackUrl
 	}
 )
 
@@ -138,9 +134,8 @@ type (
 	SaveDigitalConfigReq {
 		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID      string `json:"digitalId"`
-		BuiltinConfig  string `json:"builtinConfig,optional"`        // BuiltinConfig JSON（Runtime=builtin 时传）
-		ExternalConfig string `json:"externalConfig,optional"`       // ExternalConfig JSON（Runtime=external 时传）
-		WorkflowConfig string `json:"workflowConfig,optional"`       // WorkflowConfig JSON（Runtime=workflow 时传）
+		AgentID        string `json:"agentId,optional"`              // 改绑 Agent(大脑配置在 AI 服务)
+		ExternalConfig string `json:"externalConfig,optional"`       // 仅渠道参数 JSON,不写大脑
 	}
 	SaveDigitalConfigRes {}
 )
@@ -153,8 +148,8 @@ type (
 // 对该文档可见，再用 platform 建立引用（source_type=doc、source_doc_id、sync_mode=direct），
 // platform 自动索引并按源文档更新同步（飞书/钉钉「引用云文档」同款语义）。
 // 删除知识源或移除引用都不会动在线文档本体。
-// 运行时仍只认 builtinConfig.knowledgeIds：知识源增删改后由后端把各知识源的索引
-// 集合 ID 合并去重回写，agent 侧不用感知分组。
+// 知识绑定已迁到 AI 侧 agent_knowledge_bindings:知识源增删改由控制台调 update_agent
+// 维护绑定,open 侧不再回写任何大脑配置 JSON。
 
 type (
 	DigitalKnowledgeSourceItem {

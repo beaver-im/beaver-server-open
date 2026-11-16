@@ -105,24 +105,21 @@ func syncDigitalMembers(tx *gorm.DB, digitalID, role string, wantIDs []string, o
 }
 
 func fillDigitalInfo(ctx context.Context, svcCtx *svc.ServiceContext, partner *digitalmodels.OpenDigital) types.DigitalInfo {
-	tools, knowledge, mcp := loadDigitalConfigCounts(svcCtx.DB, partner.DigitalID)
 	info := types.DigitalInfo{
 		DigitalID:      partner.DigitalID,
 		WorkID:         partner.WorkID,
+		AgentID:        partner.AgentID,
 		Runtime:        partner.Runtime,
 		Visibility:     partner.Visibility,
 		Status:         partner.Status,
 		AdminIDs:       loadDigitalAdminIDs(svcCtx.DB, partner.DigitalID),
 		ViewerIDs:      loadDigitalViewerIDs(svcCtx.DB, partner.DigitalID),
-		ToolCount:      tools,
-		KnowledgeCount: knowledge,
-		McpCount:       mcp,
 		CreatedAt:      partner.CreatedAt.Unix(),
 		UpdatedAt:      partner.UpdatedAt.Unix(),
 	}
 	if partner.Runtime == digitalmodels.DigitalRuntimeExternal {
-		info.AppKey = partner.AppKey
-		info.AppSecret = maskDigitalSecret(partner.AppSecret)
+		info.DigitalKey = partner.DigitalKey
+		info.DigitalSecret = maskDigitalSecret(partner.DigitalSecret)
 	}
 	if userRes, err := server.UserInfo(ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
 		info.Name = userRes.UserInfo.NickName
@@ -132,24 +129,10 @@ func fillDigitalInfo(ctx context.Context, svcCtx *svc.ServiceContext, partner *d
 	return info
 }
 
-// loadDigitalConfigCounts 取编排配置里引用的工具 / 知识库 / MCP 数量。
-// 只有 builtin（提示词编排）会在平台侧挂这些能力，其余 runtime 不统计，返回 0。
-func loadDigitalConfigCounts(db *gorm.DB, digitalID string) (tools, knowledge, mcp int) {
-	var cfg digitalmodels.OpenDigitalConfig
-	// 用 Find 而不是 First：还没配过的数字伙伴没有配置行，First 会刷一条 not found 日志
-	if err := db.Where("digital_id = ?", digitalID).Limit(1).Find(&cfg).Error; err != nil {
-		return 0, 0, 0
-	}
-	if cfg.BuiltinConfig == nil {
-		return 0, 0, 0
-	}
-	return len(cfg.BuiltinConfig.Tools), len(cfg.BuiltinConfig.KnowledgeIDs), len(cfg.BuiltinConfig.McpServerIDs)
-}
-
-func generateExternalCredentials() (appKey, appSecret string) {
-	appKey = fmt.Sprintf("dig_%s", uuid.New().String()[:8])
-	appSecret = uuid.New().String() + uuid.New().String()
-	return appKey, appSecret
+func generateExternalCredentials() (digitalKey, digitalSecret string) {
+	digitalKey = fmt.Sprintf("dig_%s", uuid.New().String()[:8])
+	digitalSecret = uuid.New().String() + uuid.New().String()
+	return digitalKey, digitalSecret
 }
 
 // applyWorkID 分配一个未被占用的工号：DG + 6 位数字，冲突重试。

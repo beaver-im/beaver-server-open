@@ -25,7 +25,7 @@ import (
 	"context"
 	"errors"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 
@@ -54,7 +54,7 @@ func (l *GetAppListLogic) GetAppList(req *types.GetAppListReq) (resp *types.GetA
 	}
 
 	// 构建查询条件
-	query := l.svcCtx.DB.Model(&appmodels.OpenOAuth{}).Where("owner_id = ?", req.UserID)
+	query := l.svcCtx.DB.Model(&oauthmodels.OpenOAuth{}).Where("owner_id = ?", req.UserID)
 
 	// 3. 如果指定了状态，添加状态过滤
 	if req.Status != 0 {
@@ -68,7 +68,7 @@ func (l *GetAppListLogic) GetAppList(req *types.GetAppListReq) (resp *types.GetA
 	}
 
 	// 5. 分页查询
-	var apps []appmodels.OpenOAuth
+	var apps []oauthmodels.OpenOAuth
 	offset := (req.Page - 1) * req.PageSize
 	if err := query.Offset(offset).Limit(req.PageSize).Order("created_at DESC").Find(&apps).Error; err != nil {
 		return nil, errors.New("查询失败")

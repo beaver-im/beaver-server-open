@@ -26,7 +26,7 @@ import (
 	"errors"
 	"strings"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
@@ -53,7 +53,7 @@ func NewUpdateAppLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateA
 func (l *UpdateAppLogic) UpdateApp(req *types.UpdateAppReq) (resp *types.UpdateAppRes, err error) {
 
 	// 查询应用并验证权限
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或无权限")
 	}

@@ -11,74 +11,11 @@ package developer
 
 import (
 	"encoding/json"
-	"errors"
 	"strconv"
 	"strings"
 	"time"
 
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"gorm.io/gorm"
 )
-
-// loadDigitalKnowledgeIDs 读数字伙伴运行时检索用的知识库 ID 扁平列表。
-// 知识库本体由 platform 域维护，open 侧只存 ID（跨服务不复制内容）。
-//
-// 这列 ID 的唯一来源是 open_knowledge_source 表：每个知识源可引入 N 个知识库，
-// 由 loadKnowledgeSourceIDs 合并去重后写入。agent 侧不关心知识源分组，只认这个列表。
-func loadDigitalKnowledgeIDs(db *gorm.DB, digitalID string) []string {
-	var cfg digitalmodels.OpenDigitalConfig
-	if err := db.Where("digital_id = ?", digitalID).First(&cfg).Error; err != nil {
-		return nil
-	}
-	if cfg.BuiltinConfig == nil {
-		return nil
-	}
-	return cfg.BuiltinConfig.KnowledgeIDs
-}
-
-// writeDigitalKnowledgeIDs 覆盖写入数字伙伴的绑定知识库列表。
-// 没有配置行时先建空行：新建的数字伙伴可能还没保存过编排配置。
-func writeDigitalKnowledgeIDs(db *gorm.DB, digitalID string, ids []string) error {
-	return withBuiltinConfig(db, digitalID, func(cfg *digitalmodels.BuiltinConfig) {
-		cfg.KnowledgeIDs = ids
-	})
-}
-
-// loadDigitalMcpServerIDs 读数字伙伴启用的 MCP 服务 ID。
-func loadDigitalMcpServerIDs(db *gorm.DB, digitalID string) []string {
-	var cfg digitalmodels.OpenDigitalConfig
-	if err := db.Where("digital_id = ?", digitalID).First(&cfg).Error; err != nil {
-		return nil
-	}
-	if cfg.BuiltinConfig == nil {
-		return nil
-	}
-	return cfg.BuiltinConfig.McpServerIDs
-}
-
-// writeDigitalMcpServerIDs 覆盖写入启用的 MCP 服务 ID。
-func writeDigitalMcpServerIDs(db *gorm.DB, digitalID string, ids []string) error {
-	return withBuiltinConfig(db, digitalID, func(cfg *digitalmodels.BuiltinConfig) {
-		cfg.McpServerIDs = ids
-	})
-}
-
-// withBuiltinConfig 只改 builtin 配置的一小部分，其余字段（人设、工具、知识…）原样保留。
-func withBuiltinConfig(db *gorm.DB, digitalID string, mutate func(*digitalmodels.BuiltinConfig)) error {
-	var cfg digitalmodels.OpenDigitalConfig
-	err := db.Where("digital_id = ?", digitalID).First(&cfg).Error
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		return err
-	}
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		cfg = digitalmodels.OpenDigitalConfig{DigitalID: digitalID}
-	}
-	if cfg.BuiltinConfig == nil {
-		cfg.BuiltinConfig = &digitalmodels.BuiltinConfig{}
-	}
-	mutate(cfg.BuiltinConfig)
-	return db.Save(&cfg).Error
-}
 
 // indexConfigTopK 从 index_config JSON 取检索条数，缺省返回 0（= 平台默认）。
 func indexConfigTopK(raw string) int {

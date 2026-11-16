@@ -12,7 +12,6 @@ package oauth
 import (
 	"encoding/json"
 	"errors"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"time"
 
@@ -113,7 +112,7 @@ func (q *Qrcode) Confirm(sceneID, userID string) error {
 		return errors.New("二维码已被其他用户扫描")
 	}
 
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := q.db.Where("oauth_id = ? AND status = ?", qrCode.OAuthID, 1).First(&app).Error; err != nil {
 		return errors.New("应用不存在或未启用")
 	}
@@ -163,7 +162,7 @@ func (q *Qrcode) FindConfirmedCode(sceneID string, qrCode *oauthmodels.OpenOAuth
 }
 
 func (q *Qrcode) createOAuthCode(oauthID, userID, scene, sceneRef string) error {
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	scope := ""
 	if err := q.db.Where("oauth_id = ?", oauthID).First(&app).Error; err == nil && app.SupportedScopes != "" {
 		scope = app.SupportedScopes

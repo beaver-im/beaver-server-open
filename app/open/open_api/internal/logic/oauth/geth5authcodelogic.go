@@ -27,7 +27,6 @@ import (
 	"errors"
 	"time"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -58,10 +57,10 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 		return nil, errors.New("未登录")
 	}
 	if req.OAuthID == "" {
-		return nil, errors.New("appId 不能为空")
+		return nil, errors.New("oauthId 不能为空")
 	}
 
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ? AND status = ?", req.OAuthID, 1).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或未启用")
 	}
@@ -89,7 +88,7 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 	if err := l.svcCtx.DB.Create(&record).Error; err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "生成H5授权码失败",
-			Data: map[string]any{"appId": req.OAuthID, "userId": req.UserID, "err": err.Error()},
+			Data: map[string]any{"oauthId": req.OAuthID, "userId": req.UserID, "err": err.Error()},
 		})
 		return nil, errors.New("生成授权码失败")
 	}
@@ -97,8 +96,8 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 	l.logger.Info(model.LogMsg{
 		Text: "H5授权码生成成功",
 		Data: map[string]any{
-			"appId":  req.OAuthID,
-			"userId": req.UserID,
+			"oauthId": req.OAuthID,
+			"userId":  req.UserID,
 		},
 	})
 

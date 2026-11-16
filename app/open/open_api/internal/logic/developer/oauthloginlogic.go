@@ -26,7 +26,6 @@ import (
 	"errors"
 	"time"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -35,7 +34,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -59,23 +58,23 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		return nil, errors.New("授权码不能为空")
 	}
 
-	appID := l.svcCtx.Config.PortalOAuth.AppId
-	if appID == "" {
+	oauthID := l.svcCtx.Config.PortalOAuth.OAuthId
+	if oauthID == "" {
 		return nil, errors.New("门户 OAuth 未配置")
 	}
 
-	var app appmodels.OpenOAuth
-	if err := l.svcCtx.DB.Where("oauth_id = ?", appID).First(&app).Error; err != nil {
-		l.logger.Error(model.LogMsg{Text: "查询门户 OAuth 应用失败", Data: map[string]interface{}{"oauth_id": appID, "err": err.Error()}})
+	var app oauthmodels.OpenOAuth
+	if err := l.svcCtx.DB.Where("oauth_id = ?", oauthID).First(&app).Error; err != nil {
+		l.logger.Error(model.LogMsg{Text: "查询门户 OAuth 应用失败", Data: map[string]interface{}{"oauth_id": oauthID, "err": err.Error()}})
 		return nil, errors.New("门户 OAuth 应用不存在")
 	}
 
-	rpcResp, err := l.svcCtx.OpenRpc.ExchangeToken(l.ctx, &open_rpc.ExchangeTokenReq{
-		OauthId: appID,
+	rpcResp, err := domain.ExchangeToken(l.ctx, l.svcCtx.DB, &domain.ExchangeTokenReq{
+		OauthId: oauthID,
 		Code:    req.Code,
 	})
 	if err != nil {
-		l.logger.Error(model.LogMsg{Text: "code 换 token 失败", Data: map[string]interface{}{"oauth_id": appID, "err": err.Error()}})
+		l.logger.Error(model.LogMsg{Text: "code 换 token 失败", Data: map[string]interface{}{"oauth_id": oauthID, "err": err.Error()}})
 		return nil, errors.New("授权码换取令牌失败")
 	}
 	if rpcResp.AccessToken == "" {

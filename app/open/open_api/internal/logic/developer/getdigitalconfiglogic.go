@@ -61,41 +61,22 @@ func (l *GetDigitalConfigLogic) GetDigitalConfig(req *types.GetDigitalConfigReq)
 		return nil, err
 	}
 
-	// 查数字伙伴主表取 Runtime
 	var digital digitalmodels.OpenDigital
 	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&digital).Error; err != nil {
 		return nil, errors.New("数字伙伴不存在")
 	}
-
 	resp = &types.GetDigitalConfigRes{
 		DigitalID: req.DigitalID,
 		Runtime:   digital.Runtime,
+		AgentID:   digital.AgentID,
 	}
 
-	// 查编排配置，按 Runtime 填对应字段
-	var cfg digitalmodels.OpenDigitalConfig
-	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&cfg).Error; err == nil {
-		switch digital.Runtime {
-		case digitalmodels.DigitalRuntimeBuiltin:
-			if cfg.BuiltinConfig != nil {
-				if b, mErr := json.Marshal(cfg.BuiltinConfig); mErr == nil {
-					resp.BuiltinConfig = string(b)
-				}
-			}
-		case digitalmodels.DigitalRuntimeExternal:
-			if cfg.ExternalConfig != nil {
-				if b, mErr := json.Marshal(cfg.ExternalConfig); mErr == nil {
-					resp.ExternalConfig = string(b)
-				}
-			}
-		case digitalmodels.DigitalRuntimeWorkflow:
-			if cfg.WorkflowConfig != nil {
-				if b, mErr := json.Marshal(cfg.WorkflowConfig); mErr == nil {
-					resp.WorkflowConfig = string(b)
-				}
-			}
+	// 只返回渠道参数(非大脑)。人设/模型/工具等走 AI 服务 agents 表,由 agent_id 引用。
+	var ch digitalmodels.OpenDigitalChannelConfig
+	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&ch).Error; err == nil && ch.ExternalConfig != nil {
+		if b, mErr := json.Marshal(ch.ExternalConfig); mErr == nil {
+			resp.ExternalConfig = string(b)
 		}
 	}
-
 	return resp, nil
 }

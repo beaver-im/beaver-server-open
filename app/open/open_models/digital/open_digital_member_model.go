@@ -33,9 +33,9 @@ const (
 // Visibility=private 时仅 Owner + admin 可搜；partial 时 admin+viewer 可搜；public 全员可搜。
 type OpenDigitalMember struct {
 	gorm.Model
-	DigitalID string `gorm:"column:digital_id;type:varchar(64);uniqueIndex:uk_digital_member;not null;comment:数字伙伴ID"`
-	UserID    string `gorm:"column:user_id;type:varchar(64);uniqueIndex:uk_digital_member;index;not null;comment:成员用户ID"`
-	Role      string `gorm:"column:role;type:varchar(16);not null;default:viewer;comment:角色 admin|viewer"`
+	DigitalID string `gorm:"column:digital_id;type:varchar(64);uniqueIndex:uk_digital_member;index:idx_digital_role;not null;comment:数字伙伴ID"`
+	UserID    string `gorm:"column:user_id;type:varchar(64);uniqueIndex:uk_digital_member;not null;comment:成员用户ID"`
+	Role      string `gorm:"column:role;type:varchar(16);not null;default:viewer;index:idx_digital_role;comment:角色 admin|viewer"`
 }
 
 func (OpenDigitalMember) TableName() string { return "open_digital_member" }

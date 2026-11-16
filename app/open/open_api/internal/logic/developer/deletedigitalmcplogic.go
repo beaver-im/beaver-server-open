@@ -53,15 +53,7 @@ func (l *DeleteDigitalMcpLogic) DeleteDigitalMcp(req *types.DeleteDigitalMcpReq)
 		return nil, errors.New("删除 MCP 服务失败")
 	}
 
-	ids := loadDigitalMcpServerIDs(l.svcCtx.DB, partner.DigitalID)
-	remain := make([]string, 0, len(ids))
-	for _, id := range ids {
-		if id != req.McpServerID {
-			remain = append(remain, id)
-		}
-	}
-	if err := writeDigitalMcpServerIDs(l.svcCtx.DB, partner.DigitalID, remain); err != nil {
-		l.logger.Error(model.LogMsg{Text: "解绑已删除的 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})
-	}
+	// Agent 的 mcp_server_ids 列表在 AI 侧维护,open 侧不再存大脑配置,无需解绑本地列表。
+	_ = partner
 	return &types.DeleteDigitalMcpRes{}, nil
 }

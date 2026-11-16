@@ -11,7 +11,7 @@ type (
 		DigitalID   string `json:"digitalId"`
 		DigitalName string `json:"digitalName"`
 		Avatar      string `json:"avatar,optional"`
-		AppKey      string `json:"appKey"`
+		DigitalKey   string `json:"digitalKey"`
 	}
 )
 

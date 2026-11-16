@@ -14,12 +14,6 @@ Log:
 Middlewares:
   Log: false
 Etcd: 127.0.0.1:2379
-OpenRpc:
-  NonBlock: true
-  Etcd:
-    Hosts:
-    - 127.0.0.1:2379
-    Key: openrpc.rpc
 # RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 整体（唯一入口 gateway_api），
 # 其它团队各是独立的产品整体、并列登记；禁止把 A 主体按域拆成多个 BaseURL。
 RemoteProxy:
@@ -75,4 +69,4 @@ OAuth:
   BaseUrl: http://192.168.3.4:5173
 Domain: "http://192.168.3.4:20800"
 PortalOAuth:
-  AppId: oauth_2db39e38
+  OAuthId: oauth_2db39e38

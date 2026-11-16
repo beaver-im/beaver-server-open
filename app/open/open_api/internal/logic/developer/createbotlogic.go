@@ -20,7 +20,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -74,7 +74,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 		})
 	}
 
-	rpcRes, err := l.svcCtx.OpenRpc.CreateBot(l.ctx, &open_rpc.CreateBotReq{
+	rpcRes, err := domain.CreateBot(l.ctx, l.svcCtx.DB, &domain.CreateBotReq{
 		BotId:      userRes.UserID,
 		OwnerId:    req.UserID,
 		Visibility: visibility,
@@ -90,7 +90,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 			OperatedBy: req.UserID,
 		})
 		if err != nil {
-			_, _ = l.svcCtx.OpenRpc.DeleteBot(l.ctx, &open_rpc.DeleteBotReq{BotId: userRes.UserID})
+			_, _ = domain.DeleteBot(l.ctx, l.svcCtx.DB, &domain.DeleteBotReq{BotId: userRes.UserID})
 			return nil, errors.New("机器人入群失败")
 		}
 	}

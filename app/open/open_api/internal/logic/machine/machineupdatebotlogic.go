@@ -26,7 +26,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,21 +47,21 @@ func NewMachineUpdateBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 
 // MachineUpdateBot 更新机器人。
 func (l *MachineUpdateBotLogic) MachineUpdateBot(req *types.MachineUpdateBotReq) (*types.MachineUpdateBotRes, error) {
-	in := &open_rpc.UpdateBotReq{
+	in := &domain.UpdateBotReq{
 		BotId:            req.BotID,
 		Visibility:       req.Visibility,
 		SignatureEnabled: req.SignatureEnabled,
 		Status:           req.Status,
 	}
 	if req.Security != nil {
-		in.Security = &open_rpc.BotSecurity{
+		in.Security = &domain.BotSecurity{
 			KeywordsEnabled:    req.Security.KeywordsEnabled,
 			Keywords:           req.Security.Keywords,
 			IpWhitelistEnabled: req.Security.IPWhitelistEnabled,
 			IpWhitelist:        req.Security.IPWhitelist,
 		}
 	}
-	if _, err := l.svcCtx.OpenRpc.UpdateBot(l.ctx, in); err != nil {
+	if _, err := domain.UpdateBot(l.ctx, l.svcCtx.DB, in); err != nil {
 		return nil, err
 	}
 	return &types.MachineUpdateBotRes{}, nil

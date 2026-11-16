@@ -46,8 +46,8 @@ func (l *ResetDigitalSecretLogic) ResetDigitalSecret(req *types.ResetDigitalSecr
 	}
 
 	newSecret := uuid.New().String() + uuid.New().String()
-	if err := l.svcCtx.DB.Model(partner).Update("app_secret_hash", newSecret).Error; err != nil {
+	if err := l.svcCtx.DB.Model(partner).Update("digital_secret_hash", newSecret).Error; err != nil {
 		return nil, errors.New("重置失败")
 	}
-	return &types.ResetDigitalSecretRes{AppSecret: newSecret}, nil
+	return &types.ResetDigitalSecretRes{DigitalSecret: newSecret}, nil
 }

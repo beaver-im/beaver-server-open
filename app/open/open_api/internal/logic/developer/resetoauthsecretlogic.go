@@ -25,7 +25,7 @@ import (
 	"context"
 	"errors"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
@@ -36,28 +36,28 @@ import (
 	"github.com/google/uuid"
 )
 
-type ResetAppSecretLogic struct {
+type ResetOauthSecretLogic struct {
 	logger *beaverlog.Logger
 	ctx    context.Context
 	svcCtx *svc.ServiceContext
 }
 
 // 重置应用密钥
-func NewResetAppSecretLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ResetAppSecretLogic {
-	return &ResetAppSecretLogic{
-		logger: beaverlog.New("reset_app_secret", ctx),
+func NewResetOauthSecretLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ResetOauthSecretLogic {
+	return &ResetOauthSecretLogic{
+		logger: beaverlog.New("reset_oauth_secret", ctx),
 		ctx:    ctx,
 		svcCtx: svcCtx,
 	}
 }
 
-func (l *ResetAppSecretLogic) ResetAppSecret(req *types.ResetAppSecretReq) (resp *types.ResetAppSecretRes, err error) {
+func (l *ResetOauthSecretLogic) ResetOauthSecret(req *types.ResetOauthSecretReq) (resp *types.ResetOauthSecretRes, err error) {
 
 	// 生成新密钥
 	newSecret := uuid.New().String() + uuid.New().String()
 
 	// 更新密钥
-	result := l.svcCtx.DB.Model(&appmodels.OpenOAuth{}).
+	result := l.svcCtx.DB.Model(&oauthmodels.OpenOAuth{}).
 		Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).
 		Update("oauth_secret_hash", newSecret)
 
@@ -71,7 +71,7 @@ func (l *ResetAppSecretLogic) ResetAppSecret(req *types.ResetAppSecretReq) (resp
 
 	l.logger.Info(model.LogMsg{Text: "应用密钥重置成功", Data: map[string]interface{}{"oauth_id": req.OAuthID}})
 
-	return &types.ResetAppSecretRes{
+	return &types.ResetOauthSecretRes{
 		OAuthSecret: newSecret,
 	}, nil
 }

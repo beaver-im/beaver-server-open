@@ -26,7 +26,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineListBotsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *M
 
 // MachineListBots 机器人列表。
 func (l *MachineListBotsLogic) MachineListBots(req *types.MachineListBotsReq) (*types.MachineListBotsRes, error) {
-	out, err := l.svcCtx.OpenRpc.ListBots(l.ctx, &open_rpc.ListBotsReq{
+	out, err := domain.ListBots(l.ctx, l.svcCtx.DB, &domain.ListBotsReq{
 		Page:        req.Page,
 		PageSize:    req.PageSize,
 		Keyword:     req.Keyword,

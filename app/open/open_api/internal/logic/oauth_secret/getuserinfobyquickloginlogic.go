@@ -26,7 +26,6 @@ import (
 	"errors"
 	"time"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -92,11 +91,11 @@ func (l *GetUserInfoByQuickLoginLogic) GetUserInfoByQuickLogin(req *types.GetUse
 	}, nil
 }
 
-func verifyApp(db *gorm.DB, oauthID, oauthSecret string) (*appmodels.OpenOAuth, error) {
+func verifyApp(db *gorm.DB, oauthID, oauthSecret string) (*oauthmodels.OpenOAuth, error) {
 	if oauthID == "" || oauthSecret == "" {
 		return nil, errors.New("应用凭证不完整")
 	}
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := db.Where("oauth_id = ? AND oauth_secret_hash = ? AND status = ?", oauthID, oauthSecret, 1).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或凭证错误")
 	}

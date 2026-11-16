@@ -24,9 +24,9 @@ package machine
 import (
 	"context"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,26 +47,22 @@ func NewMachineCreateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContex
 
 // MachineCreateDigital 创建数字伙伴。
 func (l *MachineCreateDigitalLogic) MachineCreateDigital(req *types.MachineCreateDigitalReq) (*types.MachineCreateDigitalRes, error) {
-	out, err := l.svcCtx.OpenRpc.CreateDigital(l.ctx, &open_rpc.CreateDigitalReq{
-		Name:         req.Name,
-		Description:  req.Description,
-		Avatar:       req.Avatar,
-		Runtime:      req.Runtime,
-		Visibility:   req.Visibility,
-		AppId:        req.AppID,
-		Source:       req.Source,
-		OwnerId:      req.OwnerID,
-		SystemPrompt: req.SystemPrompt,
-		LlmModelId:   req.LlmModelID,
-		Tools:        req.Tools,
-		McpServerIds: req.McpServerIDs,
+	out, err := domain.CreateDigital(l.ctx, l.svcCtx.DB, &domain.CreateDigitalReq{
+		Name:        req.Name,
+		Description: req.Description,
+		Avatar:      req.Avatar,
+		Runtime:     req.Runtime,
+		Visibility:  req.Visibility,
+		Source:      req.Source,
+		OwnerId:     req.OwnerID,
+		AgentId:     req.AgentID,
 	})
 	if err != nil {
 		return nil, err
 	}
 	return &types.MachineCreateDigitalRes{
-		DigitalID: out.DigitalId,
-		AppKey:    out.AppKey,
-		AppSecret: out.AppSecret,
+		DigitalID:     out.DigitalId,
+		DigitalKey:    out.DigitalKey,
+		DigitalSecret: out.DigitalSecret,
 	}, nil
 }

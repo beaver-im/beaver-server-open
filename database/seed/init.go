@@ -24,7 +24,7 @@ package seed
 import (
 	"encoding/json"
 	"fmt"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"log"
 
 	"github.com/beaver-im/beaver-server-open/common/constants"
@@ -47,11 +47,11 @@ func InitQuickLoginApp(db *gorm.DB) error {
 		string(constants.ScopeUserProfileRead),
 		string(constants.ScopeUserAvatarRead),
 	})
-	desktopCfg := &appmodels.DesktopOAuth{
+	desktopCfg := &oauthmodels.DesktopOAuth{
 		Enabled:      true,
 		CustomScheme: defaultDesktopScheme,
 	}
-	h5Cfg := &appmodels.H5OAuth{
+	h5Cfg := &oauthmodels.H5OAuth{
 		Enabled: true,
 		RedirectURIs: []string{
 			"http://localhost:4012/",
@@ -60,10 +60,10 @@ func InitQuickLoginApp(db *gorm.DB) error {
 		},
 	}
 
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	err := db.Where("oauth_id = ?", defaultOAuthID).First(&app).Error
 	if err == gorm.ErrRecordNotFound {
-		app = appmodels.OpenOAuth{
+		app = oauthmodels.OpenOAuth{
 			OAuthID:         defaultOAuthID,
 			OAuthSecret:     defaultOAuthSecret,
 			Name:            defaultAppName,

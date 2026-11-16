@@ -24,10 +24,9 @@ package digital
 import "gorm.io/gorm"
 
 const (
-	DigitalRuntimeBuiltin  = "builtin"  // 提示词模式：内置 IM + beaver-agent 跑 LLM，编排配置在 OpenDigitalConfig
-	DigitalRuntimeExternal = "external" // 长链接模式：对接外部 agent（龙虾等），走 WebSocket 转发
-	DigitalRuntimeWorkflow = "workflow" // 工作流模式：按预设节点流程编排，多步骤/多分支/条件流转
-	// DigitalRuntimePlugin = "plugin" // 插件模式（预留）
+	DigitalRuntimeBuiltin  = "builtin"  // 内置大脑：绑 Agent,IM + AI 服务跑编排
+	DigitalRuntimeExternal = "external" // 长链接：对接外部 agent(龙虾等),走 WebSocket 转发,可不绑 Agent
+	DigitalRuntimeWorkflow = "workflow" // 工作流：绑 runtime=workflow 的 Agent
 )
 
 const (
@@ -37,8 +36,8 @@ const (
 )
 
 const (
-	DigitalStatusEnabled  = 1
-	DigitalStatusDisabled = 0
+	DigitalStatusEnabled  = 1 // 启用（全库统一 1 启用 2 停用,禁止用 0）
+	DigitalStatusDisabled = 2
 )
 
 const (
@@ -46,29 +45,36 @@ const (
 	DigitalSourceOpen   = "open"   // 开放平台创建
 )
 
-// OpenDigital 开放平台三大能力之一：数字伙伴（一级实体，不挂 OpenOAuth）。
+// OpenDigital 数字伙伴渠道身份（只存身份/ACL/凭证/引用,不存任何 AI 大脑编排字段）。
 //
-// DigitalID = UserModel.UserID；名字/头像/简介只在 UserModel，本表不存展示字段。
-// external：AppKey + AppSecret（长期凭据，不过期，仅手动重置）；builtin：AppKey/密钥为空串。
-// 调 Open API / 建连：用 AppKey+AppSecret 换短时 access_token（见 OpenDigitalToken）。
+// DigitalID = UserModel.UserID；名字/头像/简介只在 UserModel,本表不存展示字段。
+// AgentID = 所绑 Agent.agent_id:builtin/workflow 必填且 Runtime 必须与 Agent.runtime 一致;
+//           external 可为空(外部自己跑大脑)。
+// 人设/模型/工具/MCP/工作流配置统一在 AI 服务 agents 表,open 侧只按 agent_id 引用,
+// 渠道特有参数(external callbackUrl 等)落 open_digital_channel_config。
 type OpenDigital struct {
 	gorm.Model
 	DigitalID string `gorm:"column:digital_id;type:varchar(64);uniqueIndex;not null;comment:数字伙伴 UserModel.UserID"`
 	OwnerID   string `gorm:"column:owner_id;type:varchar(64);index;not null;comment:创建者用户ID"`
 
-	Runtime string `gorm:"type:varchar(16);not null;comment:builtin|external"`
+	AgentID string `gorm:"column:agent_id;type:varchar(64);not null;default:'';comment:所绑 Agent.agent_id;external 可为空"`
+	Runtime string `gorm:"type:varchar(16);not null;comment:builtin|external|workflow"`
 
-	// AppKey 仅 external 非空，服务端生成（dig_<uuid>，唯一性由生成保证）；builtin 为空串，故不建 uniqueIndex。
-	AppKey    string `gorm:"column:app_key;type:varchar(64);index;not null;default:'';comment:外接 AppKey dig_xxx"`
-	AppSecret string `gorm:"column:app_secret_hash;type:varchar(128);not null;default:'';comment:外接 AppSecret 哈希"`
+	// DigitalKey 仅 external 非空,服务端生成（dig_<uuid>,唯一性由生成保证）；builtin 为空串,故不建 uniqueIndex。
+	DigitalKey    string `gorm:"column:digital_key;type:varchar(64);index;not null;default:'';comment:外接 DigitalKey dig_xxx"`
+	DigitalSecret string `gorm:"column:digital_secret_hash;type:varchar(128);not null;default:'';comment:外接 DigitalSecret 哈希"`
 
 	Visibility string `gorm:"type:varchar(16);not null;index;comment:private|partial|public"`
-	Status     int    `gorm:"column:status;type:tinyint;not null;default:1;index;comment:1启用 0禁用"`
+	Status     int    `gorm:"column:status;type:tinyint;not null;default:1;index;comment:1启用 2停用"`
 	Source     string `gorm:"column:source;type:varchar(16);not null;default:'open';index;comment:system系统创建 open开放平台创建"`
 
-	// WorkID 工号：数字伙伴在组织里的成员工号，空串=未申请。
-	// 只在开放平台门户展示与检索（唯一性由申请时校验），不参与鉴权，鉴权只认 DigitalID/AppKey。
-	WorkID string `gorm:"column:work_id;type:varchar(32);not null;default:'';index;comment:数字伙伴工号，空=未申请"`
+	// WorkID 工号：空串=未申请。非空才唯一的约束由 MySQL 生成列 work_id_unique
+	// (GENERATED ALWAYS AS (NULLIF(work_id,'')) STORED) + 唯一索引保证,见 database/migrations.go。
+	// WorkID 工号：空串=未申请。非空才唯一的约束由 MySQL 生成列 work_id_unique
+	// (GENERATED ALWAYS AS (NULLIF(work_id,'')) STORED) + 唯一索引保证,见 database/migrations.go。
+	WorkID string `gorm:"column:work_id;type:varchar(32);not null;default:'';comment:数字伙伴工号,空=未申请"`
+
+	Version int64 `gorm:"column:version;type:bigint;not null;default:1;comment:乐观锁版本号"`
 }
 
 func (OpenDigital) TableName() string { return "open_digital" }

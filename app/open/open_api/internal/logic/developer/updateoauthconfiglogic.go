@@ -28,7 +28,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -48,7 +48,7 @@ func NewUpdateOAuthConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 }
 
 func (l *UpdateOAuthConfigLogic) UpdateOAuthConfig(req *types.UpdateOAuthConfigReq) (resp *types.UpdateOAuthConfigRes, err error) {
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
 		return nil, err
 	}
@@ -58,19 +58,19 @@ func (l *UpdateOAuthConfigLogic) UpdateOAuthConfig(req *types.UpdateOAuthConfigR
 
 	switch req.OAuthType {
 	case "h5":
-		var h5Config appmodels.H5OAuth
+		var h5Config oauthmodels.H5OAuth
 		if err := json.Unmarshal([]byte(req.Config), &h5Config); err != nil {
 			return nil, errors.New("H5 配置格式错误")
 		}
 		app.H5 = &h5Config
 	case "desktop":
-		var desktopConfig appmodels.DesktopOAuth
+		var desktopConfig oauthmodels.DesktopOAuth
 		if err := json.Unmarshal([]byte(req.Config), &desktopConfig); err != nil {
 			return nil, errors.New("桌面端配置格式错误")
 		}
 		app.Desktop = &desktopConfig
 	case "mobile":
-		var mobileConfig appmodels.MobileOAuth
+		var mobileConfig oauthmodels.MobileOAuth
 		if err := json.Unmarshal([]byte(req.Config), &mobileConfig); err != nil {
 			return nil, errors.New("移动端配置格式错误")
 		}

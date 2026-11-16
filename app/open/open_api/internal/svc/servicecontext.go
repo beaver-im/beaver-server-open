@@ -22,37 +22,32 @@
 package svc
 
 import (
-	"beaver/common/zrpc_interceptor"
 	"beaver/core/coregorm"
 	"beaver/core/coreredis"
 	"beaver/core/corerocketmq"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/open"
 	"github.com/beaver-im/beaver-server-open/commonconfig"
 	aicli "github.com/beaver-im/beaver-server-open/remote/ai"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
 	"github.com/beaver-im/beaver-server-open/remote/server"
 	"github.com/go-redis/redis"
 	"github.com/zeromicro/go-zero/rest"
-	"github.com/zeromicro/go-zero/zrpc"
 	"gorm.io/gorm"
 )
 
 // ServiceContext open_api 单进程依赖：开放面与控制台面共用同一套连接与凭据。
 type ServiceContext struct {
-	Config config.Config
-	DB     *gorm.DB
-	Redis  *redis.Client
-	OAuth  *oauthmiddle.Qrcode
-	// OpenRpc 本仓内 gRPC（open_api -> open_rpc），beaver_open 写模型主入口。
-	OpenRpc  open.Open
+	Config   config.Config
+	DB       *gorm.DB
+	Redis    *redis.Client
+	OAuth    *oauthmiddle.Qrcode
 	RocketMQ *corerocketmq.Client
 	// JwtS2s 机器面 /beaver-open/api/open/machine/v1/*（受众 open:internal），转发到仓根 jwt.NewJwtS2s。
 	JwtS2s rest.Middleware
-	// AppSecretAuth /beaver-open/api/open/oauth_secret/v1/* 应用级凭据闸门（App-Id / App-Secret）。
-	AppSecretAuth rest.Middleware
+	// OauthSecretAuth /beaver-open/api/open/oauth_secret/v1/* 应用级凭据闸门（Oauth-Id / Oauth-Secret）。
+	OauthSecretAuth rest.Middleware
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -77,17 +72,13 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	aicli.Init(c.RemoteProxy.Ai.ClientID, c.RemoteProxy.Ai.ClientSecret)
 	doccli.Init(c.RemoteProxy.Doc.ClientID, c.RemoteProxy.Doc.ClientSecret)
 
-	openRpc := open.NewOpen(zrpc.MustNewClient(
-		c.OpenRpc, zrpc.WithUnaryClientInterceptor(zrpc_interceptor.ClientInfoInterceptor)))
-
 	return &ServiceContext{
 		Config:        c,
 		DB:            mysqlDb,
 		Redis:         client,
 		OAuth:         oauthmiddle.NewQrcode(mysqlDb),
-		OpenRpc:       openRpc,
 		RocketMQ:      mqClient,
 		JwtS2s:        middleware.NewJwtS2sMiddleware(c).Handle,
-		AppSecretAuth: middleware.NewAppSecretAuthMiddleware().Handle,
+		OauthSecretAuth: middleware.NewOauthSecretAuthMiddleware().Handle,
 	}
 }

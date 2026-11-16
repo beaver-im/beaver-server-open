@@ -24,7 +24,7 @@
 // 用法：go run main.go -db
 //
 // 只做建库、表结构初始化与默认应用种子，不承载任何业务启停逻辑；
-// open_api / open_rpc 进程启动均不跑迁移与种子。
+// open_api 进程启动不跑迁移与种子。
 package main
 
 import (

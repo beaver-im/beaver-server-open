@@ -4,8 +4,8 @@ syntax = "v1"
 
 type (
 	GetTokenReq {
-		AppKey    string `json:"appKey"`
-		AppSecret string `json:"appSecret"`
+		DigitalKey    string `json:"digitalKey"`
+		DigitalSecret string `json:"digitalSecret"`
 	}
 	GetTokenRes {
 		AccessToken string `json:"accessToken"`
@@ -18,7 +18,7 @@ type (
 	group: auth_public
 )
 service open {
-	@doc "获取访问令牌（AppKey + AppSecret 换短时 access_token）"
+	@doc "获取访问令牌（DigitalKey + DigitalSecret 换短时 access_token）"
 	@handler GetToken
 	post /beaver-open/api/open/auth_public/v1/token (GetTokenReq) returns (GetTokenRes)
 }

@@ -15,14 +15,14 @@ import (
 	"gorm.io/gorm"
 )
 
-func LoadDigitalByAppKey(db *gorm.DB, appKey string) (*digitalmodels.OpenDigital, error) {
-	if appKey == "" {
-		return nil, errors.New("缺少 appKey")
+func LoadDigitalByDigitalKey(db *gorm.DB, digitalKey string) (*digitalmodels.OpenDigital, error) {
+	if digitalKey == "" {
+		return nil, errors.New("缺少 digitalKey")
 	}
 	var partner digitalmodels.OpenDigital
 	if err := db.Where(
-		"app_key = ? AND runtime = ?",
-		appKey, digitalmodels.DigitalRuntimeExternal,
+		"digital_key = ? AND runtime = ?",
+		digitalKey, digitalmodels.DigitalRuntimeExternal,
 	).First(&partner).Error; err != nil {
 		return nil, errors.New("数字伙伴不存在")
 	}

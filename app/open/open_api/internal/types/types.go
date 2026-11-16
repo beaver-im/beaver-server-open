@@ -250,9 +250,9 @@ type CreateDigitalReq struct {
 }
 
 type CreateDigitalRes struct {
-	DigitalID string `json:"digitalId"`
-	AppKey    string `json:"appKey,optional"`
-	AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+	DigitalID     string `json:"digitalId"`
+	DigitalKey    string `json:"digitalKey,optional"`
+	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 }
 
 type DeleteAppReq struct {
@@ -324,23 +324,21 @@ type DetailDigitalKnowledgeSourceRes struct {
 }
 
 type DigitalInfo struct {
-	DigitalID      string   `json:"digitalId"`
-	Name           string   `json:"name"`
-	Avatar         string   `json:"avatar,optional"`
-	WorkID         string   `json:"workId,optional"` // 工号，空=未申请
-	Description    string   `json:"description"`
-	Runtime        string   `json:"runtime"`
-	Visibility     string   `json:"visibility"`
-	Status         int      `json:"status"` // 1启用 0停用（OpenDigital.Status，建表默认 1；不是发布状态，服务端目前没有发布流程）
-	AppKey         string   `json:"appKey,optional"`
-	AppSecret      string   `json:"appSecret,optional"` // 掩码；external 才有
-	AdminIDs       []string `json:"adminIds,optional"`
-	ViewerIDs      []string `json:"viewerIds,optional"`
-	ToolCount      int      `json:"toolCount"`
-	KnowledgeCount int      `json:"knowledgeCount"`
-	McpCount       int      `json:"mcpCount"`
-	CreatedAt      int64    `json:"createdAt"`
-	UpdatedAt      int64    `json:"updatedAt"`
+	DigitalID     string   `json:"digitalId"`
+	Name          string   `json:"name"`
+	Avatar        string   `json:"avatar,optional"`
+	WorkID        string   `json:"workId,optional"` // 工号，空=未申请
+	Description   string   `json:"description"`
+	AgentID       string   `json:"agentId"` // 所绑 Agent,渠道只存引用
+	Runtime       string   `json:"runtime"`
+	Visibility    string   `json:"visibility"`
+	Status        int      `json:"status"` // 1启用 2停用（全库统一）
+	DigitalKey    string   `json:"digitalKey,optional"`
+	DigitalSecret string   `json:"digitalSecret,optional"` // 掩码；external 才有
+	AdminIDs      []string `json:"adminIds,optional"`
+	ViewerIDs     []string `json:"viewerIds,optional"`
+	CreatedAt     int64    `json:"createdAt"`
+	UpdatedAt     int64    `json:"updatedAt"`
 }
 
 type DigitalKnowledgeSourceDoc struct {
@@ -480,9 +478,8 @@ type GetDigitalConfigReq struct {
 type GetDigitalConfigRes struct {
 	DigitalID      string `json:"digitalId"`
 	Runtime        string `json:"runtime"`                 // builtin|external|workflow
-	BuiltinConfig  string `json:"builtinConfig,optional"`  // BuiltinConfig JSON（Runtime=builtin 时非空）
-	ExternalConfig string `json:"externalConfig,optional"` // ExternalConfig JSON（Runtime=external 时非空）
-	WorkflowConfig string `json:"workflowConfig,optional"` // WorkflowConfig JSON（Runtime=workflow 时非空）
+	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
+	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑),如 callbackUrl
 }
 
 type GetDigitalDetailReq struct {
@@ -502,7 +499,7 @@ type GetDigitalInfoRes struct {
 	DigitalID   string `json:"digitalId"`
 	DigitalName string `json:"digitalName"`
 	Avatar      string `json:"avatar,optional"`
-	AppKey      string `json:"appKey"`
+	DigitalKey  string `json:"digitalKey"`
 }
 
 type GetH5AuthCodeReq struct {
@@ -557,8 +554,8 @@ type GetTokenByCodeRes struct {
 }
 
 type GetTokenReq struct {
-	AppKey    string `json:"appKey"`
-	AppSecret string `json:"appSecret"`
+	DigitalKey    string `json:"digitalKey"`
+	DigitalSecret string `json:"digitalSecret"`
 }
 
 type GetTokenRes struct {
@@ -698,42 +695,34 @@ type MachineBotSecurity struct {
 }
 
 type MachineCreateDigitalReq struct {
-	Name         string `json:"name"`
-	Description  string `json:"description,optional"`
-	Avatar       string `json:"avatar,optional"`
-	Runtime      string `json:"runtime,optional"` // builtin|external
-	Visibility   string `json:"visibility,optional"`
-	AppID        string `json:"appId,optional"`
-	Source       string `json:"source,optional"` // system|open
-	OwnerID      string `json:"ownerId,optional"`
-	SystemPrompt string `json:"systemPrompt,optional"`
-	LlmModelID   string `json:"llmModelId,optional"`
-	Tools        string `json:"tools,optional"`        // JSON [toolId]
-	McpServerIDs string `json:"mcpServerIds,optional"` // JSON [mcpServerId]
+	Name        string `json:"name"`
+	Description string `json:"description,optional"`
+	Avatar      string `json:"avatar,optional"`
+	Runtime     string `json:"runtime,optional"` // builtin|external|workflow
+	Visibility  string `json:"visibility,optional"`
+	Source      string `json:"source,optional"` // system|open
+	OwnerID     string `json:"ownerId,optional"`
+	AgentID     string `json:"agentId,optional"` // 所绑 Agent;builtin/workflow 必填
 }
 
 type MachineCreateDigitalRes struct {
-	DigitalID string `json:"digitalId"`
-	AppKey    string `json:"appKey,optional"`
-	AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+	DigitalID     string `json:"digitalId"`
+	DigitalKey    string `json:"digitalKey,optional"`
+	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 }
 
 type MachineDigitalItem struct {
-	DigitalID    string `json:"digitalId"`
-	Name         string `json:"name"`
-	Description  string `json:"description"`
-	Avatar       string `json:"avatar"`
-	OwnerID      string `json:"ownerId"`
-	Runtime      string `json:"runtime"`
-	Visibility   string `json:"visibility"`
-	Status       int32  `json:"status"`
-	Source       string `json:"source"` // system|open
-	AppID        string `json:"appId"`
-	CreatedAt    int64  `json:"createdAt"`
-	SystemPrompt string `json:"systemPrompt"`
-	LlmModelID   string `json:"llmModelId"`
-	Tools        string `json:"tools"`
-	McpServerIDs string `json:"mcpServerIds"`
+	DigitalID   string `json:"digitalId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Avatar      string `json:"avatar"`
+	OwnerID     string `json:"ownerId"`
+	AgentID     string `json:"agentId"` // 所绑 Agent,渠道只存引用
+	Runtime     string `json:"runtime"`
+	Visibility  string `json:"visibility"`
+	Status      int32  `json:"status"` // 1启用 2停用
+	Source      string `json:"source"` // system|open
+	CreatedAt   int64  `json:"createdAt"`
 }
 
 type MachineExchangeTokenReq struct {
@@ -755,7 +744,7 @@ type MachineGetDigitalByUserIDReq struct {
 
 type MachineGetDigitalByUserIDRes struct {
 	Found         bool   `json:"found"`
-	AppKey        string `json:"appKey"`
+	DigitalKey    string `json:"digitalKey"`
 	DigitalUserID string `json:"digitalUserId"`
 	Runtime       string `json:"runtime"` // builtin|external|workflow
 }
@@ -766,11 +755,9 @@ type MachineGetDigitalConfigReq struct {
 
 type MachineGetDigitalConfigRes struct {
 	DigitalID      string `json:"digitalId"`
-	Runtime        string `json:"runtime"` // builtin|external|workflow
-	BuiltinConfig  string `json:"builtinConfig,optional"`
-	ExternalConfig string `json:"externalConfig,optional"`
-	WorkflowConfig string `json:"workflowConfig,optional"`
-	AppID          string `json:"appId,optional"` // 引用 agent_apps.app_id（builtin 模式）
+	Runtime        string `json:"runtime"`                 // builtin|external|workflow
+	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
+	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
 }
 
 type MachineListBotsReq struct {
@@ -788,7 +775,7 @@ type MachineListBotsRes struct {
 
 type MachineListDigitalsReq struct {
 	Source   string `json:"source,optional"` // system|open，空表示全部
-	Status   int32  `json:"status,optional"` // -1全部 0禁用 1启用
+	Status   int32  `json:"status,optional"` // -1全部 1启用 2停用
 	Page     int32  `json:"page,optional"`
 	PageSize int32  `json:"pageSize,optional"`
 }
@@ -845,15 +832,11 @@ type MachineUpdateBotRes struct {
 }
 
 type MachineUpdateDigitalReq struct {
-	DigitalID    string `json:"digitalId"`
-	Name         string `json:"name,optional"`
-	Visibility   string `json:"visibility,optional"`
-	Status       int32  `json:"status,optional"` // 0禁用 1启用
-	AppID        string `json:"appId,optional"`
-	SystemPrompt string `json:"systemPrompt,optional"`
-	LlmModelID   string `json:"llmModelId,optional"`
-	Tools        string `json:"tools,optional"`
-	McpServerIDs string `json:"mcpServerIds,optional"`
+	DigitalID  string `json:"digitalId"`
+	Name       string `json:"name,optional"`
+	Visibility string `json:"visibility,optional"`
+	Status     int32  `json:"status,optional"`  // 1启用 2停用
+	AgentID    string `json:"agentId,optional"` // 改绑 Agent
 }
 
 type MachineUpdateDigitalRes struct {
@@ -890,8 +873,8 @@ type OAuthLoginRes struct {
 }
 
 type OpenWsReq struct {
-	AppKey string `form:"appKey"`
-	Ticket string `form:"ticket"`
+	DigitalKey string `form:"digitalKey"`
+	Ticket     string `form:"ticket"`
 }
 
 type OpenWsRes struct {
@@ -917,15 +900,6 @@ type RemoveDigitalFromGroupRes struct {
 	Success bool `json:"success"`
 }
 
-type ResetAppSecretReq struct {
-	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
-	OAuthID string `json:"oauthId"`
-}
-
-type ResetAppSecretRes struct {
-	OAuthSecret string `json:"oauthSecret"`
-}
-
 type ResetBotSecretReq struct {
 	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	BotID  string `json:"botId"`
@@ -941,7 +915,16 @@ type ResetDigitalSecretReq struct {
 }
 
 type ResetDigitalSecretRes struct {
-	AppSecret string `json:"appSecret"`
+	DigitalSecret string `json:"digitalSecret"`
+}
+
+type ResetOauthSecretReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	OAuthID string `json:"oauthId"`
+}
+
+type ResetOauthSecretRes struct {
+	OAuthSecret string `json:"oauthSecret"`
 }
 
 type RetrieveDigitalKnowledgeSourceReq struct {
@@ -969,9 +952,8 @@ type RevokeTokenRes struct {
 type SaveDigitalConfigReq struct {
 	UserID         string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID      string `json:"digitalId"`
-	BuiltinConfig  string `json:"builtinConfig,optional"`  // BuiltinConfig JSON（Runtime=builtin 时传）
-	ExternalConfig string `json:"externalConfig,optional"` // ExternalConfig JSON（Runtime=external 时传）
-	WorkflowConfig string `json:"workflowConfig,optional"` // WorkflowConfig JSON（Runtime=workflow 时传）
+	AgentID        string `json:"agentId,optional"`        // 改绑 Agent(大脑配置在 AI 服务)
+	ExternalConfig string `json:"externalConfig,optional"` // 仅渠道参数 JSON,不写大脑
 }
 
 type SaveDigitalConfigRes struct {
@@ -1104,8 +1086,8 @@ type UpdateDigitalReq struct {
 }
 
 type UpdateDigitalRes struct {
-	AppKey    string `json:"appKey,optional"`
-	AppSecret string `json:"appSecret,optional"`
+	DigitalKey    string `json:"digitalKey,optional"`
+	DigitalSecret string `json:"digitalSecret,optional"`
 }
 
 type UpdateOAuthConfigReq struct {

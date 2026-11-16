@@ -26,7 +26,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineUpdateOpenOAuthLogic(ctx context.Context, svcCtx *svc.ServiceCont
 
 // MachineUpdateOpenOAuth 批量更新 OAuth 应用状态。
 func (l *MachineUpdateOpenOAuthLogic) MachineUpdateOpenOAuth(req *types.MachineUpdateOpenOAuthReq) (*types.MachineUpdateOpenOAuthRes, error) {
-	out, err := l.svcCtx.OpenRpc.UpdateOpenOAuth(l.ctx, &open_rpc.UpdateOpenOAuthReq{
+	out, err := domain.UpdateOpenOAuth(l.ctx, l.svcCtx.DB, &domain.UpdateOpenOAuthReq{
 		OauthIds:   req.OauthIDs,
 		Status:     req.Status,
 		OperatorId: req.OperatorID,

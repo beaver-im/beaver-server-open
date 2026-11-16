@@ -24,9 +24,9 @@ package machine
 import (
 	"context"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,16 +47,12 @@ func NewMachineUpdateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContex
 
 // MachineUpdateDigital 更新数字伙伴。
 func (l *MachineUpdateDigitalLogic) MachineUpdateDigital(req *types.MachineUpdateDigitalReq) (*types.MachineUpdateDigitalRes, error) {
-	if _, err := l.svcCtx.OpenRpc.UpdateDigital(l.ctx, &open_rpc.UpdateDigitalReq{
-		DigitalId:    req.DigitalID,
-		Name:         req.Name,
-		Visibility:   req.Visibility,
-		Status:       req.Status,
-		AppId:        req.AppID,
-		SystemPrompt: req.SystemPrompt,
-		LlmModelId:   req.LlmModelID,
-		Tools:        req.Tools,
-		McpServerIds: req.McpServerIDs,
+	if _, err := domain.UpdateDigital(l.ctx, l.svcCtx.DB, &domain.UpdateDigitalReq{
+		DigitalId:  req.DigitalID,
+		Name:       req.Name,
+		Visibility: req.Visibility,
+		Status:     req.Status,
+		AgentId:    req.AgentID,
 	}); err != nil {
 		return nil, err
 	}

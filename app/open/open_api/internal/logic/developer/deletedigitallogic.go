@@ -48,7 +48,7 @@ func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *t
 	}
 
 	err = l.svcCtx.DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("digital_id = ?", partner.DigitalID).Delete(&digitalmodels.OpenDigitalConfig{}).Error; err != nil {
+		if err := tx.Where("digital_id = ?", partner.DigitalID).Delete(&digitalmodels.OpenDigitalChannelConfig{}).Error; err != nil {
 			return err
 		}
 		if err := tx.Where("digital_id = ?", partner.DigitalID).Delete(&digitalmodels.OpenDigitalMember{}).Error; err != nil {

@@ -40,20 +40,20 @@ func NewGetTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetToken
 }
 
 func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenRes, err error) {
-	if req.AppKey == "" || req.AppSecret == "" {
-		return nil, errors.New("appKey 或 appSecret 错误")
+	if req.DigitalKey == "" || req.DigitalSecret == "" {
+		return nil, errors.New("digitalKey 或 digitalSecret 错误")
 	}
 
 	var partner digitalmodels.OpenDigital
 	if err := l.svcCtx.DB.Where(
-		"app_key = ? AND app_secret_hash = ? AND runtime = ?",
-		req.AppKey, req.AppSecret, digitalmodels.DigitalRuntimeExternal,
+		"digital_key = ? AND digital_secret_hash = ? AND runtime = ?",
+		req.DigitalKey, req.DigitalSecret, digitalmodels.DigitalRuntimeExternal,
 	).First(&partner).Error; err != nil {
 		l.logger.Warn(model.LogMsg{
 			Text: "数字伙伴凭证错误",
-			Data: map[string]any{"appKey": req.AppKey},
+			Data: map[string]any{"digitalKey": req.DigitalKey},
 		})
-		return nil, errors.New("appKey 或 appSecret 错误")
+		return nil, errors.New("digitalKey 或 digitalSecret 错误")
 	}
 
 	if partner.Status != digitalmodels.DigitalStatusEnabled {
@@ -68,21 +68,21 @@ func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenRe
 	expiresAt := now.Add(2 * time.Hour)
 	tokenRecord := digitalmodels.OpenDigitalToken{
 		DigitalID: partner.DigitalID,
-		Token:     accessToken,
+		TokenHash: accessToken,
 		ExpiresAt: expiresAt,
 	}
 
 	if err := l.svcCtx.DB.Create(&tokenRecord).Error; err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "创建访问令牌失败",
-			Data: map[string]any{"appKey": req.AppKey, "err": err.Error()},
+			Data: map[string]any{"digitalKey": req.DigitalKey, "err": err.Error()},
 		})
 		return nil, errors.New("生成令牌失败")
 	}
 
 	l.logger.Info(model.LogMsg{
 		Text: "外接数字伙伴令牌签发成功",
-		Data: map[string]any{"appKey": req.AppKey},
+		Data: map[string]any{"digitalKey": req.DigitalKey},
 	})
 
 	return &types.GetTokenRes{

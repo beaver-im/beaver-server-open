@@ -79,11 +79,11 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 
 	res := &types.CreateDigitalRes{DigitalID: partner.DigitalID}
 	if runtime == digitalmodels.DigitalRuntimeExternal {
-		appKey, appSecret := generateExternalCredentials()
-		partner.AppKey = appKey
-		partner.AppSecret = appSecret
-		res.AppKey = appKey
-		res.AppSecret = appSecret
+		digitalKey, digitalSecret := generateExternalCredentials()
+		partner.DigitalKey = digitalKey
+		partner.DigitalSecret = digitalSecret
+		res.DigitalKey = digitalKey
+		res.DigitalSecret = digitalSecret
 	}
 
 	if err := l.svcCtx.DB.Create(&partner).Error; err != nil {

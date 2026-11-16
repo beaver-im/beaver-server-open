@@ -14,7 +14,7 @@ import (
 	"errors"
 	"fmt"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
@@ -44,7 +44,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 	oauthID := fmt.Sprintf("oauth_%s", uuid.New().String()[:8])
 	oauthSecret := uuid.New().String() + uuid.New().String()
 
-	app := appmodels.OpenOAuth{
+	app := oauthmodels.OpenOAuth{
 		OAuthID:         oauthID,
 		OAuthSecret:     oauthSecret,
 		Name:            req.Name,

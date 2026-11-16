@@ -7,45 +7,32 @@
  * beaver-server-header-v1
  */
 
-package tokenlogic
+package domain
 
 import (
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
-	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
+	"beaver/utils/beaverlog/model"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"time"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/internal/svc"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+
+	"gorm.io/gorm"
 
 	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 )
 
-type ExchangeTokenLogic struct {
-	ctx    context.Context
-	svcCtx *svc.ServiceContext
-	logger *beaverlog.Logger
-}
-
-func NewExchangeTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ExchangeTokenLogic {
-	return &ExchangeTokenLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("exchange_token", ctx),
-	}
-}
-
-func (l *ExchangeTokenLogic) ExchangeToken(in *open_rpc.ExchangeTokenReq) (*open_rpc.ExchangeTokenRes, error) {
-	var app appmodels.OpenOAuth
-	if err := l.svcCtx.DB.Where("oauth_id = ? AND status = ?", in.OauthId, 1).First(&app).Error; err != nil {
+func ExchangeToken(ctx context.Context, db *gorm.DB, in *ExchangeTokenReq) (*ExchangeTokenRes, error) {
+	logger := beaverlog.New("exchange_token", ctx)
+	var app oauthmodels.OpenOAuth
+	if err := db.Where("oauth_id = ? AND status = ?", in.OauthId, 1).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或已禁用")
 	}
 
 	var authCode oauthmodels.OpenOAuthCode
-	if err := l.svcCtx.DB.Where("code_hash = ? AND oauth_id = ? AND used_at IS NULL", in.Code, in.OauthId).First(&authCode).Error; err != nil {
+	if err := db.Where("code_hash = ? AND oauth_id = ? AND used_at IS NULL", in.Code, in.OauthId).First(&authCode).Error; err != nil {
 		return nil, errors.New("授权码无效或已使用")
 	}
 
@@ -53,8 +40,8 @@ func (l *ExchangeTokenLogic) ExchangeToken(in *open_rpc.ExchangeTokenReq) (*open
 		return nil, errors.New("授权码已过期")
 	}
 
-	if err := l.svcCtx.DB.Model(&authCode).Update("used_at", time.Now()).Error; err != nil {
-		l.logger.Error(model.LogMsg{
+	if err := db.Model(&authCode).Update("used_at", time.Now()).Error; err != nil {
+		logger.Error(model.LogMsg{
 			Text: "更新授权码状态失败",
 			Data: map[string]interface{}{"err": err.Error()},
 		})
@@ -90,15 +77,15 @@ func (l *ExchangeTokenLogic) ExchangeToken(in *open_rpc.ExchangeTokenReq) (*open
 		UserID:                authCode.UserID,
 	}
 
-	if err := l.svcCtx.DB.Create(&tokenRecord).Error; err != nil {
-		l.logger.Error(model.LogMsg{
+	if err := db.Create(&tokenRecord).Error; err != nil {
+		logger.Error(model.LogMsg{
 			Text: "创建访问令牌失败",
 			Data: map[string]interface{}{"err": err.Error()},
 		})
 		return nil, errors.New("生成令牌失败")
 	}
 
-	return &open_rpc.ExchangeTokenRes{
+	return &ExchangeTokenRes{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		ExpiresIn:    int64(accessTTL),

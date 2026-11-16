@@ -33,24 +33,24 @@ import (
 	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 )
 
-func GetAgentApp(ctx context.Context, header http.Header, in *aitype.GetAgentAppReq) (*aitype.GetAgentAppRes, error) {
-	return Post[aitype.GetAgentAppRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/get_agent_app", header, in)
+func GetAgent(ctx context.Context, header http.Header, in *aitype.GetAgentReq) (*aitype.GetAgentRes, error) {
+	return Post[aitype.GetAgentRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/get_agent", header, in)
 }
 
-func ListAgentApps(ctx context.Context, header http.Header, in *aitype.ListAgentAppsReq) (*aitype.ListAgentAppsRes, error) {
-	return Post[aitype.ListAgentAppsRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/list_agent_apps", header, in)
+func ListAgents(ctx context.Context, header http.Header, in *aitype.ListAgentsReq) (*aitype.ListAgentsRes, error) {
+	return Post[aitype.ListAgentsRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/list_agents", header, in)
 }
 
-func CreateAgentApp(ctx context.Context, header http.Header, in *aitype.CreateAgentAppReq) (*aitype.CreateAgentAppRes, error) {
-	return Post[aitype.CreateAgentAppRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/create_agent_app", header, in)
+func CreateAgent(ctx context.Context, header http.Header, in *aitype.CreateAgentReq) (*aitype.CreateAgentRes, error) {
+	return Post[aitype.CreateAgentRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/create_agent", header, in)
 }
 
-func UpdateAgentApp(ctx context.Context, header http.Header, in *aitype.UpdateAgentAppReq) (*aitype.UpdateAgentAppRes, error) {
-	return Post[aitype.UpdateAgentAppRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/update_agent_app", header, in)
+func UpdateAgent(ctx context.Context, header http.Header, in *aitype.UpdateAgentReq) (*aitype.UpdateAgentRes, error) {
+	return Post[aitype.UpdateAgentRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/update_agent", header, in)
 }
 
-func DeleteAgentApp(ctx context.Context, header http.Header, in *aitype.DeleteAgentAppReq) (*aitype.DeleteAgentAppRes, error) {
-	return Post[aitype.DeleteAgentAppRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/delete_agent_app", header, in)
+func DeleteAgent(ctx context.Context, header http.Header, in *aitype.DeleteAgentReq) (*aitype.DeleteAgentRes, error) {
+	return Post[aitype.DeleteAgentRes](ctx, commonconfig.AiUrl+"/beaver-ai/api/ai/aiconfig/v1/delete_agent", header, in)
 }
 
 func GetAgentModel(ctx context.Context, header http.Header, in *aitype.GetAgentModelReq) (*aitype.GetAgentModelRes, error) {

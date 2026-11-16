@@ -37,11 +37,11 @@ type (
 )
 
 type (
-	ResetAppSecretReq {
+	ResetOauthSecretReq {
 		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `json:"oauthId"`
 	}
-	ResetAppSecretRes {
+	ResetOauthSecretRes {
 		OAuthSecret string `json:"oauthSecret"`
 	}
 )
@@ -122,8 +122,8 @@ service open {
 	post /beaver-open/api/open/developer/v1/app_delete (DeleteAppReq) returns (DeleteAppRes)
 
 	@doc "重置应用密钥"
-	@handler ResetAppSecret
-	post /beaver-open/api/open/developer/v1/app_reset_secret (ResetAppSecretReq) returns (ResetAppSecretRes)
+	@handler ResetOauthSecret
+	post /beaver-open/api/open/developer/v1/oauth_reset_secret (ResetOauthSecretReq) returns (ResetOauthSecretRes)
 
 	@doc "获取应用详情"
 	@handler GetAppDetail

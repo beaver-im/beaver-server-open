@@ -4,7 +4,7 @@ syntax = "v1"
 //
 // 换票端点 /beaver-open/api/open/machine/v1/token 不挂 Bearer，靠 clientId + clientSecret 鉴权；
 // 其余能力挂 JwtS2s，只认 client_credentials 换来的 HS256 Bearer。
-// 入参 / 出参与本仓 open_rpc 的机器能力字段一一对应，JSON 统一 lowerCamel。
+// 入参 / 出参与本进程 internal/domain 的机器能力字段一一对应，JSON 统一 lowerCamel。
 
 // ---------- 换票 ----------
 
@@ -79,7 +79,7 @@ type (
 	}
 	MachineGetDigitalByUserIDRes {
 		Found         bool   `json:"found"`
-		AppKey        string `json:"appKey"`
+		DigitalKey     string `json:"digitalKey"`
 		DigitalUserID string `json:"digitalUserId"`
 		Runtime       string `json:"runtime"` // builtin|external|workflow
 	}
@@ -92,34 +92,28 @@ type (
 	MachineGetDigitalConfigRes {
 		DigitalID      string `json:"digitalId"`
 		Runtime        string `json:"runtime"` // builtin|external|workflow
-		BuiltinConfig  string `json:"builtinConfig,optional"`
-		ExternalConfig string `json:"externalConfig,optional"`
-		WorkflowConfig string `json:"workflowConfig,optional"`
-		AppID          string `json:"appId,optional"` // 引用 agent_apps.app_id（builtin 模式）
+		AgentID        string `json:"agentId"` // 所绑 Agent.agent_id,external 可为空
+		ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
 	}
 )
 
 type (
 	MachineDigitalItem {
-		DigitalID    string `json:"digitalId"`
-		Name         string `json:"name"`
-		Description  string `json:"description"`
-		Avatar       string `json:"avatar"`
-		OwnerID      string `json:"ownerId"`
-		Runtime      string `json:"runtime"`
-		Visibility   string `json:"visibility"`
-		Status       int32  `json:"status"`
-		Source       string `json:"source"` // system|open
-		AppID        string `json:"appId"`
-		CreatedAt    int64  `json:"createdAt"`
-		SystemPrompt string `json:"systemPrompt"`
-		LlmModelID   string `json:"llmModelId"`
-		Tools        string `json:"tools"`
-		McpServerIDs string `json:"mcpServerIds"`
+		DigitalID   string `json:"digitalId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Avatar      string `json:"avatar"`
+		OwnerID     string `json:"ownerId"`
+		AgentID     string `json:"agentId"` // 所绑 Agent,渠道只存引用
+		Runtime     string `json:"runtime"`
+		Visibility  string `json:"visibility"`
+		Status      int32  `json:"status"` // 1启用 2停用
+		Source      string `json:"source"` // system|open
+		CreatedAt   int64  `json:"createdAt"`
 	}
 	MachineListDigitalsReq {
 		Source   string `json:"source,optional"` // system|open，空表示全部
-		Status   int32  `json:"status,optional"` // -1全部 0禁用 1启用
+		Status   int32  `json:"status,optional"` // -1全部 1启用 2停用
 		Page     int32  `json:"page,optional"`
 		PageSize int32  `json:"pageSize,optional"`
 	}
@@ -131,37 +125,29 @@ type (
 
 type (
 	MachineCreateDigitalReq {
-		Name         string `json:"name"`
-		Description  string `json:"description,optional"`
-		Avatar       string `json:"avatar,optional"`
-		Runtime      string `json:"runtime,optional"` // builtin|external
-		Visibility   string `json:"visibility,optional"`
-		AppID        string `json:"appId,optional"`
-		Source       string `json:"source,optional"` // system|open
-		OwnerID      string `json:"ownerId,optional"`
-		SystemPrompt string `json:"systemPrompt,optional"`
-		LlmModelID   string `json:"llmModelId,optional"`
-		Tools        string `json:"tools,optional"`        // JSON [toolId]
-		McpServerIDs string `json:"mcpServerIds,optional"` // JSON [mcpServerId]
+		Name       string `json:"name"`
+		Description string `json:"description,optional"`
+		Avatar     string `json:"avatar,optional"`
+		Runtime    string `json:"runtime,optional"` // builtin|external|workflow
+		Visibility string `json:"visibility,optional"`
+		Source     string `json:"source,optional"` // system|open
+		OwnerID    string `json:"ownerId,optional"`
+		AgentID    string `json:"agentId,optional"` // 所绑 Agent;builtin/workflow 必填
 	}
 	MachineCreateDigitalRes {
 		DigitalID string `json:"digitalId"`
-		AppKey    string `json:"appKey,optional"`
-		AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+		DigitalKey  string `json:"digitalKey,optional"`
+		DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 	}
 )
 
 type (
 	MachineUpdateDigitalReq {
-		DigitalID    string `json:"digitalId"`
-		Name         string `json:"name,optional"`
-		Visibility   string `json:"visibility,optional"`
-		Status       int32  `json:"status,optional"` // 0禁用 1启用
-		AppID        string `json:"appId,optional"`
-		SystemPrompt string `json:"systemPrompt,optional"`
-		LlmModelID   string `json:"llmModelId,optional"`
-		Tools        string `json:"tools,optional"`
-		McpServerIDs string `json:"mcpServerIds,optional"`
+		DigitalID  string `json:"digitalId"`
+		Name       string `json:"name,optional"`
+		Visibility string `json:"visibility,optional"`
+		Status     int32  `json:"status,optional"` // 1启用 2停用
+		AgentID    string `json:"agentId,optional"` // 改绑 Agent
 	}
 	MachineUpdateDigitalRes {
 	}

@@ -19,7 +19,7 @@
  * beaver-server-header-v1
  */
 
-package app
+package oauth
 
 import (
 	"database/sql/driver"

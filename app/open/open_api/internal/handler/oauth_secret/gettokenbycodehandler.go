@@ -28,10 +28,10 @@ func GetTokenByCodeHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		if req.OAuthSecret == "" {
-			req.OAuthSecret = r.Header.Get("OAuth-Secret")
+			req.OAuthSecret = r.Header.Get("Oauth-Secret")
 		}
 		if req.OAuthID == "" {
-			req.OAuthID = r.Header.Get("OAuth-Id")
+			req.OAuthID = r.Header.Get("Oauth-Id")
 		}
 
 		l := logic.NewGetTokenByCodeLogic(r.Context(), svcCtx)

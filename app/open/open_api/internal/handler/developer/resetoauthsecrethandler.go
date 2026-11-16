@@ -31,16 +31,15 @@ import (
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
-func ResetAppSecretHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+func ResetOauthSecretHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req types.ResetAppSecretReq
+		var req types.ResetOauthSecretReq
 		if err := httpx.Parse(r, &req); err != nil {
 			response.Response(r, w, nil, err)
 			return
 		}
-
-		l := logic.NewResetAppSecretLogic(r.Context(), svcCtx)
-		resp, err := l.ResetAppSecret(&req)
+		l := logic.NewResetOauthSecretLogic(r.Context(), svcCtx)
+		resp, err := l.ResetOauthSecret(&req)
 		response.Response(r, w, resp, err)
 	}
 }

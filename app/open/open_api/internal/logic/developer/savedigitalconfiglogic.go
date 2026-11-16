@@ -31,6 +31,7 @@ import (
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"gorm.io/gorm"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -44,7 +45,8 @@ type SaveDigitalConfigLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 保存数字伙伴编排配置
+// 保存数字伙伴配置：只做「绑定 Agent」+「保存渠道参数」，不再写任何 AI 大脑配置。
+// 人设/模型/工具/MCP/工作流统一在 AI 服务 agents 表，open 侧只存 agent_id 引用。
 func NewSaveDigitalConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SaveDigitalConfigLogic {
 	return &SaveDigitalConfigLogic{
 		ctx:    ctx,
@@ -57,74 +59,42 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 	if req.DigitalID == "" {
 		return nil, errors.New("digitalId 不能为空")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
+	partner, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID)
+	if err != nil {
 		return nil, err
 	}
 
-	// 查数字伙伴主表取 Runtime，按 Runtime 校验对应配置非空
-	var digital digitalmodels.OpenDigital
-	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&digital).Error; err != nil {
-		return nil, errors.New("数字伙伴不存在")
+	// 1) 绑定 Agent：builtin/workflow 必须绑；external 可不绑（外部自己跑大脑）。
+	if req.AgentID != "" {
+		if partner.Runtime == digitalmodels.DigitalRuntimeExternal {
+			return nil, errors.New("external 模式不绑 Agent，大脑在外部")
+		}
+		if err := l.svcCtx.DB.Model(&digitalmodels.OpenDigital{}).
+			Where("digital_id = ?", req.DigitalID).
+			Updates(map[string]any{"agent_id": req.AgentID, "version": gorm.Expr("version + 1")}).Error; err != nil {
+			return nil, errors.New("绑定 Agent 失败")
+		}
+	} else if partner.Runtime != digitalmodels.DigitalRuntimeExternal && partner.AgentID == "" {
+		return nil, errors.New("builtin/workflow 模式必须绑定 agentId")
 	}
 
-	cfg := digitalmodels.OpenDigitalConfig{
-		DigitalID: req.DigitalID,
-	}
-	switch digital.Runtime {
-	case digitalmodels.DigitalRuntimeBuiltin:
-		if req.BuiltinConfig == "" {
-			return nil, errors.New("builtinConfig 不能为空")
-		}
-		var bc digitalmodels.BuiltinConfig
-		if err := json.Unmarshal([]byte(req.BuiltinConfig), &bc); err != nil {
-			return nil, errors.New("builtinConfig JSON 格式错误")
-		}
-		// 知识源已经是 open_knowledge_source 表里的独立实体，控制台不提交 knowledgeIds。
-		// 但本接口会整列覆盖 builtin_config，所以保存编排配置时必须按知识源表
-		// 重算扁平列表回填，否则会把运行时检索用的 knowledgeIds 清空。
-		bc.KnowledgeIDs = loadKnowledgeSourceIDs(l.svcCtx.DB, req.DigitalID)
-		cfg.BuiltinConfig = &bc
-	case digitalmodels.DigitalRuntimeExternal:
-		if req.ExternalConfig == "" {
-			return nil, errors.New("externalConfig 不能为空")
-		}
+	// 2) 只保存渠道参数（external callbackUrl），不再写 Builtin/Workflow 大脑 JSON。
+	if req.ExternalConfig != "" {
 		var ec digitalmodels.ExternalConfig
 		if err := json.Unmarshal([]byte(req.ExternalConfig), &ec); err != nil {
 			return nil, errors.New("externalConfig JSON 格式错误")
 		}
-		cfg.ExternalConfig = &ec
-	case digitalmodels.DigitalRuntimeWorkflow:
-		if req.WorkflowConfig == "" {
-			return nil, errors.New("workflowConfig 不能为空")
-		}
-		var wc digitalmodels.WorkflowConfig
-		if err := json.Unmarshal([]byte(req.WorkflowConfig), &wc); err != nil {
-			return nil, errors.New("workflowConfig JSON 格式错误")
-		}
-		cfg.WorkflowConfig = &wc
-	default:
-		return nil, errors.New("runtime 无效")
-	}
-
-	// upsert：有则更新，无则插入
-	var existing digitalmodels.OpenDigitalConfig
-	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&existing).Error; err == nil {
-		// 更新（只更新对应 Runtime 的配置列）
-		updates := map[string]any{}
-		switch digital.Runtime {
-		case digitalmodels.DigitalRuntimeBuiltin:
-			updates["builtin_config"] = cfg.BuiltinConfig
-		case digitalmodels.DigitalRuntimeExternal:
-			updates["external_config"] = cfg.ExternalConfig
-		case digitalmodels.DigitalRuntimeWorkflow:
-			updates["workflow_config"] = cfg.WorkflowConfig
-		}
-		if err := l.svcCtx.DB.Model(&existing).Updates(updates).Error; err != nil {
-			return nil, errors.New("保存配置失败")
-		}
-	} else {
-		if err := l.svcCtx.DB.Create(&cfg).Error; err != nil {
-			return nil, errors.New("保存配置失败")
+		var ch digitalmodels.OpenDigitalChannelConfig
+		err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&ch).Error
+		if err == nil {
+			if err := l.svcCtx.DB.Model(&ch).Update("external_config", &ec).Error; err != nil {
+				return nil, errors.New("保存渠道参数失败")
+			}
+		} else {
+			ch = digitalmodels.OpenDigitalChannelConfig{DigitalID: req.DigitalID, ExternalConfig: &ec}
+			if err := l.svcCtx.DB.Create(&ch).Error; err != nil {
+				return nil, errors.New("保存渠道参数失败")
+			}
 		}
 	}
 

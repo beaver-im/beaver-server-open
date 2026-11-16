@@ -26,7 +26,6 @@ import (
 	"errors"
 	"time"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -50,16 +49,16 @@ func NewRevokeTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Revok
 	}
 }
 
-func (l *RevokeTokenLogic) RevokeToken(req *types.RevokeTokenReq, appID, appSecret string) (resp *types.RevokeTokenRes, err error) {
+func (l *RevokeTokenLogic) RevokeToken(req *types.RevokeTokenReq, oauthID, oauthSecret string) (resp *types.RevokeTokenRes, err error) {
 	if req.Token == "" {
 		return nil, errors.New("token 不能为空")
 	}
-	if appID == "" || appSecret == "" {
+	if oauthID == "" || oauthSecret == "" {
 		return nil, errors.New("应用凭证不能为空")
 	}
 
-	var app appmodels.OpenOAuth
-	if err := l.svcCtx.DB.Where("oauth_id = ? AND oauth_secret_hash = ? AND status = ?", appID, appSecret, 1).First(&app).Error; err != nil {
+	var app oauthmodels.OpenOAuth
+	if err := l.svcCtx.DB.Where("oauth_id = ? AND oauth_secret_hash = ? AND status = ?", oauthID, oauthSecret, 1).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或凭证错误")
 	}
 
@@ -67,7 +66,7 @@ func (l *RevokeTokenLogic) RevokeToken(req *types.RevokeTokenReq, appID, appSecr
 	if err := l.svcCtx.DB.Where("access_token_hash = ? OR refresh_token_hash = ?", req.Token, req.Token).First(&tokenRecord).Error; err != nil {
 		return nil, errors.New("令牌不存在")
 	}
-	if tokenRecord.OAuthID != appID {
+	if tokenRecord.OAuthID != oauthID {
 		return nil, errors.New("无权撤销该令牌")
 	}
 
@@ -79,7 +78,7 @@ func (l *RevokeTokenLogic) RevokeToken(req *types.RevokeTokenReq, appID, appSecr
 	l.logger.Info(model.LogMsg{
 		Text: "OAuth撤销Token成功",
 		Data: map[string]interface{}{
-			"oauthId": appID,
+			"oauthId": oauthID,
 		},
 	})
 

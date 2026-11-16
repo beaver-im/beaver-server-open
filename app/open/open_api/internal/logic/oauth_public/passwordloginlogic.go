@@ -28,7 +28,6 @@ import (
 	"fmt"
 	"time"
 
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -59,18 +58,18 @@ func NewPasswordLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Pas
 }
 
 func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *types.PasswordLoginRes, err error) {
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "应用不存在",
-			Data: map[string]any{"appId": req.OAuthID, "err": err.Error()},
+			Data: map[string]any{"oauthId": req.OAuthID, "err": err.Error()},
 		})
 		return nil, fmt.Errorf("应用不存在")
 	}
 	if app.Status != 1 {
 		l.logger.Warn(model.LogMsg{
 			Text: "应用未启用",
-			Data: map[string]any{"appId": req.OAuthID},
+			Data: map[string]any{"oauthId": req.OAuthID},
 		})
 		return nil, fmt.Errorf("应用未启用")
 	}
@@ -88,7 +87,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 	if err != nil {
 		l.logger.Warn(model.LogMsg{
 			Text: "账号不存在",
-			Data: map[string]any{"appId": req.OAuthID, "account": req.Account},
+			Data: map[string]any{"oauthId": req.OAuthID, "account": req.Account},
 		})
 		return nil, errors.New("账号或密码错误")
 	}
@@ -101,7 +100,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		l.logger.Warn(model.LogMsg{
 			Text: "密码校验失败",
 			Data: map[string]any{
-				"appId":   req.OAuthID,
+				"oauthId": req.OAuthID,
 				"account": req.Account,
 				"userId":  userRes.UserInfo.UserId,
 			},
@@ -114,9 +113,9 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		l.logger.Error(model.LogMsg{
 			Text: "生成授权码失败",
 			Data: map[string]any{
-				"appId":  req.OAuthID,
-				"userId": userRes.UserInfo.UserId,
-				"err":    err.Error(),
+				"oauthId": req.OAuthID,
+				"userId":  userRes.UserInfo.UserId,
+				"err":     err.Error(),
 			},
 		})
 		return nil, fmt.Errorf("服务内部异常")
@@ -125,7 +124,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 	l.logger.Info(model.LogMsg{
 		Text: "账号密码登录成功",
 		Data: map[string]any{
-			"appId":   req.OAuthID,
+			"oauthId": req.OAuthID,
 			"account": req.Account,
 			"userId":  userRes.UserInfo.UserId,
 		},
@@ -137,13 +136,13 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 	}, nil
 }
 
-func createOAuthCode(db *gorm.DB, appID, userID, scene, sceneRef string) (string, int64, error) {
-	if appID == "" || userID == "" {
+func createOAuthCode(db *gorm.DB, oauthID, userID, scene, sceneRef string) (string, int64, error) {
+	if oauthID == "" || userID == "" {
 		return "", 0, errors.New("参数不完整")
 	}
 
-	var app appmodels.OpenOAuth
-	if err := db.Where("oauth_id = ? AND status = ?", appID, 1).First(&app).Error; err != nil {
+	var app oauthmodels.OpenOAuth
+	if err := db.Where("oauth_id = ? AND status = ?", oauthID, 1).First(&app).Error; err != nil {
 		return "", 0, errors.New("应用不存在或未启用")
 	}
 
@@ -161,7 +160,7 @@ func createOAuthCode(db *gorm.DB, appID, userID, scene, sceneRef string) (string
 	code := util.NewV4().String()
 	record := oauthmodels.OpenOAuthCode{
 		Code:      code,
-		OAuthID:   appID,
+		OAuthID:   oauthID,
 		UserID:    userID,
 		Scope:     scope,
 		ExpiresAt: time.Now().Add(ttl),

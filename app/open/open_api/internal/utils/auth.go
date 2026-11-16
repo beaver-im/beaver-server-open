@@ -11,9 +11,8 @@ package utils
 
 import (
 	"errors"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
+	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	"gorm.io/gorm"
 	"strings"
 	"time"
@@ -64,7 +63,7 @@ func ValidateDigitalAccessToken(db *gorm.DB, authorization string) (*digitalmode
 }
 
 // RequireOAuthEnabled 校验 OAuth 应用是否处于可用状态。
-func RequireOAuthEnabled(app *appmodels.OpenOAuth) error {
+func RequireOAuthEnabled(app *oauthmodels.OpenOAuth) error {
 	if app == nil {
 		return errors.New("应用不存在")
 	}
@@ -74,8 +73,8 @@ func RequireOAuthEnabled(app *appmodels.OpenOAuth) error {
 	return nil
 }
 
-func LoadOAuthByID(db *gorm.DB, oauthID string) (*appmodels.OpenOAuth, error) {
-	var app appmodels.OpenOAuth
+func LoadOAuthByID(db *gorm.DB, oauthID string) (*oauthmodels.OpenOAuth, error) {
+	var app oauthmodels.OpenOAuth
 	if err := db.Where("oauth_id = ?", oauthID).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在")
 	}

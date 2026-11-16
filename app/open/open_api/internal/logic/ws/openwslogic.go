@@ -41,7 +41,7 @@ import (
 
 // OpenWsLogic 开放平台机器人长连接入口。
 //
-// 连接生命周期：鉴权（appId + ticket）→ 升级 → 注册到独立注册表 → 心跳 + 消息循环。
+// 连接生命周期：鉴权（oauthId + ticket）→ 升级 → 注册到独立注册表 → 心跳 + 消息循环。
 // 与用户侧 ws_api 的关键区别：不调用 coreonline，机器人不进入「在线用户」集合。
 type OpenWsLogic struct {
 	ctx    context.Context
@@ -60,11 +60,11 @@ func NewOpenWsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *OpenWsLogi
 
 func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *http.Request) (resp *types.OpenWsRes, err error) {
 	// 1. 鉴权先于升级执行：校验失败直接以 HTTP 状态码拒绝，不建立连接
-	identity, authErr := ws_auth.VerifyDigitalToken(l.svcCtx.DB, req.AppKey, req.Ticket)
+	identity, authErr := ws_auth.VerifyDigitalToken(l.svcCtx.DB, req.DigitalKey, req.Ticket)
 	if authErr != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "机器人长连接鉴权失败",
-			Data: map[string]any{"appKey": req.AppKey, "remoteAddr": r.RemoteAddr, "err": authErr.Error()},
+			Data: map[string]any{"digitalKey": req.DigitalKey, "remoteAddr": r.RemoteAddr, "err": authErr.Error()},
 		})
 		http.Error(w, authErr.Error(), http.StatusUnauthorized)
 		return nil, nil
@@ -78,7 +78,7 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	if err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "机器人长连接升级失败",
-			Data: map[string]any{"appKey": identity.AppKey, "err": err.Error()},
+			Data: map[string]any{"digitalKey": identity.DigitalKey, "err": err.Error()},
 		})
 		return nil, nil
 	}
@@ -99,7 +99,7 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	l.logger.Info(model.LogMsg{
 		Text: "机器人长连接已建立",
 		Data: map[string]any{
-			"appKey":     identity.AppKey,
+			"digitalKey": identity.DigitalKey,
 			"digitalId":  identity.DigitalID,
 			"remoteAddr": addr,
 		},
@@ -110,7 +110,7 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 		ws_conn.Unregister(identity.DigitalID, addr)
 		l.logger.Info(model.LogMsg{
 			Text: "机器人长连接已断开",
-			Data: map[string]any{"appKey": identity.AppKey, "digitalId": identity.DigitalID, "remoteAddr": addr},
+			Data: map[string]any{"digitalKey": identity.DigitalKey, "digitalId": identity.DigitalID, "remoteAddr": addr},
 		})
 	}()
 

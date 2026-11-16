@@ -17,7 +17,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 )
 
 type ResetBotSecretLogic struct {
@@ -39,7 +39,7 @@ func (l *ResetBotSecretLogic) ResetBotSecret(req *types.ResetBotSecretReq) (*typ
 		return nil, err
 	}
 
-	res, err := l.svcCtx.OpenRpc.ResetBotSecret(l.ctx, &open_rpc.ResetBotSecretReq{BotId: row.BotID})
+	res, err := domain.ResetBotSecret(l.ctx, l.svcCtx.DB, &domain.ResetBotSecretReq{BotId: row.BotID})
 	if err != nil {
 		return nil, errors.New("重置密钥失败")
 	}

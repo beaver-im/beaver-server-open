@@ -24,9 +24,9 @@ package machine
 import (
 	"context"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineGetDigitalByUserIDLogic(ctx context.Context, svcCtx *svc.ServiceC
 
 // MachineGetDigitalByUserID 按数字伙伴用户 ID 查询 Digital。
 func (l *MachineGetDigitalByUserIDLogic) MachineGetDigitalByUserID(req *types.MachineGetDigitalByUserIDReq) (*types.MachineGetDigitalByUserIDRes, error) {
-	out, err := l.svcCtx.OpenRpc.GetDigitalByUserID(l.ctx, &open_rpc.GetDigitalByUserIDReq{
+	out, err := domain.GetDigitalByUserID(l.ctx, l.svcCtx.DB, &domain.GetDigitalByUserIDReq{
 		DigitalUserId: req.DigitalUserID,
 	})
 	if err != nil {
@@ -55,7 +55,7 @@ func (l *MachineGetDigitalByUserIDLogic) MachineGetDigitalByUserID(req *types.Ma
 	}
 	return &types.MachineGetDigitalByUserIDRes{
 		Found:         out.Found,
-		AppKey:        out.AppKey,
+		DigitalKey:    out.DigitalKey,
 		DigitalUserID: out.DigitalUserId,
 		Runtime:       out.Runtime,
 	}, nil

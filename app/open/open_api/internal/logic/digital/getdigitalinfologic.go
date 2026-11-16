@@ -54,8 +54,8 @@ func (l *GetDigitalInfoLogic) GetDigitalInfo(authorization string) (resp *types.
 	}
 
 	resp = &types.GetDigitalInfoRes{
-		DigitalID: partner.DigitalID,
-		AppKey:    partner.AppKey,
+		DigitalID:  partner.DigitalID,
+		DigitalKey: partner.DigitalKey,
 	}
 	if userRes, err := server.UserInfo(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
 		resp.DigitalName = userRes.UserInfo.NickName

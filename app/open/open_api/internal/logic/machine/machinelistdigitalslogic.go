@@ -24,9 +24,9 @@ package machine
 import (
 	"context"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -47,7 +47,7 @@ func NewMachineListDigitalsLogic(ctx context.Context, svcCtx *svc.ServiceContext
 
 // MachineListDigitals 数字伙伴列表。
 func (l *MachineListDigitalsLogic) MachineListDigitals(req *types.MachineListDigitalsReq) (*types.MachineListDigitalsRes, error) {
-	out, err := l.svcCtx.OpenRpc.ListDigitals(l.ctx, &open_rpc.ListDigitalsReq{
+	out, err := domain.ListDigitals(l.ctx, l.svcCtx.DB, &domain.ListDigitalsReq{
 		Source:   req.Source,
 		Status:   req.Status,
 		Page:     req.Page,
@@ -59,21 +59,17 @@ func (l *MachineListDigitalsLogic) MachineListDigitals(req *types.MachineListDig
 	list := make([]types.MachineDigitalItem, 0, len(out.List))
 	for _, item := range out.List {
 		list = append(list, types.MachineDigitalItem{
-			DigitalID:    item.DigitalId,
-			Name:         item.Name,
-			Description:  item.Description,
-			Avatar:       item.Avatar,
-			OwnerID:      item.OwnerId,
-			Runtime:      item.Runtime,
-			Visibility:   item.Visibility,
-			Status:       item.Status,
-			Source:       item.Source,
-			AppID:        item.AppId,
-			CreatedAt:    item.CreatedAt,
-			SystemPrompt: item.SystemPrompt,
-			LlmModelID:   item.LlmModelId,
-			Tools:        item.Tools,
-			McpServerIDs: item.McpServerIds,
+			DigitalID:   item.DigitalId,
+			Name:        item.Name,
+			Description: item.Description,
+			Avatar:      item.Avatar,
+			OwnerID:     item.OwnerId,
+			AgentID:     item.AgentId,
+			Runtime:     item.Runtime,
+			Visibility:  item.Visibility,
+			Status:      item.Status,
+			Source:      item.Source,
+			CreatedAt:   item.CreatedAt,
 		})
 	}
 	return &types.MachineListDigitalsRes{Total: out.Total, List: list}, nil

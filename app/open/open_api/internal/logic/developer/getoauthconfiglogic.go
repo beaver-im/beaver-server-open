@@ -29,7 +29,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	appmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/app"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -49,7 +49,7 @@ func NewGetOAuthConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Ge
 }
 
 func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp *types.GetOAuthConfigRes, err error) {
-	var app appmodels.OpenOAuth
+	var app oauthmodels.OpenOAuth
 	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp
 	if app.Desktop != nil && app.Desktop.Enabled {
 		authPageURL := ""
 		if app.Desktop.CustomScheme != "" {
-			authPageURL = fmt.Sprintf("%s/desktop/auth?appId=%s&redirectUri=%s",
+			authPageURL = fmt.Sprintf("%s/desktop/auth?oauthId=%s&redirectUri=%s",
 				l.svcCtx.Config.OAuth.BaseUrl, req.OAuthID, url.QueryEscape(app.Desktop.CustomScheme))
 		}
 		resp.DesktopConfig = &types.DesktopOAuthConfigInfo{

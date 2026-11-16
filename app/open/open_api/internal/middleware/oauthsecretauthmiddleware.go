@@ -23,19 +23,19 @@ package middleware
 
 import "net/http"
 
-// AppSecretAuthMiddleware 由 .api 的 `middleware: AppSecretAuth` 声明接线。
-// 应用级接口由第三方应用凭 App-Id / App-Secret 两个头调用，这里只做非空闸门，
+// OauthSecretAuthMiddleware 由 .api 的 `middleware: OauthSecretAuth` 声明接线。
+// 应用级接口由第三方应用凭 Oauth-Id / Oauth-Secret 两个头调用，这里只做非空闸门，
 // 真实凭据校验留给各 logic；缺任一头直接 401，通过后直接放行，不写入用户身份。
-type AppSecretAuthMiddleware struct{}
+type OauthSecretAuthMiddleware struct{}
 
-func NewAppSecretAuthMiddleware() *AppSecretAuthMiddleware {
-	return &AppSecretAuthMiddleware{}
+func NewOauthSecretAuthMiddleware() *OauthSecretAuthMiddleware {
+	return &OauthSecretAuthMiddleware{}
 }
 
-func (m *AppSecretAuthMiddleware) Handle(next http.HandlerFunc) http.HandlerFunc {
+func (m *OauthSecretAuthMiddleware) Handle(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("App-Id") == "" || r.Header.Get("App-Secret") == "" {
-			http.Error(w, `{"code":401,"msg":"缺少 App-Id / App-Secret"}`, http.StatusUnauthorized)
+		if r.Header.Get("Oauth-Id") == "" || r.Header.Get("Oauth-Secret") == "" {
+			http.Error(w, `{"code":401,"msg":"缺少 Oauth-Id / Oauth-Secret"}`, http.StatusUnauthorized)
 			return
 		}
 		next(w, r)

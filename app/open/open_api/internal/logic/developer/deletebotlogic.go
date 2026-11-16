@@ -17,7 +17,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/types/open_rpc"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 )
 
 type DeleteBotLogic struct {
@@ -39,7 +39,7 @@ func (l *DeleteBotLogic) DeleteBot(req *types.DeleteBotReq) (*types.DeleteBotRes
 		return nil, err
 	}
 
-	if _, err := l.svcCtx.OpenRpc.DeleteBot(l.ctx, &open_rpc.DeleteBotReq{BotId: row.BotID}); err != nil {
+	if _, err := domain.DeleteBot(l.ctx, l.svcCtx.DB, &domain.DeleteBotReq{BotId: row.BotID}); err != nil {
 		return nil, errors.New("删除失败")
 	}
 	return &types.DeleteBotRes{}, nil

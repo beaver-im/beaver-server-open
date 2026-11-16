@@ -25,7 +25,7 @@ import (
 	"context"
 	"errors"
 
-	chat_models "beaver/app/message/message_models"
+	chat_models "beaver/app/message/message_models/chat"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/conversation"
 

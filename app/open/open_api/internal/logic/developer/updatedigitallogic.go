@@ -89,12 +89,12 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	if req.Runtime != "" && req.Runtime != partner.Runtime {
 		updates["runtime"] = req.Runtime
 		// builtin 创建的数字伙伴没有长期凭据，切到 external 时补发一把，避免切过去连不上
-		if req.Runtime == digitalmodels.DigitalRuntimeExternal && partner.AppKey == "" {
-			appKey, appSecret := generateExternalCredentials()
-			updates["app_key"] = appKey
-			updates["app_secret_hash"] = appSecret
-			res.AppKey = appKey
-			res.AppSecret = appSecret
+		if req.Runtime == digitalmodels.DigitalRuntimeExternal && partner.DigitalKey == "" {
+			digitalKey, digitalSecret := generateExternalCredentials()
+			updates["digital_key"] = digitalKey
+			updates["digital_secret_hash"] = digitalSecret
+			res.DigitalKey = digitalKey
+			res.DigitalSecret = digitalSecret
 		}
 	}
 	if len(updates) > 0 {
