@@ -24,7 +24,7 @@ package digital
 import (
 	"context"
 
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
+	beaverlog "beaver/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

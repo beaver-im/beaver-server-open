@@ -28,7 +28,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
+	beaverlog "beaver/utils/beaverlog"
 )
 
 type MachineListOpenOAuthLogic struct {

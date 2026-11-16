@@ -25,9 +25,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/beaver-im/beaver-server-open/pkg/common/const/mqwsconst"
-	"github.com/beaver-im/beaver-server-open/pkg/common/wsEnum/wsCommandConst"
-	"github.com/beaver-im/beaver-server-open/pkg/core/corerocketmq"
+	"beaver/common/const/mqwsconst"
+	"beaver/common/wsEnum/wsCommandConst"
+	"beaver/core/corerocketmq"
 )
 
 // Push 把机器人事件投递到机器人长连接专用 Topic（`ws_bot_push_topic`）。

@@ -10,7 +10,7 @@
 package handler
 
 import (
-	"github.com/beaver-im/beaver-server-open/pkg/common/response"
+	"beaver/common/response"
 	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/developer"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

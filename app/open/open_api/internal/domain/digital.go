@@ -15,9 +15,9 @@ import (
 	"errors"
 	"fmt"
 
-	user_models "github.com/beaver-im/beaver-server-open/pkg/app/account/account_models/user"
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
+	user_models "beaver/app/account/account_models/user"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"

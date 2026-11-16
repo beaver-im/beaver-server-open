@@ -22,9 +22,9 @@
 package svc
 
 import (
-	"github.com/beaver-im/beaver-server-open/pkg/core/coregorm"
-	"github.com/beaver-im/beaver-server-open/pkg/core/coreredis"
-	"github.com/beaver-im/beaver-server-open/pkg/core/corerocketmq"
+	"beaver/core/coregorm"
+	"beaver/core/coreredis"
+	"beaver/core/corerocketmq"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"

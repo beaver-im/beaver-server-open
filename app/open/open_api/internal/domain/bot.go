@@ -14,9 +14,9 @@ import (
 	"errors"
 	"fmt"
 
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
-	uuidUtil "github.com/beaver-im/beaver-server-open/pkg/utils/uuid"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
+	uuidUtil "beaver/utils/uuid"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	"gorm.io/gorm"
 )

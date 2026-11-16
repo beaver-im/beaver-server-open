@@ -25,9 +25,9 @@ import (
 	"context"
 	"errors"
 
-	chat_models "github.com/beaver-im/beaver-server-open/pkg/app/message/message_models/chat"
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/conversation"
+	chat_models "beaver/app/message/message_models/chat"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/conversation"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )

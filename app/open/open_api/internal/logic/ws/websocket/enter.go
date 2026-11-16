@@ -25,10 +25,10 @@ import (
 	"context"
 	"encoding/json"
 
-	type_struct "github.com/beaver-im/beaver-server-open/pkg/app/ws/ws_api/types"
-	"github.com/beaver-im/beaver-server-open/pkg/common/wsEnum/wsCommandConst"
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
+	type_struct "beaver/app/ws/ws_api/types"
+	"beaver/common/wsEnum/wsCommandConst"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
 
 	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/handler/chat_message"

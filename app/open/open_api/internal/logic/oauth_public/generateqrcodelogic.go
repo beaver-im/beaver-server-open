@@ -28,9 +28,9 @@ import (
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
-	beaverlog "github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
-	util "github.com/beaver-im/beaver-server-open/pkg/utils/uuid"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
+	util "beaver/utils/uuid"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"

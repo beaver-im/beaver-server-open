@@ -27,11 +27,11 @@ import (
 	"errors"
 	"fmt"
 
-	type_struct "github.com/beaver-im/beaver-server-open/pkg/app/ws/ws_api/types"
-	"github.com/beaver-im/beaver-server-open/pkg/common/const/mqwsconst"
-	"github.com/beaver-im/beaver-server-open/pkg/common/wsEnum/wsCommandConst"
-	"github.com/beaver-im/beaver-server-open/pkg/common/wsEnum/wsTypeConst"
-	"github.com/beaver-im/beaver-server-open/pkg/utils/beaverlog/model"
+	type_struct "beaver/app/ws/ws_api/types"
+	"beaver/common/const/mqwsconst"
+	"beaver/common/wsEnum/wsCommandConst"
+	"beaver/common/wsEnum/wsTypeConst"
+	"beaver/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
