@@ -127,6 +127,6 @@ require (
 	github.com/gorilla/websocket v1.5.3
 )
 
-replace beaver => ../beaver-server
+replace beaver => ../../beaver-server
 
 
