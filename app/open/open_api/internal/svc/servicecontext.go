@@ -31,7 +31,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
 	"github.com/beaver-im/beaver-server-open/app/open/open_rpc/open"
 	"github.com/beaver-im/beaver-server-open/commonconfig"
-	beaverjwt "github.com/beaver-im/beaver-server-open/middleware/jwt"
 	aicli "github.com/beaver-im/beaver-server-open/remote/ai"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
 	"github.com/beaver-im/beaver-server-open/remote/server"
@@ -50,11 +49,11 @@ type ServiceContext struct {
 	// OpenRpc 本仓内 gRPC（open_api -> open_rpc），beaver_open 写模型主入口。
 	OpenRpc  open.Open
 	RocketMQ *corerocketmq.Client
-	// InternalToken /internal/* S2S Bearer 验签闸门（受众 open:internal）。
+	// InternalToken 机器面 /open/api/open/machine/v1/* 的 S2S Bearer 验签闸门（受众 open:internal）。
 	InternalToken rest.Middleware
-	// AppSecretAuth /api/open/oauth_secret/* 应用级凭据闸门（App-Id / App-Secret）。
+	// AppSecretAuth /open/api/open/oauth_secret/v1/* 应用级凭据闸门（App-Id / App-Secret）。
 	AppSecretAuth rest.Middleware
-	// DeveloperAuth /api/developer/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
+	// DeveloperAuth /open/api/open/developer/v1/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
 	DeveloperAuth rest.Middleware
 }
 
@@ -90,7 +89,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		OAuth:         oauthmiddle.NewQrcode(mysqlDb),
 		OpenRpc:       openRpc,
 		RocketMQ:      mqClient,
-		InternalToken: beaverjwt.NewS2S(c.S2S.Secret, "open:internal"),
+		InternalToken: middleware.NewInternalTokenMiddleware(c.S2S.Secret, "open:internal").Handle,
 		AppSecretAuth: middleware.NewAppSecretAuthMiddleware().Handle,
 		DeveloperAuth: middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
 	}

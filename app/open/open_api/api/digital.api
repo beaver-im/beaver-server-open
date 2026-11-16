@@ -55,17 +55,17 @@ type (
 service open {
 	@doc "获取 Digital 自身信息"
 	@handler GetDigitalInfo
-	get /api/open/digital/v1/info (GetDigitalInfoReq) returns (GetDigitalInfoRes)
+	get /beaver-open/api/open/digital/v1/info (GetDigitalInfoReq) returns (GetDigitalInfoRes)
 
 	@doc "Digital 发送消息到 IM 会话"
 	@handler DigitalSendMessage
-	post /api/open/digital/v1/send_message (DigitalSendMessageReq) returns (DigitalSendMessageRes)
+	post /beaver-open/api/open/digital/v1/send_message (DigitalSendMessageReq) returns (DigitalSendMessageRes)
 
 	@doc "将 Digital 加入群"
 	@handler AddDigitalToGroup
-	post /api/open/digital/v1/add_to_group (AddDigitalToGroupReq) returns (AddDigitalToGroupRes)
+	post /beaver-open/api/open/digital/v1/add_to_group (AddDigitalToGroupReq) returns (AddDigitalToGroupRes)
 
 	@doc "将 Digital 从群移除"
 	@handler RemoveDigitalFromGroup
-	post /api/open/digital/v1/remove_from_group (RemoveDigitalFromGroupReq) returns (RemoveDigitalFromGroupRes)
+	post /beaver-open/api/open/digital/v1/remove_from_group (RemoveDigitalFromGroupReq) returns (RemoveDigitalFromGroupRes)
 }

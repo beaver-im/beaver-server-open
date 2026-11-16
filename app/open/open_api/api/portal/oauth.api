@@ -41,15 +41,15 @@ type (
 )
 
 @server (
-	group: portal/oauth
+	group: developer
 	middleware: DeveloperAuth
 )
 service open {
 	@doc "获取 OAuth 配置"
 	@handler GetOAuthConfig
-	get /api/developer/oauth/v1/config (GetOAuthConfigReq) returns (GetOAuthConfigRes)
+	get /beaver-open/api/open/developer/v1/oauth_config_get (GetOAuthConfigReq) returns (GetOAuthConfigRes)
 
 	@doc "更新 OAuth 配置"
 	@handler UpdateOAuthConfig
-	post /api/developer/oauth/v1/config_update (UpdateOAuthConfigReq) returns (UpdateOAuthConfigRes)
+	post /beaver-open/api/open/developer/v1/oauth_config_update (UpdateOAuthConfigReq) returns (UpdateOAuthConfigRes)
 }

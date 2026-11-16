@@ -1,0 +1,266 @@
+syntax = "v1"
+
+// ==================== 机器面（S2S Bearer，供 A 主体核心服务与 beaver-backend 调用）====================
+//
+// 换票端点 /beaver-open/api/open/machine/v1/token 不挂 Bearer，靠 clientId + clientSecret 鉴权；
+// 其余能力挂 InternalToken，只认 client_credentials 换来的 HS256 Bearer。
+// 入参 / 出参与本仓 open_rpc 的机器能力字段一一对应，JSON 统一 lowerCamel。
+
+// ---------- 换票 ----------
+
+type (
+	MachineTokenReq {
+		ClientID     string `json:"clientId"`
+		ClientSecret string `json:"clientSecret"`
+	}
+	MachineTokenRes {
+		AccessToken string `json:"accessToken"`
+		TokenType   string `json:"tokenType"`
+		ExpiresIn   int64  `json:"expiresIn"`
+	}
+)
+
+// ---------- OAuth 换票 / 应用 ----------
+
+type (
+	MachineExchangeTokenReq {
+		OauthID string `json:"oauthId"`
+		Code    string `json:"code"`
+	}
+	MachineExchangeTokenRes {
+		AccessToken  string `json:"accessToken"`
+		RefreshToken string `json:"refreshToken"`
+		ExpiresIn    int64  `json:"expiresIn"`
+		TokenType    string `json:"tokenType"`
+		UserID       string `json:"userId"`
+	}
+)
+
+type (
+	MachineListOpenOAuthReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"`
+		OwnerUserID string `json:"ownerUserId,optional"`
+		Status      int32  `json:"status,optional"`
+		OauthID     string `json:"oauthId,optional"`
+	}
+	MachineOpenOAuthItem {
+		OauthID     string `json:"oauthId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Icon        string `json:"icon"`
+		OwnerUserID string `json:"ownerUserId"`
+		Status      int32  `json:"status"`
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	MachineListOpenOAuthRes {
+		Total int64                  `json:"total"`
+		List  []MachineOpenOAuthItem `json:"list"`
+	}
+)
+
+type (
+	MachineUpdateOpenOAuthReq {
+		OauthIDs   []string `json:"oauthIds"`
+		Status     int32    `json:"status"`
+		OperatorID string   `json:"operatorId,optional"`
+	}
+	MachineUpdateOpenOAuthRes {
+		AffectedCount int64 `json:"affectedCount"`
+	}
+)
+
+// ---------- 数字伙伴 ----------
+
+type (
+	MachineGetDigitalByUserIDReq {
+		DigitalUserID string `json:"digitalUserId"`
+	}
+	MachineGetDigitalByUserIDRes {
+		Found         bool   `json:"found"`
+		AppKey        string `json:"appKey"`
+		DigitalUserID string `json:"digitalUserId"`
+		Runtime       string `json:"runtime"` // builtin|external|workflow
+	}
+)
+
+type (
+	MachineGetDigitalConfigReq {
+		DigitalID string `json:"digitalId"`
+	}
+	MachineGetDigitalConfigRes {
+		DigitalID      string `json:"digitalId"`
+		Runtime        string `json:"runtime"` // builtin|external|workflow
+		BuiltinConfig  string `json:"builtinConfig,optional"`
+		ExternalConfig string `json:"externalConfig,optional"`
+		WorkflowConfig string `json:"workflowConfig,optional"`
+		AppID          string `json:"appId,optional"` // 引用 agent_apps.app_id（builtin 模式）
+	}
+)
+
+type (
+	MachineDigitalItem {
+		DigitalID    string `json:"digitalId"`
+		Name         string `json:"name"`
+		Description  string `json:"description"`
+		Avatar       string `json:"avatar"`
+		OwnerID      string `json:"ownerId"`
+		Runtime      string `json:"runtime"`
+		Visibility   string `json:"visibility"`
+		Status       int32  `json:"status"`
+		Source       string `json:"source"` // system|open
+		AppID        string `json:"appId"`
+		CreatedAt    int64  `json:"createdAt"`
+		SystemPrompt string `json:"systemPrompt"`
+		LlmModelID   string `json:"llmModelId"`
+		Tools        string `json:"tools"`
+		McpServerIDs string `json:"mcpServerIds"`
+	}
+	MachineListDigitalsReq {
+		Source   string `json:"source,optional"` // system|open，空表示全部
+		Status   int32  `json:"status,optional"` // -1全部 0禁用 1启用
+		Page     int32  `json:"page,optional"`
+		PageSize int32  `json:"pageSize,optional"`
+	}
+	MachineListDigitalsRes {
+		Total int64               `json:"total"`
+		List  []MachineDigitalItem `json:"list"`
+	}
+)
+
+type (
+	MachineCreateDigitalReq {
+		Name         string `json:"name"`
+		Description  string `json:"description,optional"`
+		Avatar       string `json:"avatar,optional"`
+		Runtime      string `json:"runtime,optional"` // builtin|external
+		Visibility   string `json:"visibility,optional"`
+		AppID        string `json:"appId,optional"`
+		Source       string `json:"source,optional"` // system|open
+		OwnerID      string `json:"ownerId,optional"`
+		SystemPrompt string `json:"systemPrompt,optional"`
+		LlmModelID   string `json:"llmModelId,optional"`
+		Tools        string `json:"tools,optional"`        // JSON [toolId]
+		McpServerIDs string `json:"mcpServerIds,optional"` // JSON [mcpServerId]
+	}
+	MachineCreateDigitalRes {
+		DigitalID string `json:"digitalId"`
+		AppKey    string `json:"appKey,optional"`
+		AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+	}
+)
+
+type (
+	MachineUpdateDigitalReq {
+		DigitalID    string `json:"digitalId"`
+		Name         string `json:"name,optional"`
+		Visibility   string `json:"visibility,optional"`
+		Status       int32  `json:"status,optional"` // 0禁用 1启用
+		AppID        string `json:"appId,optional"`
+		SystemPrompt string `json:"systemPrompt,optional"`
+		LlmModelID   string `json:"llmModelId,optional"`
+		Tools        string `json:"tools,optional"`
+		McpServerIDs string `json:"mcpServerIds,optional"`
+	}
+	MachineUpdateDigitalRes {
+	}
+)
+
+// ---------- 群通知机器人 ----------
+
+type (
+	MachineBotSecurity {
+		KeywordsEnabled    bool     `json:"keywordsEnabled"`
+		Keywords           []string `json:"keywords"`
+		IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+		IPWhitelist        []string `json:"ipWhitelist"`
+	}
+	MachineBotItem {
+		ID               uint32 `json:"id"`
+		BotID            string `json:"botId"`
+		OwnerID          string `json:"ownerId"`
+		Visibility       string `json:"visibility"`
+		Status           int32  `json:"status"`
+		SignatureEnabled int32  `json:"signatureEnabled"`
+		CreatedAt        int64  `json:"createdAt"`
+	}
+	MachineListBotsReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+		Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
+		OwnerUserID string `json:"ownerUserId,optional"`
+	}
+	MachineListBotsRes {
+		Total int64            `json:"total"`
+		List  []MachineBotItem `json:"list"`
+	}
+)
+
+type (
+	MachineUpdateBotReq {
+		BotID            string              `json:"botId"`
+		Visibility       string              `json:"visibility,optional"`
+		SignatureEnabled int32               `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
+		Security         *MachineBotSecurity `json:"security,optional"`
+		Status           int32               `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+	}
+	MachineUpdateBotRes {
+	}
+)
+
+@server (
+	group: machine
+)
+service open {
+	@doc "机器面换票（clientId + clientSecret 换 S2S Bearer）"
+	@handler MachineToken
+	post /beaver-open/api/open/machine/v1/token (MachineTokenReq) returns (MachineTokenRes)
+}
+
+@server (
+	group: machine
+	middleware: InternalToken
+)
+service open {
+	@doc "用授权码换取用户 Token"
+	@handler MachineExchangeToken
+	post /beaver-open/api/open/machine/v1/exchange_token (MachineExchangeTokenReq) returns (MachineExchangeTokenRes)
+
+	@doc "按数字伙伴用户 ID 查询 Digital"
+	@handler MachineGetDigitalByUserID
+	post /beaver-open/api/open/machine/v1/get_digital_by_user_id (MachineGetDigitalByUserIDReq) returns (MachineGetDigitalByUserIDRes)
+
+	@doc "查询数字伙伴编排配置"
+	@handler MachineGetDigitalConfig
+	post /beaver-open/api/open/machine/v1/get_digital_config (MachineGetDigitalConfigReq) returns (MachineGetDigitalConfigRes)
+
+	@doc "机器人列表"
+	@handler MachineListBots
+	post /beaver-open/api/open/machine/v1/list_bots (MachineListBotsReq) returns (MachineListBotsRes)
+
+	@doc "更新机器人"
+	@handler MachineUpdateBot
+	post /beaver-open/api/open/machine/v1/update_bot (MachineUpdateBotReq) returns (MachineUpdateBotRes)
+
+	@doc "数字伙伴列表"
+	@handler MachineListDigitals
+	post /beaver-open/api/open/machine/v1/list_digitals (MachineListDigitalsReq) returns (MachineListDigitalsRes)
+
+	@doc "创建数字伙伴"
+	@handler MachineCreateDigital
+	post /beaver-open/api/open/machine/v1/create_digital (MachineCreateDigitalReq) returns (MachineCreateDigitalRes)
+
+	@doc "更新数字伙伴"
+	@handler MachineUpdateDigital
+	post /beaver-open/api/open/machine/v1/update_digital (MachineUpdateDigitalReq) returns (MachineUpdateDigitalRes)
+
+	@doc "OAuth 应用列表"
+	@handler MachineListOpenOAuth
+	post /beaver-open/api/open/machine/v1/list_open_oauth (MachineListOpenOAuthReq) returns (MachineListOpenOAuthRes)
+
+	@doc "批量更新 OAuth 应用状态"
+	@handler MachineUpdateOpenOAuth
+	post /beaver-open/api/open/machine/v1/update_open_oauth (MachineUpdateOpenOAuthReq) returns (MachineUpdateOpenOAuthRes)
+}

@@ -29,8 +29,8 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 )
 
-// Config open_api 单进程配置：唯一 HTTP 进程，同时承载开放面 /api/open/*
-// 与开发者控制台面 /api/developer/*（后者由 DeveloperAuth 分组鉴权）。
+// Config open_api 单进程配置：唯一 HTTP 进程，同时承载开放面
+// /open/api/open/<group>/v1/* 与开发者控制台面 /open/api/open/developer/v1/*（后者由 DeveloperAuth 分组鉴权）。
 type Config struct {
 	rest.RestConf
 	Mysql struct {
@@ -46,7 +46,7 @@ type Config struct {
 	OpenRpc zrpc.RpcClientConf
 	// RemoteProxy 唯一出站注册表：Beaver 是 A 主体 gateway_api 唯一入口，其余为其它团队。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
-	// S2S 入站凭据：本服务的 /internal/* 是给其它团队调用的入站面，fail-closed。
+	// S2S 入站凭据：本服务的机器面（/open/api/open/machine/v1/*）是给其它团队调用的入站面，fail-closed。
 	S2S struct {
 		Secret  string                     `json:",optional"`
 		Clients map[string]jwt.ClientEntry `json:",optional"`

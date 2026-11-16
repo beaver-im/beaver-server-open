@@ -22,7 +22,7 @@ import (
 	"beaver/utils/beaverlog/model"
 )
 
-const botPublicWebhookPath = "/api/open/bot_public/v1/send"
+const botPublicWebhookPath = "/open/api/open/bot_public/v1/send"
 
 type CreateBotLogic struct {
 	ctx    context.Context

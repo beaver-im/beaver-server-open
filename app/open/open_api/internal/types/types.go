@@ -632,6 +632,195 @@ type LoginRes struct {
 	ExpireAt int64  `json:"expireAt"` // int64 Token 过期时间 Unix 秒
 }
 
+type MachineBotItem struct {
+	ID               uint32 `json:"id"`
+	BotID            string `json:"botId"`
+	OwnerID          string `json:"ownerId"`
+	Visibility       string `json:"visibility"`
+	Status           int32  `json:"status"`
+	SignatureEnabled int32  `json:"signatureEnabled"`
+	CreatedAt        int64  `json:"createdAt"`
+}
+
+type MachineBotSecurity struct {
+	KeywordsEnabled    bool     `json:"keywordsEnabled"`
+	Keywords           []string `json:"keywords"`
+	IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+	IPWhitelist        []string `json:"ipWhitelist"`
+}
+
+type MachineCreateDigitalReq struct {
+	Name         string `json:"name"`
+	Description  string `json:"description,optional"`
+	Avatar       string `json:"avatar,optional"`
+	Runtime      string `json:"runtime,optional"` // builtin|external
+	Visibility   string `json:"visibility,optional"`
+	AppID        string `json:"appId,optional"`
+	Source       string `json:"source,optional"` // system|open
+	OwnerID      string `json:"ownerId,optional"`
+	SystemPrompt string `json:"systemPrompt,optional"`
+	LlmModelID   string `json:"llmModelId,optional"`
+	Tools        string `json:"tools,optional"`        // JSON [toolId]
+	McpServerIDs string `json:"mcpServerIds,optional"` // JSON [mcpServerId]
+}
+
+type MachineCreateDigitalRes struct {
+	DigitalID string `json:"digitalId"`
+	AppKey    string `json:"appKey,optional"`
+	AppSecret string `json:"appSecret,optional"` // 仅 external 创建时返回一次
+}
+
+type MachineDigitalItem struct {
+	DigitalID    string `json:"digitalId"`
+	Name         string `json:"name"`
+	Description  string `json:"description"`
+	Avatar       string `json:"avatar"`
+	OwnerID      string `json:"ownerId"`
+	Runtime      string `json:"runtime"`
+	Visibility   string `json:"visibility"`
+	Status       int32  `json:"status"`
+	Source       string `json:"source"` // system|open
+	AppID        string `json:"appId"`
+	CreatedAt    int64  `json:"createdAt"`
+	SystemPrompt string `json:"systemPrompt"`
+	LlmModelID   string `json:"llmModelId"`
+	Tools        string `json:"tools"`
+	McpServerIDs string `json:"mcpServerIds"`
+}
+
+type MachineExchangeTokenReq struct {
+	OauthID string `json:"oauthId"`
+	Code    string `json:"code"`
+}
+
+type MachineExchangeTokenRes struct {
+	AccessToken  string `json:"accessToken"`
+	RefreshToken string `json:"refreshToken"`
+	ExpiresIn    int64  `json:"expiresIn"`
+	TokenType    string `json:"tokenType"`
+	UserID       string `json:"userId"`
+}
+
+type MachineGetDigitalByUserIDReq struct {
+	DigitalUserID string `json:"digitalUserId"`
+}
+
+type MachineGetDigitalByUserIDRes struct {
+	Found         bool   `json:"found"`
+	AppKey        string `json:"appKey"`
+	DigitalUserID string `json:"digitalUserId"`
+	Runtime       string `json:"runtime"` // builtin|external|workflow
+}
+
+type MachineGetDigitalConfigReq struct {
+	DigitalID string `json:"digitalId"`
+}
+
+type MachineGetDigitalConfigRes struct {
+	DigitalID      string `json:"digitalId"`
+	Runtime        string `json:"runtime"` // builtin|external|workflow
+	BuiltinConfig  string `json:"builtinConfig,optional"`
+	ExternalConfig string `json:"externalConfig,optional"`
+	WorkflowConfig string `json:"workflowConfig,optional"`
+	AppID          string `json:"appId,optional"` // 引用 agent_apps.app_id（builtin 模式）
+}
+
+type MachineListBotsReq struct {
+	Page        int32  `json:"page,optional"`
+	PageSize    int32  `json:"pageSize,optional"`
+	Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+	Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
+	OwnerUserID string `json:"ownerUserId,optional"`
+}
+
+type MachineListBotsRes struct {
+	Total int64            `json:"total"`
+	List  []MachineBotItem `json:"list"`
+}
+
+type MachineListDigitalsReq struct {
+	Source   string `json:"source,optional"` // system|open，空表示全部
+	Status   int32  `json:"status,optional"` // -1全部 0禁用 1启用
+	Page     int32  `json:"page,optional"`
+	PageSize int32  `json:"pageSize,optional"`
+}
+
+type MachineListDigitalsRes struct {
+	Total int64                `json:"total"`
+	List  []MachineDigitalItem `json:"list"`
+}
+
+type MachineListOpenOAuthReq struct {
+	Page        int32  `json:"page,optional"`
+	PageSize    int32  `json:"pageSize,optional"`
+	Keyword     string `json:"keyword,optional"`
+	OwnerUserID string `json:"ownerUserId,optional"`
+	Status      int32  `json:"status,optional"`
+	OauthID     string `json:"oauthId,optional"`
+}
+
+type MachineListOpenOAuthRes struct {
+	Total int64                  `json:"total"`
+	List  []MachineOpenOAuthItem `json:"list"`
+}
+
+type MachineOpenOAuthItem struct {
+	OauthID     string `json:"oauthId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Icon        string `json:"icon"`
+	OwnerUserID string `json:"ownerUserId"`
+	Status      int32  `json:"status"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type MachineTokenReq struct {
+	ClientID     string `json:"clientId"`
+	ClientSecret string `json:"clientSecret"`
+}
+
+type MachineTokenRes struct {
+	AccessToken string `json:"accessToken"`
+	TokenType   string `json:"tokenType"`
+	ExpiresIn   int64  `json:"expiresIn"`
+}
+
+type MachineUpdateBotReq struct {
+	BotID            string              `json:"botId"`
+	Visibility       string              `json:"visibility,optional"`
+	SignatureEnabled int32               `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
+	Security         *MachineBotSecurity `json:"security,optional"`
+	Status           int32               `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+}
+
+type MachineUpdateBotRes struct {
+}
+
+type MachineUpdateDigitalReq struct {
+	DigitalID    string `json:"digitalId"`
+	Name         string `json:"name,optional"`
+	Visibility   string `json:"visibility,optional"`
+	Status       int32  `json:"status,optional"` // 0禁用 1启用
+	AppID        string `json:"appId,optional"`
+	SystemPrompt string `json:"systemPrompt,optional"`
+	LlmModelID   string `json:"llmModelId,optional"`
+	Tools        string `json:"tools,optional"`
+	McpServerIDs string `json:"mcpServerIds,optional"`
+}
+
+type MachineUpdateDigitalRes struct {
+}
+
+type MachineUpdateOpenOAuthReq struct {
+	OauthIDs   []string `json:"oauthIds"`
+	Status     int32    `json:"status"`
+	OperatorID string   `json:"operatorId,optional"`
+}
+
+type MachineUpdateOpenOAuthRes struct {
+	AffectedCount int64 `json:"affectedCount"`
+}
+
 type MobileOAuthConfigInfo struct {
 	Enabled            bool   `json:"enabled"`
 	IOSBundleID        string `json:"iosBundleId"`

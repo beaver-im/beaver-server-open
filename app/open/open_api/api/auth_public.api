@@ -1,6 +1,6 @@
 syntax = "v1"
 
-// ==================== 外接数字伙伴客户端凭证（Gateway auth_public 放行）====================
+// ==================== 外接数字伙伴客户端凭证（公开面，无需认证）====================
 
 type (
 	GetTokenReq {
@@ -20,5 +20,5 @@ type (
 service open {
 	@doc "获取访问令牌（AppKey + AppSecret 换短时 access_token）"
 	@handler GetToken
-	post /api/open/auth_public/v1/token (GetTokenReq) returns (GetTokenRes)
+	post /beaver-open/api/open/auth_public/v1/token (GetTokenReq) returns (GetTokenRes)
 }

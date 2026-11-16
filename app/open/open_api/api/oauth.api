@@ -1,6 +1,6 @@
 syntax = "v1"
 
-// ==================== OAuth 用户级接口（jwt: Auth，网关放行后由业务面校验用户身份）====================
+// ==================== OAuth 用户级接口（jwt: Auth，由本服务自行验签用户身份）====================
 
 type (
 	GetH5AuthCodeReq {
@@ -46,17 +46,17 @@ type (
 service open {
 	@doc "PC 客户端生成 authCode（用于快捷登录）"
 	@handler GetH5AuthCode
-	post /api/open/oauth/v1/h5_authcode (GetH5AuthCodeReq) returns (GetH5AuthCodeRes)
+	post /beaver-open/api/open/oauth/v1/h5_authcode (GetH5AuthCodeReq) returns (GetH5AuthCodeRes)
 
 	@doc "移动端标记已扫码"
 	@handler ScanQrCode
-	post /api/open/oauth/v1/qrcode_scan (ScanQrCodeReq) returns (ScanQrCodeRes)
+	post /beaver-open/api/open/oauth/v1/qrcode_scan (ScanQrCodeReq) returns (ScanQrCodeRes)
 
 	@doc "移动端确认扫码授权"
 	@handler ConfirmQrCode
-	post /api/open/oauth/v1/qrcode_confirm (ConfirmQrCodeReq) returns (ConfirmQrCodeRes)
+	post /beaver-open/api/open/oauth/v1/qrcode_confirm (ConfirmQrCodeReq) returns (ConfirmQrCodeRes)
 
 	@doc "移动端取消扫码授权"
 	@handler CancelQrCode
-	post /api/open/oauth/v1/qrcode_cancel (CancelQrCodeReq) returns (CancelQrCodeRes)
+	post /beaver-open/api/open/oauth/v1/qrcode_cancel (CancelQrCodeReq) returns (CancelQrCodeRes)
 }

@@ -1,6 +1,6 @@
 syntax = "v1"
 
-// ==================== 推送机器人公开接口（Gateway bot_public 放行，logic 校验 Token + 签名）====================
+// ==================== 推送机器人公开接口（无需认证，logic 校验 Token + 签名）====================
 // 第三方（Jenkins/GitLab 等）通过 Webhook URL 携带 token 调用，向群内发送消息。
 
 type (
@@ -130,5 +130,5 @@ type (
 service open {
 	@doc "推送机器人发送消息到群（第三方服务调用）"
 	@handler BotSend
-	post /api/open/bot_public/v1/send (BotSendReq) returns (BotSendRes)
+	post /beaver-open/api/open/bot_public/v1/send (BotSendReq) returns (BotSendRes)
 }

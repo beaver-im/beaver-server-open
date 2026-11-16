@@ -55,17 +55,17 @@ type (
 service open {
 	@doc "生成扫码登录二维码"
 	@handler GenerateQrCode
-	post /api/open/oauth_public/v1/qrcode (GenerateQrCodeReq) returns (GenerateQrCodeRes)
+	post /beaver-open/api/open/oauth_public/v1/qrcode (GenerateQrCodeReq) returns (GenerateQrCodeRes)
 
 	@doc "查询扫码状态（轮询）"
 	@handler CheckQrCodeStatus
-	get /api/open/oauth_public/v1/qrcode_status (CheckQrCodeStatusReq) returns (CheckQrCodeStatusRes)
+	get /beaver-open/api/open/oauth_public/v1/qrcode_status (CheckQrCodeStatusReq) returns (CheckQrCodeStatusRes)
 
 	@doc "查询扫码会话信息"
 	@handler GetQrCodeScene
-	get /api/open/oauth_public/v1/qrcode_scene (GetQrCodeSceneReq) returns (GetQrCodeSceneRes)
+	get /beaver-open/api/open/oauth_public/v1/qrcode_scene (GetQrCodeSceneReq) returns (GetQrCodeSceneRes)
 
 	@doc "账号密码登录"
 	@handler PasswordLogin
-	post /api/open/oauth_public/v1/password_login (PasswordLoginReq) returns (PasswordLoginRes)
+	post /beaver-open/api/open/oauth_public/v1/password_login (PasswordLoginReq) returns (PasswordLoginRes)
 }

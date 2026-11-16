@@ -97,39 +97,39 @@ type (
 )
 
 @server (
-	group: portal/bot
+	group: developer
 	middleware: DeveloperAuth
 )
 service open {
 	@doc "创建群通知机器人"
 	@handler CreateBot
-	post /api/developer/bot/v1/create (CreateBotReq) returns (CreateBotRes)
+	post /beaver-open/api/open/developer/v1/bot_create (CreateBotReq) returns (CreateBotRes)
 
 	@doc "机器人列表"
 	@handler ListBot
-	get /api/developer/bot/v1/list (ListBotReq) returns (ListBotRes)
+	get /beaver-open/api/open/developer/v1/bot_list (ListBotReq) returns (ListBotRes)
 
 	@doc "机器人详情"
 	@handler GetBotDetail
-	get /api/developer/bot/v1/detail (GetBotDetailReq) returns (GetBotDetailRes)
+	get /beaver-open/api/open/developer/v1/bot_detail (GetBotDetailReq) returns (GetBotDetailRes)
 
 	@doc "更新机器人"
 	@handler UpdateBot
-	post /api/developer/bot/v1/update (UpdateBotReq) returns (UpdateBotRes)
+	post /beaver-open/api/open/developer/v1/bot_update (UpdateBotReq) returns (UpdateBotRes)
 
 	@doc "删除机器人"
 	@handler DeleteBot
-	post /api/developer/bot/v1/delete (DeleteBotReq) returns (DeleteBotRes)
+	post /beaver-open/api/open/developer/v1/bot_delete (DeleteBotReq) returns (DeleteBotRes)
 
 	@doc "重置加签密钥"
 	@handler ResetBotSecret
-	post /api/developer/bot/v1/reset_secret (ResetBotSecretReq) returns (ResetBotSecretRes)
+	post /beaver-open/api/open/developer/v1/bot_reset_secret (ResetBotSecretReq) returns (ResetBotSecretRes)
 
 	@doc "设置机器人管理员"
 	@handler SetBotAdmins
-	post /api/developer/bot/v1/admins/set (SetBotAdminsReq) returns (SetBotAdminsRes)
+	post /beaver-open/api/open/developer/v1/bot_set_admins (SetBotAdminsReq) returns (SetBotAdminsRes)
 
 	@doc "设置机器人可见用户（partial）"
 	@handler SetBotViewers
-	post /api/developer/bot/v1/viewers/set (SetBotViewersReq) returns (SetBotViewersRes)
+	post /beaver-open/api/open/developer/v1/bot_set_viewers (SetBotViewersReq) returns (SetBotViewersRes)
 }

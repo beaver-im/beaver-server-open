@@ -31,7 +31,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler"
 	wssvc "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
-	"net/http"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"
@@ -55,16 +54,8 @@ func main() {
 	ctx := svc.NewServiceContext(c)
 	handler.RegisterHandlers(server, ctx)
 
-	// S2S 内部编排面（供 A 主体核心服务调用开放能力）：换票端点不挂 Bearer 中间件，
-	// 业务端点挂 InternalToken 验签。
-	server.AddRoutes([]rest.Route{
-		{
-			Method:  http.MethodPost,
-			Path:    "/internal/token",
-			Handler: handler.TokenHandler(c),
-		},
-	})
-	handler.RegisterS2SHandlers(server, ctx)
+	// 机器面同样由 .api 声明（group=machine）：换票端点不挂 Bearer，
+	// 其余能力挂 InternalToken 验签，全部随 RegisterHandlers 一起注册。
 
 	// 启动机器人事件消费者：chat_rpc 把 IM 事件投到 ws_bot_push_topic，
 	// 本服务消费后推给持有该机器人长连接的实例。
