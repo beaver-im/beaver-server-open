@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -33,7 +32,7 @@ func NewListBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListBotLo
 }
 
 func (l *ListBotLogic) ListBot(req *types.ListBotReq) (*types.ListBotRes, error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
 	page := req.Page
@@ -45,7 +44,7 @@ func (l *ListBotLogic) ListBot(req *types.ListBotReq) (*types.ListBotRes, error)
 		pageSize = 10
 	}
 
-	query := l.svcCtx.DB.Model(&botmodels.OpenBot{}).Where("owner_id = ?", identity.UserID(l.ctx))
+	query := l.svcCtx.DB.Model(&botmodels.OpenBot{}).Where("owner_id = ?", req.UserID)
 
 	var total int64
 	if err := query.Count(&total).Error; err != nil {

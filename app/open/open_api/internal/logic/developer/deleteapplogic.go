@@ -22,7 +22,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -53,7 +52,7 @@ func NewDeleteAppLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteA
 func (l *DeleteAppLogic) DeleteApp(req *types.DeleteAppReq) (resp *types.DeleteAppRes, err error) {
 
 	// 软删除应用（GORM 的 Delete 会设置 deleted_at）
-	result := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, identity.UserID(l.ctx)).Delete(&appmodels.OpenOAuth{})
+	result := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).Delete(&appmodels.OpenOAuth{})
 	if result.Error != nil {
 		l.logger.Error(model.LogMsg{Text: "删除应用失败", Data: map[string]interface{}{"err": result.Error}})
 		return nil, errors.New("删除失败")

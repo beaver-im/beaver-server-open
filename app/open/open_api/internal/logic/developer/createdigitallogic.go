@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -40,7 +39,7 @@ func NewCreateDigitalLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Cre
 }
 
 func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *types.CreateDigitalRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
 	runtime := req.Runtime
@@ -72,7 +71,7 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 
 	partner := digitalmodels.OpenDigital{
 		DigitalID:  createRes.UserID,
-		OwnerID:    identity.UserID(l.ctx),
+		OwnerID:    req.UserID,
 		Runtime:    runtime,
 		Visibility: visibility,
 		Source:     digitalmodels.DigitalSourceOpen,

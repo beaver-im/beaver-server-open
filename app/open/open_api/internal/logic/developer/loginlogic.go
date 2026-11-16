@@ -85,7 +85,7 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 	token, err := jwts.GenToken(jwts.JwtPayLoad{
 		UserID:   userRes.UserInfo.UserId,
 		NickName: userRes.UserInfo.NickName,
-	}, secretKey, int(expireHours))
+	}, secretKey, int(expireHours), jwts.AudienceDeveloper)
 	if err != nil {
 		l.logger.Error(model.LogMsg{Text: "生成 token 失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("服务内部异常")

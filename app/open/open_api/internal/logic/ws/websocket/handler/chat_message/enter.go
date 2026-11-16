@@ -35,7 +35,7 @@ import (
 //
 // 与用户侧 ws_api 的 chat_message.Handle 结构一致：按 content.Data.Type 分派。
 // 机器人当前只有一种上行业务类型（流式增量）—— 机器人的「回复」不走 WS，
-// 统一走 OAPI（POST /open/api/open/digital/v1/send_message），这样出站逻辑只有一份。
+// 统一走 OAPI（POST /beaver-open/api/open/digital/v1/send_message），这样出站逻辑只有一份。
 func Handle(ctx context.Context, svcCtx *svc.ServiceContext, digitalID string, content type_struct.WsContent) error {
 	switch content.Data.Type {
 	case wsTypeConst.ChatMessageStreamSend:

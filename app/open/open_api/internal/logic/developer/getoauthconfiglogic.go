@@ -22,7 +22,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 	"fmt"
@@ -54,7 +53,7 @@ func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp
 	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
 		return nil, err
 	}
-	if app.OwnerID != identity.UserID(l.ctx) {
+	if app.OwnerID != req.UserID {
 		return nil, errors.New("无权查看此应用")
 	}
 

@@ -22,7 +22,6 @@
 package oauth
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -48,17 +47,17 @@ func NewConfirmQrCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Con
 }
 
 func (l *ConfirmQrCodeLogic) ConfirmQrCode(req *types.ConfirmQrCodeReq) (resp *types.ConfirmQrCodeRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
 	if req.SceneID == "" {
 		return nil, errors.New("sceneId 不能为空")
 	}
 
-	if err := l.svcCtx.OAuth.Confirm(req.SceneID, identity.UserID(l.ctx)); err != nil {
+	if err := l.svcCtx.OAuth.Confirm(req.SceneID, req.UserID); err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "扫码确认失败",
-			Data: map[string]any{"sceneId": req.SceneID, "userId": identity.UserID(l.ctx), "err": err.Error()},
+			Data: map[string]any{"sceneId": req.SceneID, "userId": req.UserID, "err": err.Error()},
 		})
 		return nil, err
 	}
@@ -67,7 +66,7 @@ func (l *ConfirmQrCodeLogic) ConfirmQrCode(req *types.ConfirmQrCodeReq) (resp *t
 		Text: "OAuth扫码确认成功",
 		Data: map[string]any{
 			"sceneId": req.SceneID,
-			"userId":  identity.UserID(l.ctx),
+			"userId":  req.UserID,
 		},
 	})
 

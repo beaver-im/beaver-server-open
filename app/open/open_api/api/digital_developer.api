@@ -4,6 +4,7 @@ syntax = "v1"
 
 type (
 	CreateDigitalReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Name        string `json:"name" validate:"required,min=2,max=50"`
 		Description string `json:"description,optional" validate:"max=512"`
 		Avatar      string `json:"avatar,optional"`
@@ -42,6 +43,7 @@ type (
 
 type (
 	ListDigitalReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Page     int    `form:"page,default=1"`
 		PageSize int    `form:"pageSize,default=10"`
 	}
@@ -53,6 +55,7 @@ type (
 
 type (
 	GetDigitalDetailReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `form:"digitalId"`
 	}
 	GetDigitalDetailRes {
@@ -62,6 +65,7 @@ type (
 
 type (
 	UpdateDigitalReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID   string `json:"digitalId"`
 		Name        string `json:"name,optional"`
 		Avatar      string `json:"avatar,optional"`
@@ -80,6 +84,7 @@ type (
 
 type (
 	DeleteDigitalReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `json:"digitalId"`
 	}
 	DeleteDigitalRes {}
@@ -87,6 +92,7 @@ type (
 
 type (
 	ResetDigitalSecretReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `json:"digitalId"`
 	}
 	ResetDigitalSecretRes {
@@ -96,6 +102,7 @@ type (
 
 type (
 	SetDigitalAdminsReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string   `json:"digitalId"`
 		UserIDs   []string `json:"userIds"`
 	}
@@ -104,6 +111,7 @@ type (
 
 type (
 	SetDigitalViewersReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string   `json:"digitalId"`
 		UserIDs   []string `json:"userIds"`
 	}
@@ -114,6 +122,7 @@ type (
 
 type (
 	GetDigitalConfigReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `form:"digitalId"`
 	}
 	GetDigitalConfigRes {
@@ -127,6 +136,7 @@ type (
 
 type (
 	SaveDigitalConfigReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID      string `json:"digitalId"`
 		BuiltinConfig  string `json:"builtinConfig,optional"`        // BuiltinConfig JSON（Runtime=builtin 时传）
 		ExternalConfig string `json:"externalConfig,optional"`       // ExternalConfig JSON（Runtime=external 时传）
@@ -156,6 +166,7 @@ type (
 		CreatedAt         int64  `json:"createdAt"`
 	}
 	ListDigitalKnowledgeSourceReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `form:"digitalId"`
 	}
 	ListDigitalKnowledgeSourceRes {
@@ -166,6 +177,7 @@ type (
 
 type (
 	SaveDigitalKnowledgeSourceReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId,optional"` // 空 = 新建
 		Name              string `json:"name,optional"`              // 空 = 不改
@@ -179,6 +191,7 @@ type (
 
 type (
 	DeleteDigitalKnowledgeSourceReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 	}
@@ -189,6 +202,7 @@ type (
 // 后端解析出 doc_id 并校验当前用户对该文档可见，再建立引用。
 	type (
 		ImportDigitalKnowledgeSourceDocReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 			DigitalID         string   `json:"digitalId"`
 			KnowledgeSourceID string   `json:"knowledgeSourceId"`
 			DocURLs           []string `json:"docUrls"`             // 海狸内部在线文档地址（可多个）
@@ -215,6 +229,7 @@ type (
 		LastSyncedAt string `json:"lastSyncedAt,optional"`
 	}
 	ListDigitalKnowledgeSourceDocReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `form:"digitalId"`
 		KnowledgeSourceID string `form:"knowledgeSourceId"`
 		Keyword           string `form:"keyword,optional"`
@@ -227,6 +242,7 @@ type (
 
 type (
 	DeleteDigitalKnowledgeSourceDocReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 		DocumentID        string `json:"documentId"`
@@ -236,6 +252,7 @@ type (
 
 type (
 	RetrieveDigitalKnowledgeSourceReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 		Query             string `json:"query"`
@@ -257,6 +274,7 @@ type (
 type (
 	// 单个知识源详情：子路由进入时按 id 取回实体。
 	DetailDigitalKnowledgeSourceReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `form:"digitalId"`
 		KnowledgeSourceID string `form:"knowledgeSourceId"`
 	}
@@ -266,6 +284,7 @@ type (
 
 	// 检查在线文档链接：解析 doc_id + 鉴权，只校验不建引用。
 	CheckDigitalKnowledgeSourceDocReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID string `json:"digitalId"`
 		DocURL    string `json:"docUrl"`
 	}
@@ -278,6 +297,7 @@ type (
 
 	// 本地文件上传：docx/xlsx 解析正文后以 source_type=file 建文档。
 	UploadDigitalKnowledgeSourceDocReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID         string `json:"digitalId"`
 		KnowledgeSourceID string `json:"knowledgeSourceId"`
 		FileName          string `json:"fileName"`
@@ -314,6 +334,7 @@ type (
 		Tools       string `json:"tools,optional"` // 工具清单 JSON
 	}
 	ListDigitalCatalogReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	}
 	ListDigitalCatalogRes {
 		Tools      []DigitalToolItem `json:"tools"`
@@ -323,6 +344,7 @@ type (
 
 type (
 	SaveDigitalMcpReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID   string `json:"digitalId"`
 		McpServerID string `json:"mcpServerId,optional"` // 空=新建
 		Name        string `json:"name,optional"`
@@ -335,6 +357,7 @@ type (
 		McpServerID string `json:"mcpServerId"`
 	}
 	DeleteDigitalMcpReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		DigitalID   string `json:"digitalId"`
 		McpServerID string `json:"mcpServerId"`
 	}
@@ -343,7 +366,7 @@ type (
 
 @server (
 	group: developer
-	middleware: DeveloperAuth
+	middleware: JwtS2s
 )
 service open {
 	@doc "创建数字伙伴"

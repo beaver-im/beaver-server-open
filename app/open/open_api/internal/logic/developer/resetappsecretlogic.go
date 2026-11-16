@@ -22,7 +22,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -59,7 +58,7 @@ func (l *ResetAppSecretLogic) ResetAppSecret(req *types.ResetAppSecretReq) (resp
 
 	// 更新密钥
 	result := l.svcCtx.DB.Model(&appmodels.OpenOAuth{}).
-		Where("oauth_id = ? AND owner_id = ?", req.OAuthID, identity.UserID(l.ctx)).
+		Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).
 		Update("oauth_secret_hash", newSecret)
 
 	if result.Error != nil {

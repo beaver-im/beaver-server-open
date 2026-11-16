@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -37,10 +36,10 @@ func NewDeleteDigitalMcpLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 // DeleteDigitalMcp 删除 MCP 服务，并从本数字伙伴的启用列表里摘掉，
 // 否则 config 里留着一个已删的 ID，运行时挂载时会报错。
 func (l *DeleteDigitalMcpLogic) DeleteDigitalMcp(req *types.DeleteDigitalMcpReq) (resp *types.DeleteDigitalMcpRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	partner, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID)
+	partner, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID)
 	if err != nil {
 		return nil, err
 	}

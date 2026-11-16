@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 	"fmt"
@@ -50,7 +49,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 		OAuthSecret:     oauthSecret,
 		Name:            req.Name,
 		Description:     req.Description,
-		OwnerID:         identity.UserID(l.ctx),
+		OwnerID:         req.UserID,
 		Status:          1,
 		Icon:            req.Icon,
 		AccessTokenTTL:  7200,
@@ -62,7 +61,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 		return nil, errors.New("创建应用失败")
 	}
 
-	l.logger.Info(model.LogMsg{Text: "应用创建成功", Data: map[string]interface{}{"oauth_id": oauthID, "user_id": identity.UserID(l.ctx)}})
+	l.logger.Info(model.LogMsg{Text: "应用创建成功", Data: map[string]interface{}{"oauth_id": oauthID, "user_id": req.UserID}})
 
 	return &types.CreateAppRes{
 		OAuthID:     oauthID,

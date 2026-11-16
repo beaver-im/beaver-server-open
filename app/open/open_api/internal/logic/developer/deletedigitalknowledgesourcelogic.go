@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -35,10 +34,10 @@ func NewDeleteDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.Servi
 // 知识源自己的索引集合本体（以及里面的在线文档引用）由平台侧保管，这里不级联删除，
 // 避免误删与其它引用共享的集合。
 func (l *DeleteDigitalKnowledgeSourceLogic) DeleteDigitalKnowledgeSource(req *types.DeleteDigitalKnowledgeSourceReq) (resp *types.DeleteDigitalKnowledgeSourceRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

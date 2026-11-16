@@ -11,5 +11,6 @@ import "api/app_developer.api"
 import "api/bot_developer.api"
 import "api/digital_developer.api"
 import "api/oauth_developer.api"
+import "api/im_developer.api"
 
 // goctl api go -api open_api.api -dir . --home ../../../template

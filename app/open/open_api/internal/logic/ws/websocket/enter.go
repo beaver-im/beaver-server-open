@@ -52,7 +52,7 @@ type inboundFrame struct {
 // HandleDigitalMessages 机器人连接的消息循环。
 //
 // 与用户侧最大的区别：机器人的「回复」不走 WS，统一走 OAPI
-// （POST /open/api/open/digital/v1/send_message），因此上行只有两类帧：
+// （POST /beaver-open/api/open/digital/v1/send_message），因此上行只有两类帧：
 // 心跳，以及流式增量（chat_message_stream_send）。
 func HandleDigitalMessages(ctx context.Context, svcCtx *svc.ServiceContext, digitalID string, client *ws_conn.Client) {
 	logger := beaverlog.New("open_ws_handle", ctx)

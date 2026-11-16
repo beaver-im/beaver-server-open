@@ -27,7 +27,7 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	beaverjwt "github.com/beaver-im/beaver-server-open/middleware/jwt"
+	s2s "github.com/beaver-im/beaver-server-open/utils/s2s"
 
 	beaverlog "beaver/utils/beaverlog"
 )
@@ -48,17 +48,17 @@ func NewMachineTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Mach
 
 // MachineToken 机器面换票：clientId + clientSecret 换 S2S Bearer。
 func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (*types.MachineTokenRes, error) {
-	scopes, ok := beaverjwt.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret)
+	scopes, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret)
 	if !ok {
 		return nil, errors.New("invalid_client")
 	}
-	signed, err := beaverjwt.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientID, "open:internal", scopes, beaverjwt.S2STTL)
+	signed, err := s2s.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientID, "open:internal", scopes, s2s.S2STTL)
 	if err != nil {
 		return nil, err
 	}
 	return &types.MachineTokenRes{
 		AccessToken: signed,
 		TokenType:   "Bearer",
-		ExpiresIn:   int64(beaverjwt.S2STTL.Seconds()),
+		ExpiresIn:   int64(s2s.S2STTL.Seconds()),
 	}, nil
 }

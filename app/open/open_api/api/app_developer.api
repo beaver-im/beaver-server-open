@@ -4,6 +4,7 @@ syntax = "v1"
 
 type (
 	CreateAppReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Name        string `json:"name" validate:"required,min=2,max=50"`
 		Description string `json:"description,optional" validate:"max=200"`
 		Icon        string `json:"icon,optional"`
@@ -16,6 +17,7 @@ type (
 
 type (
 	UpdateAppReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `json:"oauthId"`
 		// 传 null 表示不修改，传空串表示清空（名称除外，名称不允许清空）。
 		Name        *string `json:"name,optional" validate:"omitempty,min=2,max=50"`
@@ -28,6 +30,7 @@ type (
 
 type (
 	DeleteAppReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `json:"oauthId"`
 	}
 	DeleteAppRes {}
@@ -35,6 +38,7 @@ type (
 
 type (
 	ResetAppSecretReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `json:"oauthId"`
 	}
 	ResetAppSecretRes {
@@ -44,6 +48,7 @@ type (
 
 type (
 	GetAppDetailReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `form:"oauthId"`
 	}
 	AppInfo {
@@ -62,6 +67,7 @@ type (
 
 type (
 	GetAppListReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Page     int    `form:"page,default=1"`
 		PageSize int    `form:"pageSize,default=10"`
 		Status   int    `form:"status,optional"`
@@ -74,6 +80,7 @@ type (
 
 type (
 	GetAppScopesReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `form:"oauthId"`
 	}
 	ScopeInfo {
@@ -90,6 +97,7 @@ type (
 
 type (
 	UpdateAppScopesReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string   `json:"oauthId"`
 		Scopes  []string `json:"scopes"`
 	}
@@ -98,7 +106,7 @@ type (
 
 @server (
 	group: developer
-	middleware: DeveloperAuth
+	middleware: JwtS2s
 )
 service open {
 	@doc "创建 OAuth 应用"

@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -41,16 +40,16 @@ func NewSetDigitalAdminsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *SetDigitalAdminsLogic) SetDigitalAdmins(req *types.SetDigitalAdminsReq) (resp *types.SetDigitalAdminsRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
 		return nil, err
 	}
 
 	// diff 增删：仅操作 role=admin 行，不影响 role=viewer，未变更的不动。
 	tx := l.svcCtx.DB.Begin()
-	if err := syncDigitalMembers(tx, req.DigitalID, digitalmodels.DigitalMemberRoleAdmin, req.UserIDs, identity.UserID(l.ctx)); err != nil {
+	if err := syncDigitalMembers(tx, req.DigitalID, digitalmodels.DigitalMemberRoleAdmin, req.UserIDs, req.UserID); err != nil {
 		tx.Rollback()
 		return nil, errors.New("更新管理员失败")
 	}

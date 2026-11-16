@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 	"strings"
@@ -38,10 +37,10 @@ func NewSaveDigitalMcpLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Sa
 // SaveDigitalMcp 新建或更新 MCP 服务（平台级资源，数字伙伴只存 ID 引用）。
 // 建完不自动绑定：MCP 连接配置填错会直接影响运行时，让用户先看清再启用。
 func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp *types.SaveDigitalMcpRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
 		return nil, err
 	}
 	name := strings.TrimSpace(req.Name)
@@ -63,7 +62,7 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 			Tools:      req.Tools,
 			Status:     1,
 			Source:     "custom",
-			UserId:     identity.UserID(l.ctx),
+			UserId:     req.UserID,
 		})
 		if err != nil {
 			l.logger.Error(model.LogMsg{Text: "新建 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})

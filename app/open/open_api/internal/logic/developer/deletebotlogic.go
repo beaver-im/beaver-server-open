@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -32,10 +31,10 @@ func NewDeleteBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteB
 }
 
 func (l *DeleteBotLogic) DeleteBot(req *types.DeleteBotReq) (*types.DeleteBotRes, error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedBot(l.svcCtx.DB, identity.UserID(l.ctx), req.BotID)
+	row, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID)
 	if err != nil {
 		return nil, err
 	}

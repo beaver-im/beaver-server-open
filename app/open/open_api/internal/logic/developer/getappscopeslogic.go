@@ -22,7 +22,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -54,7 +53,7 @@ func (l *GetAppScopesLogic) GetAppScopes(req *types.GetAppScopesReq) (resp *type
 
 	// 查询应用
 	var app appmodels.OpenOAuth
-	if err := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, identity.UserID(l.ctx)).First(&app).Error; err != nil {
+	if err := l.svcCtx.DB.Where("oauth_id = ? AND owner_id = ?", req.OAuthID, req.UserID).First(&app).Error; err != nil {
 		return nil, errors.New("应用不存在或无权限")
 	}
 

@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -41,7 +40,7 @@ func NewCreateBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateB
 }
 
 func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes, error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
 
@@ -77,7 +76,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 
 	rpcRes, err := l.svcCtx.OpenRpc.CreateBot(l.ctx, &open_rpc.CreateBotReq{
 		BotId:      userRes.UserID,
-		OwnerId:    identity.UserID(l.ctx),
+		OwnerId:    req.UserID,
 		Visibility: visibility,
 	})
 	if err != nil {
@@ -88,7 +87,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 		_, err = server.AddGroupMember(l.ctx, nil, &servertype.AddGroupMemberReq{
 			GroupId:    req.GroupID,
 			UserId:     userRes.UserID,
-			OperatedBy: identity.UserID(l.ctx),
+			OperatedBy: req.UserID,
 		})
 		if err != nil {
 			_, _ = l.svcCtx.OpenRpc.DeleteBot(l.ctx, &open_rpc.DeleteBotReq{BotId: userRes.UserID})

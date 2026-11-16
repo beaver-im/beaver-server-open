@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -45,10 +44,10 @@ func NewUploadDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Se
 // 与在线文档（source_type=doc、引用云文档）不同，本地文件是「导入快照」：
 // 正文已落在 platform，后续不会跟随某个在线源更新。
 func (l *UploadDigitalKnowledgeSourceDocLogic) UploadDigitalKnowledgeSourceDoc(req *types.UploadDigitalKnowledgeSourceDocReq) (resp *types.UploadDigitalKnowledgeSourceDocRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}

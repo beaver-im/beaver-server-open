@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -35,10 +34,10 @@ func NewResetDigitalSecretLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 }
 
 func (l *ResetDigitalSecretLogic) ResetDigitalSecret(req *types.ResetDigitalSecretReq) (resp *types.ResetDigitalSecretRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	partner, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID)
+	partner, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID)
 	if err != nil {
 		return nil, err
 	}

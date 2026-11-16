@@ -49,12 +49,10 @@ type ServiceContext struct {
 	// OpenRpc 本仓内 gRPC（open_api -> open_rpc），beaver_open 写模型主入口。
 	OpenRpc  open.Open
 	RocketMQ *corerocketmq.Client
-	// InternalToken 机器面 /open/api/open/machine/v1/* 的 S2S Bearer 验签闸门（受众 open:internal）。
-	InternalToken rest.Middleware
-	// AppSecretAuth /open/api/open/oauth_secret/v1/* 应用级凭据闸门（App-Id / App-Secret）。
+	// JwtS2s 机器面 /beaver-open/api/open/machine/v1/*（受众 open:internal），转发到仓根 jwt.NewJwtS2s。
+	JwtS2s rest.Middleware
+	// AppSecretAuth /beaver-open/api/open/oauth_secret/v1/* 应用级凭据闸门（App-Id / App-Secret）。
 	AppSecretAuth rest.Middleware
-	// DeveloperAuth /open/api/open/developer/v1/* 需登录组的开发者 JWT 鉴权（验签 + 身份注入）。
-	DeveloperAuth rest.Middleware
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -89,8 +87,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		OAuth:         oauthmiddle.NewQrcode(mysqlDb),
 		OpenRpc:       openRpc,
 		RocketMQ:      mqClient,
-		InternalToken: middleware.NewInternalTokenMiddleware(c.S2S.Secret, "open:internal").Handle,
+		JwtS2s:        middleware.NewJwtS2sMiddleware(c).Handle,
 		AppSecretAuth: middleware.NewAppSecretAuthMiddleware().Handle,
-		DeveloperAuth: middleware.NewDeveloperAuthMiddleware(c.Auth.AccessSecret).Handle,
 	}
 }

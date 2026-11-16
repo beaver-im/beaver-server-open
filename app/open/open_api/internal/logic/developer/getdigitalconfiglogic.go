@@ -22,7 +22,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"encoding/json"
 	"errors"
@@ -58,7 +57,7 @@ func (l *GetDigitalConfigLogic) GetDigitalConfig(req *types.GetDigitalConfigReq)
 	if req.DigitalID == "" {
 		return nil, errors.New("digitalId 不能为空")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
 		return nil, err
 	}
 

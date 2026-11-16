@@ -4,6 +4,7 @@ syntax = "v1"
 
 type (
 	UpdateOAuthConfigReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID   string `json:"oauthId"`
 		OAuthType string `json:"oauthType"` // h5 / desktop / mobile
 		Config    string `json:"config"`
@@ -13,6 +14,7 @@ type (
 
 type (
 	GetOAuthConfigReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `form:"oauthId"`
 	}
 	H5OAuthConfigInfo {
@@ -42,7 +44,7 @@ type (
 
 @server (
 	group: developer
-	middleware: DeveloperAuth
+	middleware: JwtS2s
 )
 service open {
 	@doc "获取 OAuth 配置"

@@ -4,6 +4,7 @@ syntax = "v1"
 
 type (
 	GetDigitalInfoReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	}
 
 	GetDigitalInfoRes {
@@ -16,6 +17,7 @@ type (
 
 type (
 	DigitalSendMessageReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		ConversationID string `json:"conversationId"`
 		MsgType        string `json:"msgType"` // text / markdown
 		Content        string `json:"content"`
@@ -30,6 +32,7 @@ type (
 
 type (
 	AddDigitalToGroupReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		GroupID string `json:"groupId"`
 	}
 
@@ -40,6 +43,7 @@ type (
 
 type (
 	RemoveDigitalFromGroupReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		GroupID string `json:"groupId"`
 	}
 
@@ -50,7 +54,7 @@ type (
 
 @server (
 	group: digital
-	jwt: Auth
+	middleware: JwtS2s
 )
 service open {
 	@doc "获取 Digital 自身信息"

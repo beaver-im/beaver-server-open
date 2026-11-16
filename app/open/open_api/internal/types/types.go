@@ -23,6 +23,7 @@
 package types
 
 type AddDigitalToGroupReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	GroupID string `json:"groupId"`
 }
 
@@ -172,6 +173,7 @@ type BotWithdrawContent struct {
 }
 
 type CancelQrCodeReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	SceneID string `json:"sceneId"`
 }
 
@@ -180,6 +182,7 @@ type CancelQrCodeRes struct {
 }
 
 type CheckDigitalKnowledgeSourceDocReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `json:"digitalId"`
 	DocURL    string `json:"docUrl"`
 }
@@ -201,6 +204,7 @@ type CheckQrCodeStatusRes struct {
 }
 
 type ConfirmQrCodeReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	SceneID string `json:"sceneId"`
 }
 
@@ -209,6 +213,7 @@ type ConfirmQrCodeRes struct {
 }
 
 type CreateAppReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	Name        string `json:"name" validate:"required,min=2,max=50"`
 	Description string `json:"description,optional" validate:"max=200"`
 	Icon        string `json:"icon,optional"`
@@ -220,6 +225,7 @@ type CreateAppRes struct {
 }
 
 type CreateBotReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	Name        string `json:"name" validate:"required,min=2,max=50"`
 	Description string `json:"description,optional" validate:"max=512"`
 	Avatar      string `json:"avatar,optional"`
@@ -235,6 +241,7 @@ type CreateBotRes struct {
 }
 
 type CreateDigitalReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	Name        string `json:"name" validate:"required,min=2,max=50"`
 	Description string `json:"description,optional" validate:"max=512"`
 	Avatar      string `json:"avatar,optional"`
@@ -249,6 +256,7 @@ type CreateDigitalRes struct {
 }
 
 type DeleteAppReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `json:"oauthId"`
 }
 
@@ -256,13 +264,15 @@ type DeleteAppRes struct {
 }
 
 type DeleteBotReq struct {
-	BotID string `json:"botId"`
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	BotID  string `json:"botId"`
 }
 
 type DeleteBotRes struct {
 }
 
 type DeleteDigitalKnowledgeSourceDocReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `json:"digitalId"`
 	KnowledgeSourceID string `json:"knowledgeSourceId"`
 	DocumentID        string `json:"documentId"`
@@ -272,6 +282,7 @@ type DeleteDigitalKnowledgeSourceDocRes struct {
 }
 
 type DeleteDigitalKnowledgeSourceReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `json:"digitalId"`
 	KnowledgeSourceID string `json:"knowledgeSourceId"`
 }
@@ -280,6 +291,7 @@ type DeleteDigitalKnowledgeSourceRes struct {
 }
 
 type DeleteDigitalMcpReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID   string `json:"digitalId"`
 	McpServerID string `json:"mcpServerId"`
 }
@@ -288,6 +300,7 @@ type DeleteDigitalMcpRes struct {
 }
 
 type DeleteDigitalReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `json:"digitalId"`
 }
 
@@ -301,6 +314,7 @@ type DesktopOAuthConfigInfo struct {
 }
 
 type DetailDigitalKnowledgeSourceReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `form:"digitalId"`
 	KnowledgeSourceID string `form:"knowledgeSourceId"`
 }
@@ -371,6 +385,7 @@ type DigitalMcpItem struct {
 }
 
 type DigitalSendMessageReq struct {
+	UserID         string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	ConversationID string `json:"conversationId"`
 	MsgType        string `json:"msgType"` // text / markdown
 	Content        string `json:"content"`
@@ -391,6 +406,24 @@ type DigitalToolItem struct {
 	Config   string `json:"config,optional"`
 }
 
+type FilePreviewReq struct {
+	FileKey string `form:"fileKey"`
+}
+
+type FilePreviewRes struct {
+}
+
+type FileUploadReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	FileKey string `form:"fileKey,optional"`
+}
+
+type FileUploadRes struct {
+	FileKey      string `json:"fileKey"`
+	FileUrl      string `json:"fileUrl,optional"`
+	OriginalName string `json:"originalName"`
+}
+
 type GenerateQrCodeReq struct {
 	OAuthID string `json:"oauthId"`
 }
@@ -401,6 +434,7 @@ type GenerateQrCodeRes struct {
 }
 
 type GetAppDetailReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `form:"oauthId"`
 }
 
@@ -409,9 +443,10 @@ type GetAppDetailRes struct {
 }
 
 type GetAppListReq struct {
-	Page     int `form:"page,default=1"`
-	PageSize int `form:"pageSize,default=10"`
-	Status   int `form:"status,optional"`
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Page     int    `form:"page,default=1"`
+	PageSize int    `form:"pageSize,default=10"`
+	Status   int    `form:"status,optional"`
 }
 
 type GetAppListRes struct {
@@ -420,6 +455,7 @@ type GetAppListRes struct {
 }
 
 type GetAppScopesReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `form:"oauthId"`
 }
 
@@ -428,7 +464,8 @@ type GetAppScopesRes struct {
 }
 
 type GetBotDetailReq struct {
-	BotID string `form:"botId"`
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	BotID  string `form:"botId"`
 }
 
 type GetBotDetailRes struct {
@@ -436,6 +473,7 @@ type GetBotDetailRes struct {
 }
 
 type GetDigitalConfigReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `form:"digitalId"`
 }
 
@@ -448,6 +486,7 @@ type GetDigitalConfigRes struct {
 }
 
 type GetDigitalDetailReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `form:"digitalId"`
 }
 
@@ -456,6 +495,7 @@ type GetDigitalDetailRes struct {
 }
 
 type GetDigitalInfoReq struct {
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 }
 
 type GetDigitalInfoRes struct {
@@ -466,6 +506,7 @@ type GetDigitalInfoRes struct {
 }
 
 type GetH5AuthCodeReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `json:"oauthId"`
 }
 
@@ -475,6 +516,7 @@ type GetH5AuthCodeRes struct {
 }
 
 type GetOAuthConfigReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `form:"oauthId"`
 }
 
@@ -560,6 +602,7 @@ type H5OAuthConfigInfo struct {
 }
 
 type ImportDigitalKnowledgeSourceDocReq struct {
+	UserID            string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string   `json:"digitalId"`
 	KnowledgeSourceID string   `json:"knowledgeSourceId"`
 	DocURLs           []string `json:"docUrls"`          // 海狸内部在线文档地址（可多个）
@@ -573,8 +616,9 @@ type ImportDigitalKnowledgeSourceDocRes struct {
 }
 
 type ListBotReq struct {
-	Page     int `form:"page,default=1"`
-	PageSize int `form:"pageSize,default=10"`
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Page     int    `form:"page,default=1"`
+	PageSize int    `form:"pageSize,default=10"`
 }
 
 type ListBotRes struct {
@@ -583,6 +627,7 @@ type ListBotRes struct {
 }
 
 type ListDigitalCatalogReq struct {
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 }
 
 type ListDigitalCatalogRes struct {
@@ -591,6 +636,7 @@ type ListDigitalCatalogRes struct {
 }
 
 type ListDigitalKnowledgeSourceDocReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `form:"digitalId"`
 	KnowledgeSourceID string `form:"knowledgeSourceId"`
 	Keyword           string `form:"keyword,optional"`
@@ -602,6 +648,7 @@ type ListDigitalKnowledgeSourceDocRes struct {
 }
 
 type ListDigitalKnowledgeSourceReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `form:"digitalId"`
 }
 
@@ -611,8 +658,9 @@ type ListDigitalKnowledgeSourceRes struct {
 }
 
 type ListDigitalReq struct {
-	Page     int `form:"page,default=1"`
-	PageSize int `form:"pageSize,default=10"`
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Page     int    `form:"page,default=1"`
+	PageSize int    `form:"pageSize,default=10"`
 }
 
 type ListDigitalRes struct {
@@ -861,6 +909,7 @@ type PasswordLoginRes struct {
 }
 
 type RemoveDigitalFromGroupReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	GroupID string `json:"groupId"`
 }
 
@@ -869,6 +918,7 @@ type RemoveDigitalFromGroupRes struct {
 }
 
 type ResetAppSecretReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string `json:"oauthId"`
 }
 
@@ -877,7 +927,8 @@ type ResetAppSecretRes struct {
 }
 
 type ResetBotSecretReq struct {
-	BotID string `json:"botId"`
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	BotID  string `json:"botId"`
 }
 
 type ResetBotSecretRes struct {
@@ -885,6 +936,7 @@ type ResetBotSecretRes struct {
 }
 
 type ResetDigitalSecretReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string `json:"digitalId"`
 }
 
@@ -893,6 +945,7 @@ type ResetDigitalSecretRes struct {
 }
 
 type RetrieveDigitalKnowledgeSourceReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `json:"digitalId"`
 	KnowledgeSourceID string `json:"knowledgeSourceId"`
 	Query             string `json:"query"`
@@ -914,6 +967,7 @@ type RevokeTokenRes struct {
 }
 
 type SaveDigitalConfigReq struct {
+	UserID         string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID      string `json:"digitalId"`
 	BuiltinConfig  string `json:"builtinConfig,optional"`  // BuiltinConfig JSON（Runtime=builtin 时传）
 	ExternalConfig string `json:"externalConfig,optional"` // ExternalConfig JSON（Runtime=external 时传）
@@ -924,6 +978,7 @@ type SaveDigitalConfigRes struct {
 }
 
 type SaveDigitalKnowledgeSourceReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `json:"digitalId"`
 	KnowledgeSourceID string `json:"knowledgeSourceId,optional"` // 空 = 新建
 	Name              string `json:"name,optional"`              // 空 = 不改
@@ -936,6 +991,7 @@ type SaveDigitalKnowledgeSourceRes struct {
 }
 
 type SaveDigitalMcpReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID   string `json:"digitalId"`
 	McpServerID string `json:"mcpServerId,optional"` // 空=新建
 	Name        string `json:"name,optional"`
@@ -950,6 +1006,7 @@ type SaveDigitalMcpRes struct {
 }
 
 type ScanQrCodeReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	SceneID string `json:"sceneId"`
 }
 
@@ -966,6 +1023,7 @@ type ScopeInfo struct {
 }
 
 type SetBotAdminsReq struct {
+	UserID  string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	BotID   string   `json:"botId"`
 	UserIDs []string `json:"userIds"`
 }
@@ -974,6 +1032,7 @@ type SetBotAdminsRes struct {
 }
 
 type SetBotViewersReq struct {
+	UserID  string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	BotID   string   `json:"botId"`
 	UserIDs []string `json:"userIds"`
 }
@@ -982,6 +1041,7 @@ type SetBotViewersRes struct {
 }
 
 type SetDigitalAdminsReq struct {
+	UserID    string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string   `json:"digitalId"`
 	UserIDs   []string `json:"userIds"`
 }
@@ -990,6 +1050,7 @@ type SetDigitalAdminsRes struct {
 }
 
 type SetDigitalViewersReq struct {
+	UserID    string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID string   `json:"digitalId"`
 	UserIDs   []string `json:"userIds"`
 }
@@ -998,6 +1059,7 @@ type SetDigitalViewersRes struct {
 }
 
 type UpdateAppReq struct {
+	UserID      string  `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID     string  `json:"oauthId"`
 	Name        *string `json:"name,optional" validate:"omitempty,min=2,max=50"`
 	Description *string `json:"description,optional" validate:"omitempty,max=200"`
@@ -1009,6 +1071,7 @@ type UpdateAppRes struct {
 }
 
 type UpdateAppScopesReq struct {
+	UserID  string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID string   `json:"oauthId"`
 	Scopes  []string `json:"scopes"`
 }
@@ -1017,6 +1080,7 @@ type UpdateAppScopesRes struct {
 }
 
 type UpdateBotReq struct {
+	UserID      string  `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	BotID       string  `json:"botId"`
 	Name        *string `json:"name,optional"`
 	Avatar      *string `json:"avatar,optional"`
@@ -1028,6 +1092,7 @@ type UpdateBotRes struct {
 }
 
 type UpdateDigitalReq struct {
+	UserID      string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID   string `json:"digitalId"`
 	Name        string `json:"name,optional"`
 	Avatar      string `json:"avatar,optional"`
@@ -1044,6 +1109,7 @@ type UpdateDigitalRes struct {
 }
 
 type UpdateOAuthConfigReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	OAuthID   string `json:"oauthId"`
 	OAuthType string `json:"oauthType"` // h5 / desktop / mobile
 	Config    string `json:"config"`
@@ -1053,6 +1119,7 @@ type UpdateOAuthConfigRes struct {
 }
 
 type UploadDigitalKnowledgeSourceDocReq struct {
+	UserID            string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	DigitalID         string `json:"digitalId"`
 	KnowledgeSourceID string `json:"knowledgeSourceId"`
 	FileName          string `json:"fileName"`
@@ -1065,4 +1132,26 @@ type UploadDigitalKnowledgeSourceDocRes struct {
 	Title      string `json:"title,optional"`
 	ByteSize   int64  `json:"byteSize"`
 	Msg        string `json:"msg,optional"`
+}
+
+type UserSearchItem struct {
+	UserId   string `json:"userId"`
+	NickName string `json:"nickName"`
+	Avatar   string `json:"avatar"`
+	Email    string `json:"email,optional"`
+	Abstract string `json:"abstract,optional"`
+}
+
+type UserSearchReq struct {
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Keyword string `form:"keyword"`
+	Type    string `form:"type,optional"`
+}
+
+type UserSearchRes struct {
+	UserId   string `json:"userId"`
+	NickName string `json:"nickName"`
+	Avatar   string `json:"avatar"`
+	Email    string `json:"email,optional"`
+	Abstract string `json:"abstract,optional"`
 }

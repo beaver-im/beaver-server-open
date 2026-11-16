@@ -3,7 +3,7 @@ syntax = "v1"
 // ==================== 机器面（S2S Bearer，供 A 主体核心服务与 beaver-backend 调用）====================
 //
 // 换票端点 /beaver-open/api/open/machine/v1/token 不挂 Bearer，靠 clientId + clientSecret 鉴权；
-// 其余能力挂 InternalToken，只认 client_credentials 换来的 HS256 Bearer。
+// 其余能力挂 JwtS2s，只认 client_credentials 换来的 HS256 Bearer。
 // 入参 / 出参与本仓 open_rpc 的机器能力字段一一对应，JSON 统一 lowerCamel。
 
 // ---------- 换票 ----------
@@ -221,7 +221,7 @@ service open {
 
 @server (
 	group: machine
-	middleware: InternalToken
+	middleware: JwtS2s
 )
 service open {
 	@doc "用授权码换取用户 Token"

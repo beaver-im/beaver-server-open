@@ -1,9 +1,11 @@
 syntax = "v1"
 
-// ==================== OAuth 用户级接口（jwt: Auth，由本服务自行验签用户身份）====================
+// ==================== OAuth 用户级接口 ====================
+// middleware: JwtS2s 只验机器票；用户身份采信网关写入的 Beaver-User-Id 头（由本服务 Req 字段接收）。
 
 type (
 	GetH5AuthCodeReq {
+		UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		OAuthID string `json:"oauthId"`
 	}
 	GetH5AuthCodeRes {
@@ -14,6 +16,7 @@ type (
 
 type (
 	ScanQrCodeReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		SceneID string `json:"sceneId"`
 	}
 	ScanQrCodeRes {
@@ -23,6 +26,7 @@ type (
 
 type (
 	ConfirmQrCodeReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		SceneID string `json:"sceneId"`
 	}
 	ConfirmQrCodeRes {
@@ -32,6 +36,7 @@ type (
 
 type (
 	CancelQrCodeReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		SceneID string `json:"sceneId"`
 	}
 	CancelQrCodeRes {
@@ -41,7 +46,7 @@ type (
 
 @server (
 	group: oauth
-	jwt: Auth
+	middleware: JwtS2s
 )
 service open {
 	@doc "PC 客户端生成 authCode（用于快捷登录）"

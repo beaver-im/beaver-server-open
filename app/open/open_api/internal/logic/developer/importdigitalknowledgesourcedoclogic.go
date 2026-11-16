@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 	"strings"
@@ -44,10 +43,10 @@ func NewImportDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Se
 // ingest 异步从在线文档拉取（飞书/钉钉「引用云文档」语义）。在线文档本体永远留在 doc 域，
 // 知识源这一侧只存引用与索引产物。
 func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(req *types.ImportDigitalKnowledgeSourceDocReq) (resp *types.ImportDigitalKnowledgeSourceDocRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID, req.KnowledgeSourceID)
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +71,7 @@ func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(r
 		// 1) 按当前用户鉴权：文档不可见 / 无权限则 GetDoc 报错，计入失败。
 		if _, authErr := doccli.GetDoc(l.ctx, nil, &doctype.GetDocReq{
 			DocId:  docID,
-			UserId: identity.UserID(l.ctx),
+			UserId: req.UserID,
 		}); authErr != nil {
 			l.logger.Warn(model.LogMsg{Text: "在线文档鉴权失败，跳过导入", Data: map[string]interface{}{"docId": docID, "err": authErr.Error()}})
 			failed = append(failed, raw)

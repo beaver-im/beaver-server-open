@@ -55,7 +55,7 @@ func main() {
 	handler.RegisterHandlers(server, ctx)
 
 	// 机器面同样由 .api 声明（group=machine）：换票端点不挂 Bearer，
-	// 其余能力挂 InternalToken 验签，全部随 RegisterHandlers 一起注册。
+	// 其余能力挂 JwtS2s 验签，全部随 RegisterHandlers 一起注册。
 
 	// 启动机器人事件消费者：chat_rpc 把 IM 事件投到 ws_bot_push_topic，
 	// 本服务消费后推给持有该机器人长连接的实例。

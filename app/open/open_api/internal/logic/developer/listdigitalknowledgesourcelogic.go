@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"beaver/common/identity"
 	"context"
 	"errors"
 
@@ -38,10 +37,10 @@ func NewListDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.Service
 // ListDigitalKnowledgeSource 列出某个数字伙伴下的知识源实体。
 // 文档数是该知识源索引集合下的文档数（集合由本服务在新建知识源时创建，在线文档引用挂在上面）。
 func (l *ListDigitalKnowledgeSourceLogic) ListDigitalKnowledgeSource(req *types.ListDigitalKnowledgeSourceReq) (resp *types.ListDigitalKnowledgeSourceRes, err error) {
-	if identity.UserID(l.ctx) == "" {
+	if req.UserID == "" {
 		return nil, errors.New("未登录")
 	}
-	if _, err := loadOwnedDigital(l.svcCtx.DB, identity.UserID(l.ctx), req.DigitalID); err != nil {
+	if _, err := loadOwnedDigital(l.svcCtx.DB, req.UserID, req.DigitalID); err != nil {
 		return nil, err
 	}
 
