@@ -25,8 +25,8 @@ import (
 	"context"
 	"errors"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -60,14 +60,14 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 		return nil, err
 	}
 
-	groupRes, err := server.GetGroupsListByIds(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
+	groupRes, err := server.GetGroupsListByIdsApi(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
 		GroupIDs: []string{req.GroupID},
 	})
 	if err != nil || len(groupRes.Groups) == 0 {
 		return nil, errors.New("群组不存在")
 	}
 
-	_, err = server.AddGroupMember(l.ctx, nil, &servertype.AddGroupMemberReq{
+	_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
 		GroupId:    req.GroupID,
 		UserId:     digital.DigitalID,
 		OperatedBy: token.DigitalID,

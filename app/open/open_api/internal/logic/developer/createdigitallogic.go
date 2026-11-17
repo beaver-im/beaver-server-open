@@ -15,8 +15,7 @@ import (
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
-	user_models "beaver/app/account/account_models/user"
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -53,17 +52,17 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 		visibility = digitalmodels.DigitalVisibilityPrivate
 	}
 
-	createRes, err := server.UserCreate(l.ctx, nil, &servertype.UserCreateReq{
+	createRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
 		NickName: req.Name,
 		Abstract: req.Description,
-		UserType: int32(user_models.UserTypeDigital),
-		Source:   int32(user_models.SourceGroup),
+		UserType: servertype.UserTypeDigital,
+		Source:   servertype.SourceGroup,
 	})
 	if err != nil {
 		return nil, errors.New("创建数字伙伴 IM 用户失败")
 	}
 	if req.Avatar != "" {
-		_, _ = server.UserUpdateDisplay(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
 			UserId: createRes.UserID,
 			Avatar: req.Avatar,
 		})

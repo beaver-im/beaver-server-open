@@ -14,7 +14,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
 )
 
 // indexConfigTopK 从 index_config JSON 取检索条数，缺省返回 0（= 平台默认）。

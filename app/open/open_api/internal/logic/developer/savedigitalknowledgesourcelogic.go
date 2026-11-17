@@ -17,8 +17,8 @@ import (
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -63,7 +63,7 @@ func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.
 			topK = knowledgemodels.DefaultKnowledgeSourceTopK
 		}
 		// 新建知识源时同步建一个 platform 索引集合，文档引用（在线文档）都挂在这个集合上。
-		collRes, collErr := ai.CreateCollection(l.ctx, nil, &aitype.CreateCollectionReq{
+		collRes, collErr := ai.CreateCollectionApi(l.ctx, nil, &aitype.CreateCollectionReq{
 			Name:        name,
 			Kind:        "open_knowledge_source",
 			AclMode:     "internal",

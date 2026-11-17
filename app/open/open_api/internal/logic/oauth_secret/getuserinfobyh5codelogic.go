@@ -26,8 +26,8 @@ import (
 	"errors"
 	"time"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -67,7 +67,7 @@ func (l *GetUserInfoByH5CodeLogic) GetUserInfoByH5Code(req *types.GetUserInfoByH
 		return nil, errors.New("服务内部异常")
 	}
 
-	userInfoRes, err := server.UserInfo(l.ctx, nil, &servertype.UserInfoReq{
+	userInfoRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{
 		UserID: oauthCode.UserID,
 	})
 	if err != nil {

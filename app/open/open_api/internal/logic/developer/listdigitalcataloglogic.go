@@ -15,8 +15,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -36,12 +36,12 @@ func NewListDigitalCatalogLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 // ListDigitalCatalog 工具广场与 MCP 目录：平台启用中的工具/服务。
 // 数字伙伴只存 ID 引用，名称与描述从这里取，避免在 open 库里复制一份。
 func (l *ListDigitalCatalogLogic) ListDigitalCatalog(_ *types.ListDigitalCatalogReq) (resp *types.ListDigitalCatalogRes, err error) {
-	toolRes, err := ai.ListAgentTools(l.ctx, nil, &aitype.ListAgentToolsReq{Status: 1})
+	toolRes, err := ai.ListAgentToolsApi(l.ctx, nil, &aitype.ListAgentToolsReq{Status: 1})
 	if err != nil {
 		l.logger.Error(model.LogMsg{Text: "查询工具目录失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("查询工具目录失败")
 	}
-	mcpRes, err := ai.ListAgentMcpServers(l.ctx, nil, &aitype.ListAgentMcpServersReq{Status: 1})
+	mcpRes, err := ai.ListAgentMcpServersApi(l.ctx, nil, &aitype.ListAgentMcpServersReq{Status: 1})
 	if err != nil {
 		l.logger.Error(model.LogMsg{Text: "查询 MCP 目录失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("查询 MCP 目录失败")

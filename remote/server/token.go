@@ -36,7 +36,7 @@ import (
 // 换票走 Beaver 网关六段路由 POST /beaver/api/auth/token/v1/issue（account_api 声明），
 // 拿到的票受众是 core:api —— A 主体六个业务面（account/message/relation/asset/
 // notification/platform）共用，换一次打全部，所以票缓存挂在 remote/server 的 Client 上即可。
-func GetToken(ctx context.Context, clientID, clientSecret string) (string, int, error) {
+func GetTokenApi(ctx context.Context, clientID, clientSecret string) (string, int, error) {
 	body := map[string]string{
 		"grant_type":    commonconfig.AuthClientCredentials,
 		"client_id":     clientID,

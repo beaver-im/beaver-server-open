@@ -22,15 +22,15 @@
 package main
 
 import (
-	"beaver/common/etcd"
-	commonMiddleware "beaver/common/middleware/http"
-	"beaver/utils/beaverlog"
 	"flag"
 	"fmt"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler"
 	wssvc "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/common/etcd"
+	commonMiddleware "github.com/beaver-im/beaver-server-open/common/middleware/http"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"

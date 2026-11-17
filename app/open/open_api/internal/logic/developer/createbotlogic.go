@@ -15,12 +15,11 @@ import (
 
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 
-	user_models "beaver/app/account/account_models/user"
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -50,7 +49,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 	}
 
 	if req.GroupID != "" {
-		groupRes, err := server.GetGroupsListByIds(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
+		groupRes, err := server.GetGroupsListByIdsApi(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
 			GroupIDs: []string{req.GroupID},
 		})
 		if err != nil || len(groupRes.Groups) == 0 {
@@ -58,17 +57,17 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 		}
 	}
 
-	userRes, err := server.UserCreate(l.ctx, nil, &servertype.UserCreateReq{
+	userRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
 		NickName: req.Name,
 		Abstract: req.Description,
-		UserType: int32(user_models.UserTypeBot),
-		Source:   int32(user_models.SourceGroup),
+		UserType: servertype.UserTypeBot,
+		Source:   servertype.SourceGroup,
 	})
 	if err != nil {
 		return nil, errors.New("创建机器人 IM 用户失败")
 	}
 	if req.Avatar != "" {
-		_, _ = server.UserUpdateDisplay(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
 			UserId: userRes.UserID,
 			Avatar: req.Avatar,
 		})
@@ -84,7 +83,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 	}
 
 	if req.GroupID != "" {
-		_, err = server.AddGroupMember(l.ctx, nil, &servertype.AddGroupMemberReq{
+		_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
 			GroupId:    req.GroupID,
 			UserId:     userRes.UserID,
 			OperatedBy: req.UserID,

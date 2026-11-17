@@ -79,15 +79,18 @@ type ForwardMsg struct {
 	Count    int32  `json:"count,omitempty"`
 }
 
-type GetChatMessageReq struct {
-	ConversationId string `json:"conversation_id,omitempty"`
-	MessageId      string `json:"message_id,omitempty"`
-}
+// GetChatMessageApi GetChatMessage 接口的 Req + Res。
+type (
+	GetChatMessageReq struct {
+		ConversationId string `json:"conversation_id,omitempty"`
+		MessageId      string `json:"message_id,omitempty"`
+	}
 
-type GetChatMessageRes struct {
-	Found bool `json:"found,omitempty"`
-	Msg   *Msg `json:"msg,omitempty"`
-}
+	GetChatMessageRes struct {
+		Found bool `json:"found,omitempty"`
+		Msg   *Msg `json:"msg,omitempty"`
+	}
+)
 
 type ImageMsg struct {
 	FileUrl string `json:"file_url,omitempty"`
@@ -96,15 +99,18 @@ type ImageMsg struct {
 	Size    int64  `json:"size,omitempty"`
 }
 
-type InitializeConversationReq struct {
-	ConversationId string   `json:"conversation_id,omitempty"`
-	Type           int32    `json:"type,omitempty"`
-	UserIds        []string `json:"user_ids,omitempty"`
-}
+// InitializeConversationApi InitializeConversation 接口的 Req + Res。
+type (
+	InitializeConversationReq struct {
+		ConversationId string   `json:"conversation_id,omitempty"`
+		Type           int32    `json:"type,omitempty"`
+		UserIds        []string `json:"user_ids,omitempty"`
+	}
 
-type InitializeConversationRes struct {
-	ConversationId string `json:"conversation_id,omitempty"`
-}
+	InitializeConversationRes struct {
+		ConversationId string `json:"conversation_id,omitempty"`
+	}
+)
 
 type LinkMsg struct {
 	Url      string `json:"url,omitempty"`
@@ -151,38 +157,44 @@ type ReplyMsg struct {
 	ReplyMsg    *Msg   `json:"reply_msg,omitempty"`
 }
 
-type SendMsgReq struct {
-	UserId         string `json:"user_id,omitempty"`
-	ConversationId string `json:"conversation_id,omitempty"`
-	MessageId      string `json:"message_id,omitempty"`
-	Msg            *Msg   `json:"msg,omitempty"`
-	DeviceId       string `json:"device_id,omitempty"`
-}
+// SendMsgApi SendMsg 接口的 Req + Res。
+type (
+	SendMsgReq struct {
+		UserId         string `json:"user_id,omitempty"`
+		ConversationId string `json:"conversation_id,omitempty"`
+		MessageId      string `json:"message_id,omitempty"`
+		Msg            *Msg   `json:"msg,omitempty"`
+		DeviceId       string `json:"device_id,omitempty"`
+	}
 
-type SendMsgRes struct {
-	Id               uint32  `json:"id,omitempty"`
-	MessageId        string  `json:"message_id,omitempty"`
-	ConversationId   string  `json:"conversation_id,omitempty"`
-	Msg              *Msg    `json:"msg,omitempty"`
-	Sender           *Sender `json:"sender,omitempty"`
-	CreatedAt        string  `json:"created_at,omitempty"`
-	MsgPreview       string  `json:"msg_preview,omitempty"`
-	Status           uint32  `json:"status,omitempty"`
-	Seq              int64   `json:"seq,omitempty"`
-	ConversationType uint32  `json:"conversation_type,omitempty"`
-}
+	SendMsgRes struct {
+		Id               uint32  `json:"id,omitempty"`
+		MessageId        string  `json:"message_id,omitempty"`
+		ConversationId   string  `json:"conversation_id,omitempty"`
+		Msg              *Msg    `json:"msg,omitempty"`
+		Sender           *Sender `json:"sender,omitempty"`
+		CreatedAt        string  `json:"created_at,omitempty"`
+		MsgPreview       string  `json:"msg_preview,omitempty"`
+		Status           uint32  `json:"status,omitempty"`
+		Seq              int64   `json:"seq,omitempty"`
+		ConversationType uint32  `json:"conversation_type,omitempty"`
+	}
+)
 
-type SendNotificationMessageReq struct {
-	ConversationId string   `json:"conversation_id,omitempty"`
-	MessageType    int32    `json:"message_type,omitempty"`
-	Content        string   `json:"content,omitempty"`
-	RelatedUserId  string   `json:"related_user_id,omitempty"`
-	ReadUserIds    []string `json:"read_user_ids,omitempty"`
-}
+// SendNotificationMessageApi SendNotificationMessage 接口的 Req + Res。
+type (
+	SendNotificationMessageReq struct {
+		ConversationId string   `json:"conversation_id,omitempty"`
+		MessageType    int32    `json:"message_type,omitempty"`
+		Content        string   `json:"content,omitempty"`
+		RelatedUserId  string   `json:"related_user_id,omitempty"`
+		ReadUserIds    []string `json:"read_user_ids,omitempty"`
+	}
 
-type SendNotificationMessageRes struct {
-	MessageId string `json:"message_id,omitempty"`
-}
+	SendNotificationMessageRes struct {
+		MessageId string `json:"message_id,omitempty"`
+	}
+)
 
 type Sender struct {
 	UserId   string `json:"user_id,omitempty"`
@@ -214,3 +226,16 @@ type WithdrawMsg struct {
 	OriginMsgId string `json:"origin_msg_id,omitempty"`
 	OriginMsg   *Msg   `json:"origin_msg,omitempty"`
 }
+
+// ConversationMembersReq 查会话成员 ID：excludeUserId 用于排除机器人自己。
+// ConversationMembersApi ConversationMembers 接口的 Req + Res。
+type (
+	ConversationMembersReq struct {
+		ConversationId string `json:"conversation_id,omitempty"`
+		ExcludeUserId  string `json:"exclude_user_id,omitempty"`
+	}
+
+	ConversationMembersRes struct {
+		UserIds []string `json:"user_ids,omitempty"`
+	}
+)

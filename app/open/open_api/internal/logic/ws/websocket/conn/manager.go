@@ -24,10 +24,10 @@ package conn
 import (
 	"sync"
 
-	type_struct "beaver/app/ws/ws_api/types"
-	"beaver/common/wsEnum/wsCommandConst"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsCommandConst"
+	type_struct "github.com/beaver-im/beaver-server-open/types/ws/types"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 )
 
 var logger = beaverlog.New("open_ws_conn")

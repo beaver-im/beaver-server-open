@@ -14,11 +14,11 @@ import (
 	"errors"
 	"strings"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -54,7 +54,7 @@ func (l *UpdateBotLogic) UpdateBot(req *types.UpdateBotReq) (*types.UpdateBotRes
 			}
 			req.Name = &name
 		}
-		if _, err := server.UpdateUsers(l.ctx, nil, &servertype.UpdateUsersReq{
+		if _, err := server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
 			UserIds:       []string{row.BotID},
 			PatchNickName: req.Name,
 			PatchAvatar:   req.Avatar,

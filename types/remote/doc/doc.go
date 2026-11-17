@@ -46,23 +46,29 @@ type DocItem struct {
 	ContentText  string `json:"content_text,omitempty"`
 }
 
-type GetDocContentReq struct {
-	DocId string `json:"doc_id,omitempty"`
-}
+// GetDocContentApi GetDocContent 接口的 Req + Res。
+type (
+	GetDocContentReq struct {
+		DocId string `json:"doc_id,omitempty"`
+	}
 
-type GetDocContentRes struct {
-	DocId       string `json:"doc_id,omitempty"`
-	Title       string `json:"title,omitempty"`
-	ContentText string `json:"content_text,omitempty"`
-	Version     int32  `json:"version,omitempty"`
-	Status      int32  `json:"status,omitempty"`
-}
+	GetDocContentRes struct {
+		DocId       string `json:"doc_id,omitempty"`
+		Title       string `json:"title,omitempty"`
+		ContentText string `json:"content_text,omitempty"`
+		Version     int32  `json:"version,omitempty"`
+		Status      int32  `json:"status,omitempty"`
+	}
+)
 
-type GetDocReq struct {
-	DocId  string `json:"doc_id,omitempty"`
-	UserId string `json:"user_id,omitempty"`
-}
+// GetDocApi GetDoc 接口的 Req + Res。
+type (
+	GetDocReq struct {
+		DocId  string `json:"doc_id,omitempty"`
+		UserId string `json:"user_id,omitempty"`
+	}
 
-type GetDocRes struct {
-	Doc *DocItem `json:"doc,omitempty"`
-}
+	GetDocRes struct {
+		Doc *DocItem `json:"doc,omitempty"`
+	}
+)

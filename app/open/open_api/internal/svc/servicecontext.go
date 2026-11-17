@@ -22,13 +22,13 @@
 package svc
 
 import (
-	"beaver/core/coregorm"
-	"beaver/core/coreredis"
-	"beaver/core/corerocketmq"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
 	"github.com/beaver-im/beaver-server-open/commonconfig"
+	"github.com/beaver-im/beaver-server-open/core/coregorm"
+	"github.com/beaver-im/beaver-server-open/core/coreredis"
+	"github.com/beaver-im/beaver-server-open/core/corerocketmq"
 	aicli "github.com/beaver-im/beaver-server-open/remote/ai"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
 	"github.com/beaver-im/beaver-server-open/remote/server"
@@ -73,12 +73,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	doccli.Init(c.RemoteProxy.Doc.ClientID, c.RemoteProxy.Doc.ClientSecret)
 
 	return &ServiceContext{
-		Config:        c,
-		DB:            mysqlDb,
-		Redis:         client,
-		OAuth:         oauthmiddle.NewQrcode(mysqlDb),
-		RocketMQ:      mqClient,
-		JwtS2s:        middleware.NewJwtS2sMiddleware(c).Handle,
+		Config:          c,
+		DB:              mysqlDb,
+		Redis:           client,
+		OAuth:           oauthmiddle.NewQrcode(mysqlDb),
+		RocketMQ:        mqClient,
+		JwtS2s:          middleware.NewJwtS2sMiddleware(c).Handle,
 		OauthSecretAuth: middleware.NewOauthSecretAuthMiddleware().Handle,
 	}
 }

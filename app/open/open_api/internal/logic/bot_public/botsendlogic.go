@@ -33,8 +33,8 @@ import (
 
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -342,7 +342,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	// 设置 @ 用户列表
 	msg.AtUserIds = atUserIds
 
-	groupRes, err := server.GetUserGroupIDs(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.BotID})
+	groupRes, err := server.GetUserGroupIDsApi(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.BotID})
 	if err != nil || groupRes == nil || len(groupRes.GroupIDs) == 0 {
 		return nil, fmt.Errorf("bot is not in any group")
 	}
@@ -351,7 +351,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	var lastSendTime int64
 	for _, groupID := range groupRes.GroupIDs {
 		if msg.ReplyMsg != nil {
-			getRes, getErr := server.GetChatMessage(l.ctx, nil, &servertype.GetChatMessageReq{
+			getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
 				ConversationId: "group_" + groupID,
 				MessageId:      msg.ReplyMsg.OriginMsgId,
 			})
@@ -361,7 +361,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		}
 
 		messageId := fmt.Sprintf("bot_%d_%d", bot.ID, time.Now().UnixNano())
-		chatRes, sendErr := server.SendMsg(l.ctx, nil, &servertype.SendMsgReq{
+		chatRes, sendErr := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
 			UserId:         bot.BotID,
 			ConversationId: "group_" + groupID,
 			MessageId:      messageId,

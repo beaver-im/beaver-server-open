@@ -15,8 +15,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -45,7 +45,7 @@ func (l *DeleteDigitalKnowledgeSourceDocLogic) DeleteDigitalKnowledgeSourceDoc(r
 	if _, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID); err != nil {
 		return nil, err
 	}
-	if _, rpcErr := ai.DeleteDocument(l.ctx, nil, &aitype.DeleteDocumentReq{
+	if _, rpcErr := ai.DeleteDocumentApi(l.ctx, nil, &aitype.DeleteDocumentReq{
 		DocumentId: req.DocumentID,
 	}); rpcErr != nil {
 		l.logger.Error(model.LogMsg{Text: "删除知识源在线文档引用失败", Data: map[string]interface{}{"documentId": req.DocumentID, "err": rpcErr.Error()}})

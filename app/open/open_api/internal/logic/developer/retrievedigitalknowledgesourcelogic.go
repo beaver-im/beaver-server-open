@@ -17,8 +17,8 @@ import (
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -61,7 +61,7 @@ func (l *RetrieveDigitalKnowledgeSourceLogic) RetrieveDigitalKnowledgeSource(req
 		topK = knowledgemodels.DefaultKnowledgeSourceTopK
 	}
 
-	res, rpcErr := ai.RetrieveCollection(l.ctx, nil, &aitype.RetrieveCollectionReq{
+	res, rpcErr := ai.RetrieveCollectionApi(l.ctx, nil, &aitype.RetrieveCollectionReq{
 		CollectionId: collectionID,
 		Query:        query,
 		TopK:         int32(topK),

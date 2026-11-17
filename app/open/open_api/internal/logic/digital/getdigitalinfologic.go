@@ -24,7 +24,7 @@ package digital
 import (
 	"context"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -57,7 +57,7 @@ func (l *GetDigitalInfoLogic) GetDigitalInfo(authorization string) (resp *types.
 		DigitalID:  partner.DigitalID,
 		DigitalKey: partner.DigitalKey,
 	}
-	if userRes, err := server.UserInfo(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
+	if userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
 		resp.DigitalName = userRes.UserInfo.NickName
 		resp.Avatar = userRes.UserInfo.Avatar
 	}

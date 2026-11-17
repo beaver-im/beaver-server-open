@@ -18,8 +18,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -102,7 +102,7 @@ func (l *UploadDigitalKnowledgeSourceDocLogic) UploadDigitalKnowledgeSourceDoc(r
 		mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 	}
 
-	created, createErr := ai.CreateDocument(l.ctx, nil, &aitype.CreateDocumentReq{
+	created, createErr := ai.CreateDocumentApi(l.ctx, nil, &aitype.CreateDocumentReq{
 		CollectionId: collectionID,
 		Title:        title,
 		MediaType:    mediaType,

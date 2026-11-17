@@ -16,7 +16,7 @@ import (
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -45,7 +45,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	res := &types.UpdateDigitalRes{}
 
 	if req.Name != "" || req.Avatar != "" {
-		_, err = server.UserUpdateDisplay(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, err = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
 			UserId:   partner.DigitalID,
 			NickName: req.Name,
 			Avatar:   req.Avatar,
@@ -56,7 +56,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	}
 	if req.Description != "" {
 		abstract := req.Description
-		_, err = server.UpdateUsers(l.ctx, nil, &servertype.UpdateUsersReq{
+		_, err = server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
 			UserIds:       []string{partner.DigitalID},
 			PatchAbstract: &abstract,
 		})

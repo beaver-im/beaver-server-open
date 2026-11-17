@@ -30,7 +30,7 @@
 //   - token.go         换票本身（POST /beaver/api/auth/token/v1/issue，经网关转 account）
 //   - capabilities.go  按 Beaver 业务模块分组的业务函数
 //
-// 业务侧直接调包级函数（server.UserListInfo(ctx, nil, req)），不持有 Client、不经 svc 转发。
+// 业务侧直接调包级函数（server.UserListInfoApi(ctx, nil, req)），不持有 Client、不经 svc 转发。
 // 契约在 types/remote/server：本仓按实际消费的字段自持，不引用 Beaver 内部类型。
 package server
 

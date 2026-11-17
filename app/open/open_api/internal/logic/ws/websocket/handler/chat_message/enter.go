@@ -25,8 +25,8 @@ import (
 	"context"
 	"fmt"
 
-	type_struct "beaver/app/ws/ws_api/types"
-	"beaver/common/wsEnum/wsTypeConst"
+	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsTypeConst"
+	type_struct "github.com/beaver-im/beaver-server-open/types/ws/types"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )

@@ -27,11 +27,11 @@ import (
 	"errors"
 	"fmt"
 
-	type_struct "beaver/app/ws/ws_api/types"
-	"beaver/common/const/mqwsconst"
-	"beaver/common/wsEnum/wsCommandConst"
-	"beaver/common/wsEnum/wsTypeConst"
-	"beaver/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/common/const/mqwsconst"
+	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsCommandConst"
+	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsTypeConst"
+	type_struct "github.com/beaver-im/beaver-server-open/types/ws/types"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
@@ -78,7 +78,7 @@ func HandleStreamSend(ctx context.Context, svcCtx *svc.ServiceContext, digitalID
 	}
 
 	// 解析收件人的同时校验「机器人确实在这个会话里」，防越权刷屏
-	recipients, err := resolveRecipients(ctx, svcCtx, digitalID, conversationID)
+	recipients, err := resolveRecipients(ctx, digitalID, conversationID)
 	if err != nil {
 		logger.Error(model.LogMsg{
 			Text: "流式帧收件人解析失败",

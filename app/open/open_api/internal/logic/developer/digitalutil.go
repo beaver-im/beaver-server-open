@@ -106,22 +106,22 @@ func syncDigitalMembers(tx *gorm.DB, digitalID, role string, wantIDs []string, o
 
 func fillDigitalInfo(ctx context.Context, svcCtx *svc.ServiceContext, partner *digitalmodels.OpenDigital) types.DigitalInfo {
 	info := types.DigitalInfo{
-		DigitalID:      partner.DigitalID,
-		WorkID:         partner.WorkID,
-		AgentID:        partner.AgentID,
-		Runtime:        partner.Runtime,
-		Visibility:     partner.Visibility,
-		Status:         partner.Status,
-		AdminIDs:       loadDigitalAdminIDs(svcCtx.DB, partner.DigitalID),
-		ViewerIDs:      loadDigitalViewerIDs(svcCtx.DB, partner.DigitalID),
-		CreatedAt:      partner.CreatedAt.Unix(),
-		UpdatedAt:      partner.UpdatedAt.Unix(),
+		DigitalID:  partner.DigitalID,
+		WorkID:     partner.WorkID,
+		AgentID:    partner.AgentID,
+		Runtime:    partner.Runtime,
+		Visibility: partner.Visibility,
+		Status:     partner.Status,
+		AdminIDs:   loadDigitalAdminIDs(svcCtx.DB, partner.DigitalID),
+		ViewerIDs:  loadDigitalViewerIDs(svcCtx.DB, partner.DigitalID),
+		CreatedAt:  partner.CreatedAt.Unix(),
+		UpdatedAt:  partner.UpdatedAt.Unix(),
 	}
 	if partner.Runtime == digitalmodels.DigitalRuntimeExternal {
 		info.DigitalKey = partner.DigitalKey
 		info.DigitalSecret = maskDigitalSecret(partner.DigitalSecret)
 	}
-	if userRes, err := server.UserInfo(ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
+	if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
 		info.Name = userRes.UserInfo.NickName
 		info.Avatar = userRes.UserInfo.Avatar
 		info.Description = userRes.UserInfo.Abstract

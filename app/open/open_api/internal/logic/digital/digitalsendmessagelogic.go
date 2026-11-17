@@ -27,7 +27,7 @@ import (
 	"fmt"
 	"time"
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -74,7 +74,7 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 			Type:    1,
 			TextMsg: &servertype.TextMsg{Content: "[消息]"},
 		}
-		getRes, getErr := server.GetChatMessage(l.ctx, nil, &servertype.GetChatMessageReq{
+		getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
 			ConversationId: req.ConversationID,
 			MessageId:      req.ReplyMsgID,
 		})
@@ -92,7 +92,7 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 	}
 
 	messageID := fmt.Sprintf("digital_%s_%d", token.DigitalID, time.Now().UnixNano())
-	chatRes, err := server.SendMsg(l.ctx, nil, &servertype.SendMsgReq{
+	chatRes, err := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
 		UserId:         digital.DigitalID,
 		ConversationId: req.ConversationID,
 		MessageId:      messageID,

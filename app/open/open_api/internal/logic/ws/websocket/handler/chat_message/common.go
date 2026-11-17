@@ -25,11 +25,11 @@ import (
 	"context"
 	"errors"
 
-	chat_models "beaver/app/message/message_models/chat"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/conversation"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/conversation"
 
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 var logger = beaverlog.New("open_ws_chat_message")
@@ -41,8 +41,8 @@ var logger = beaverlog.New("open_ws_chat_message")
 //
 // 收件人算法与 ws_api 的 typing 收件人（getTypingPeerIDs）保持一致：
 //   - 私聊：会话 ID 里就是两个用户 ID，取不是机器人的那个
-//   - 群聊 / 圈子：以 chat_user_conversations 为准（会话成员表）
-func resolveRecipients(ctx context.Context, svcCtx *svc.ServiceContext, digitalID, conversationID string) ([]string, error) {
+//   - 群聊 / 圈子：走 A 主体 conversation_members 接口（会话成员表，同时覆盖群聊与圈子）
+func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([]string, error) {
 	if conversationID == "" {
 		return nil, errors.New("conversationId 不能为空")
 	}
@@ -67,31 +67,33 @@ func resolveRecipients(ctx context.Context, svcCtx *svc.ServiceContext, digitalI
 		return recipients, nil
 	}
 
-	return resolveGroupRecipients(ctx, svcCtx, digitalID, conversationID)
+	return resolveGroupRecipients(ctx, digitalID, conversationID)
 }
 
 // resolveGroupRecipients 群聊 / 圈子的收件人解析。
 //
-// 直接读 chat_user_conversations，而不是调 GroupRpc：
-//  1. 一张表同时覆盖群聊与圈子，且能顺带完成「机器人在不在这个会话里」的校验
-//  2. 不引入新的 RPC 依赖，也不会有 RPC 失败导致推送整体不可用
-func resolveGroupRecipients(ctx context.Context, svcCtx *svc.ServiceContext, digitalID, conversationID string) ([]string, error) {
-	var rows []chat_models.ChatUserConversation
-	if err := svcCtx.DB.WithContext(ctx).Where("conversation_id = ?", conversationID).Find(&rows).Error; err != nil {
+// 会话成员属于 A 主体（beaver-server）的 chat_user_conversations 表，open 仓不直连该表，
+// 统一走 S2S 的 conversation_members 接口。该接口同时覆盖群聊与圈子，并支持 ExcludeUserId
+// 排除机器人自己；这里一次取全量后本地过滤，顺带完成「机器人在不在这个会话里」的校验。
+func resolveGroupRecipients(ctx context.Context, digitalID, conversationID string) ([]string, error) {
+	res, err := server.ConversationMembersApi(ctx, nil, &servertype.ConversationMembersReq{
+		ConversationId: conversationID,
+	})
+	if err != nil {
 		return nil, err
 	}
-	if len(rows) == 0 {
+	if res == nil || len(res.UserIds) == 0 {
 		return nil, errors.New("会话不存在或没有成员")
 	}
 
-	recipients := make([]string, 0, len(rows))
+	recipients := make([]string, 0, len(res.UserIds))
 	inConversation := false
-	for _, row := range rows {
-		if row.UserID == digitalID {
+	for _, uid := range res.UserIds {
+		if uid == digitalID {
 			inConversation = true
 			continue
 		}
-		recipients = append(recipients, row.UserID)
+		recipients = append(recipients, uid)
 	}
 	if !inConversation {
 		return nil, errors.New("机器人不在该会话中")

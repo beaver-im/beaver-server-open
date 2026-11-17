@@ -130,272 +130,338 @@ type AgentToolItem struct {
 
 // AiAssistantItem 只是 scene ↔ agent_id 的绑定，编排字段一律去 GetAgent 取。
 type AiAssistantItem struct {
-	Scene    string `json:"scene,omitempty"`
-	AgentID  string `json:"agent_id,omitempty"`
-	Name     string `json:"name,omitempty"`
-	Status   int32  `json:"status,omitempty"`
-	Version  int64  `json:"version,omitempty"`
-}
-
-type CreateAgentReq struct {
-	AgentID          string `json:"agent_id,omitempty"`
-	Name             string `json:"name,omitempty"`
-	Description      string `json:"description,omitempty"`
-	OwnerUserId      string `json:"owner_user_id,omitempty"`
-	Source           string `json:"source,omitempty"`
-	Runtime          string `json:"runtime,omitempty"`
-	SystemPrompt     string `json:"system_prompt,omitempty"`
-	LlmModelId       string `json:"llm_model_id,omitempty"`
-	ModelParams      string `json:"model_params,omitempty"`
-	Tools            string `json:"tools,omitempty"`
-	McpServerIds     string `json:"mcp_server_ids,omitempty"`
-	KnowledgeIds     string `json:"knowledge_ids,omitempty"`
-	OpeningMessage   string `json:"opening_message,omitempty"`
-	OpeningQuestions string `json:"opening_questions,omitempty"`
-	Variables        string `json:"variables,omitempty"`
-	WorkflowConfig   string `json:"workflow_config,omitempty"`
-	Status           int32  `json:"status,omitempty"`
-	Sort             int32  `json:"sort,omitempty"`
-	CreatedBy        string `json:"created_by,omitempty"`
-}
-
-type CreateAgentRes struct {
-	AgentID string `json:"agent_id,omitempty"`
-}
-
-type CreateAgentCredentialReq struct {
-	Name         string `json:"name,omitempty"`
-	ModelService string `json:"model_service,omitempty"`
-	ChannelType  string `json:"channel_type,omitempty"`
-	BaseUrl      string `json:"base_url,omitempty"`
-	ApiKey       string `json:"api_key,omitempty"`
-	Scope        string `json:"scope,omitempty"`
-	UserId       string `json:"user_id,omitempty"`
-	Sort         int32  `json:"sort,omitempty"`
-	Status       int32  `json:"status,omitempty"`
-}
-
-type CreateAgentCredentialRes struct {
-	CredentialId string `json:"credential_id,omitempty"`
-}
-
-type CreateAgentMcpServerReq struct {
-	Name       string `json:"name,omitempty"`
-	ServerName string `json:"server_name,omitempty"`
-	Transport  string `json:"transport,omitempty"`
-	Config     string `json:"config,omitempty"`
-	Tools      string `json:"tools,omitempty"`
-	Status     int32  `json:"status,omitempty"`
-	Source     string `json:"source,omitempty"`
-	UserId     string `json:"user_id,omitempty"`
-}
-
-type CreateAgentMcpServerRes struct {
-	McpServerId string `json:"mcp_server_id,omitempty"`
-}
-
-type CreateAgentModelReq struct {
-	Name               string `json:"name,omitempty"`
-	Source             string `json:"source,omitempty"`
-	UserId             string `json:"user_id,omitempty"`
-	CredentialId       string `json:"credential_id,omitempty"`
-	ModelName          string `json:"model_name,omitempty"`
-	ContextWindow      int64  `json:"context_window,omitempty"`
-	MaxOutputTokens    int32  `json:"max_output_tokens,omitempty"`
-	InputModalities    string `json:"input_modalities,omitempty"`
-	OutputModalities   string `json:"output_modalities,omitempty"`
-	MaxTokensFlash     int32  `json:"max_tokens_flash,omitempty"`
-	MaxTokensLow       int32  `json:"max_tokens_low,omitempty"`
-	MaxTokensMedium    int32  `json:"max_tokens_medium,omitempty"`
-	MaxTokensHigh      int32  `json:"max_tokens_high,omitempty"`
-	InstructionRole    string `json:"instruction_role,omitempty"`
-	SupportsThinking   bool   `json:"supports_thinking,omitempty"`
-	ThinkingCanDisable bool   `json:"thinking_can_disable,omitempty"`
-	ThinkingLevels     string `json:"thinking_levels,omitempty"`
-	SupportsTools      bool   `json:"supports_tools,omitempty"`
-	SupportsVision     bool   `json:"supports_vision,omitempty"`
-	Sort               int32  `json:"sort,omitempty"`
-	Status             int32  `json:"status,omitempty"`
-}
-
-type CreateAgentModelRes struct {
-	ModelId string `json:"model_id,omitempty"`
-}
-
-type CreateAgentToolReq struct {
-	Name        string `json:"name,omitempty"`
-	ToolType    string `json:"tool_type,omitempty"`
-	Config      string `json:"config,omitempty"`
-	Status      int32  `json:"status,omitempty"`
-	Sort        int32  `json:"sort,omitempty"`
-	Source      string `json:"source,omitempty"`
-	UserId      string `json:"user_id,omitempty"`
-	Description string `json:"description,omitempty"`
-	Version     string `json:"version,omitempty"`
-	SkillMd     string `json:"skill_md,omitempty"`
-	FileName    string `json:"file_name,omitempty"`
-}
-
-type CreateAgentToolRes struct {
-	ToolId string `json:"tool_id,omitempty"`
-}
-
-type CreateCollectionReq struct {
-	ParentId    string `json:"parent_id,omitempty"`
-	Name        string `json:"name,omitempty"`
-	Kind        string `json:"kind,omitempty"`
-	AclMode     string `json:"acl_mode,omitempty"`
-	IndexConfig string `json:"index_config,omitempty"`
-	Description string `json:"description,omitempty"`
-	Status      int32  `json:"status,omitempty"`
-	Sort        int32  `json:"sort,omitempty"`
-}
-
-type CreateCollectionRes struct {
-	CollectionId string `json:"collection_id,omitempty"`
-}
-
-type CreateDocumentReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-	Title        string `json:"title,omitempty"`
-	MediaType    string `json:"media_type,omitempty"`
-	DocType      string `json:"doc_type,omitempty"`
-	ContentText  string `json:"content_text,omitempty"`
-	MetadataText string `json:"metadata_text,omitempty"`
-	RagEnabled   bool   `json:"rag_enabled,omitempty"`
-	SourceType   string `json:"source_type,omitempty"`
-	SourceDocId  string `json:"source_doc_id,omitempty"`
-	SyncMode     string `json:"sync_mode,omitempty"`
-	SyncInterval int32  `json:"sync_interval,omitempty"`
-}
-
-type CreateDocumentRes struct {
-	DocumentId string `json:"document_id,omitempty"`
-}
-
-type DeleteAgentReq struct {
-	AgentID string `json:"agent_id,omitempty"`
-}
-
-type DeleteAgentRes struct {
-}
-
-type DeleteAgentCredentialReq struct {
-	CredentialId string `json:"credential_id,omitempty"`
-}
-
-type DeleteAgentCredentialRes struct {
-}
-
-type DeleteAgentMcpServerReq struct {
-	McpServerId string `json:"mcp_server_id,omitempty"`
-}
-
-type DeleteAgentMcpServerRes struct {
-}
-
-type DeleteAgentModelReq struct {
-	ModelId string `json:"model_id,omitempty"`
-	Source  string `json:"source,omitempty"`
-	UserId  string `json:"user_id,omitempty"`
-}
-
-type DeleteAgentModelRes struct {
-}
-
-type DeleteAgentToolReq struct {
-	ToolId string `json:"tool_id,omitempty"`
-}
-
-type DeleteAgentToolRes struct {
-}
-
-type DeleteCollectionReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-}
-
-type DeleteCollectionRes struct {
-}
-
-type DeleteDocumentReq struct {
-	DocumentId string `json:"document_id,omitempty"`
-}
-
-type DeleteDocumentRes struct {
-}
-
-type GetAgentReq struct {
-	AgentID string `json:"agent_id,omitempty"`
 	Scene   string `json:"scene,omitempty"`
+	AgentID string `json:"agent_id,omitempty"`
+	Name    string `json:"name,omitempty"`
+	Status  int32  `json:"status,omitempty"`
+	Version int64  `json:"version,omitempty"`
 }
 
-type GetAgentRes struct {
-	Agent *AgentItem `json:"agent,omitempty"`
-}
+// CreateAgentApi CreateAgent 接口的 Req + Res。
+type (
+	CreateAgentReq struct {
+		AgentID          string `json:"agent_id,omitempty"`
+		Name             string `json:"name,omitempty"`
+		Description      string `json:"description,omitempty"`
+		OwnerUserId      string `json:"owner_user_id,omitempty"`
+		Source           string `json:"source,omitempty"`
+		Runtime          string `json:"runtime,omitempty"`
+		SystemPrompt     string `json:"system_prompt,omitempty"`
+		LlmModelId       string `json:"llm_model_id,omitempty"`
+		ModelParams      string `json:"model_params,omitempty"`
+		Tools            string `json:"tools,omitempty"`
+		McpServerIds     string `json:"mcp_server_ids,omitempty"`
+		KnowledgeIds     string `json:"knowledge_ids,omitempty"`
+		OpeningMessage   string `json:"opening_message,omitempty"`
+		OpeningQuestions string `json:"opening_questions,omitempty"`
+		Variables        string `json:"variables,omitempty"`
+		WorkflowConfig   string `json:"workflow_config,omitempty"`
+		Status           int32  `json:"status,omitempty"`
+		Sort             int32  `json:"sort,omitempty"`
+		CreatedBy        string `json:"created_by,omitempty"`
+	}
 
-type GetAgentMcpServerReq struct {
-	McpServerId string `json:"mcp_server_id,omitempty"`
-}
+	CreateAgentRes struct {
+		AgentID string `json:"agent_id,omitempty"`
+	}
+)
 
-type GetAgentMcpServerRes struct {
-	Server *AgentMcpServerItem `json:"server,omitempty"`
-}
+// CreateAgentCredentialApi CreateAgentCredential 接口的 Req + Res。
+type (
+	CreateAgentCredentialReq struct {
+		Name         string `json:"name,omitempty"`
+		ModelService string `json:"model_service,omitempty"`
+		ChannelType  string `json:"channel_type,omitempty"`
+		BaseUrl      string `json:"base_url,omitempty"`
+		ApiKey       string `json:"api_key,omitempty"`
+		Scope        string `json:"scope,omitempty"`
+		UserId       string `json:"user_id,omitempty"`
+		Sort         int32  `json:"sort,omitempty"`
+		Status       int32  `json:"status,omitempty"`
+	}
 
-type GetAgentModelReq struct {
-	ModelId     string `json:"model_id,omitempty"`
-	ModelSource string `json:"model_source,omitempty"`
-	UserId      string `json:"user_id,omitempty"`
-}
+	CreateAgentCredentialRes struct {
+		CredentialId string `json:"credential_id,omitempty"`
+	}
+)
 
-type GetAgentModelRes struct {
-	Model *AgentModelItem `json:"model,omitempty"`
-}
+// CreateAgentMcpServerApi CreateAgentMcpServer 接口的 Req + Res。
+type (
+	CreateAgentMcpServerReq struct {
+		Name       string `json:"name,omitempty"`
+		ServerName string `json:"server_name,omitempty"`
+		Transport  string `json:"transport,omitempty"`
+		Config     string `json:"config,omitempty"`
+		Tools      string `json:"tools,omitempty"`
+		Status     int32  `json:"status,omitempty"`
+		Source     string `json:"source,omitempty"`
+		UserId     string `json:"user_id,omitempty"`
+	}
 
-type GetAgentToolReq struct {
-	ToolId string `json:"tool_id,omitempty"`
-}
+	CreateAgentMcpServerRes struct {
+		McpServerId string `json:"mcp_server_id,omitempty"`
+	}
+)
 
-type GetAgentToolRes struct {
-	Tool *AgentToolItem `json:"tool,omitempty"`
-}
+// CreateAgentModelApi CreateAgentModel 接口的 Req + Res。
+type (
+	CreateAgentModelReq struct {
+		Name               string `json:"name,omitempty"`
+		Source             string `json:"source,omitempty"`
+		UserId             string `json:"user_id,omitempty"`
+		CredentialId       string `json:"credential_id,omitempty"`
+		ModelName          string `json:"model_name,omitempty"`
+		ContextWindow      int64  `json:"context_window,omitempty"`
+		MaxOutputTokens    int32  `json:"max_output_tokens,omitempty"`
+		InputModalities    string `json:"input_modalities,omitempty"`
+		OutputModalities   string `json:"output_modalities,omitempty"`
+		MaxTokensFlash     int32  `json:"max_tokens_flash,omitempty"`
+		MaxTokensLow       int32  `json:"max_tokens_low,omitempty"`
+		MaxTokensMedium    int32  `json:"max_tokens_medium,omitempty"`
+		MaxTokensHigh      int32  `json:"max_tokens_high,omitempty"`
+		InstructionRole    string `json:"instruction_role,omitempty"`
+		SupportsThinking   bool   `json:"supports_thinking,omitempty"`
+		ThinkingCanDisable bool   `json:"thinking_can_disable,omitempty"`
+		ThinkingLevels     string `json:"thinking_levels,omitempty"`
+		SupportsTools      bool   `json:"supports_tools,omitempty"`
+		SupportsVision     bool   `json:"supports_vision,omitempty"`
+		Sort               int32  `json:"sort,omitempty"`
+		Status             int32  `json:"status,omitempty"`
+	}
 
-type GetAiAssistantReq struct {
-	Scene string `json:"scene,omitempty"`
-}
+	CreateAgentModelRes struct {
+		ModelId string `json:"model_id,omitempty"`
+	}
+)
 
-type GetAiAssistantRes struct {
-	Assistant *AiAssistantItem `json:"assistant,omitempty"`
-}
+// CreateAgentToolApi CreateAgentTool 接口的 Req + Res。
+type (
+	CreateAgentToolReq struct {
+		Name        string `json:"name,omitempty"`
+		ToolType    string `json:"tool_type,omitempty"`
+		Config      string `json:"config,omitempty"`
+		Status      int32  `json:"status,omitempty"`
+		Sort        int32  `json:"sort,omitempty"`
+		Source      string `json:"source,omitempty"`
+		UserId      string `json:"user_id,omitempty"`
+		Description string `json:"description,omitempty"`
+		Version     string `json:"version,omitempty"`
+		SkillMd     string `json:"skill_md,omitempty"`
+		FileName    string `json:"file_name,omitempty"`
+	}
 
-type GetCollectionReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-}
+	CreateAgentToolRes struct {
+		ToolId string `json:"tool_id,omitempty"`
+	}
+)
 
-type GetCollectionRes struct {
-	Collection *KnowledgeCollectionItem `json:"collection,omitempty"`
-}
+// CreateCollectionApi CreateCollection 接口的 Req + Res。
+type (
+	CreateCollectionReq struct {
+		ParentId    string `json:"parent_id,omitempty"`
+		Name        string `json:"name,omitempty"`
+		Kind        string `json:"kind,omitempty"`
+		AclMode     string `json:"acl_mode,omitempty"`
+		IndexConfig string `json:"index_config,omitempty"`
+		Description string `json:"description,omitempty"`
+		Status      int32  `json:"status,omitempty"`
+		Sort        int32  `json:"sort,omitempty"`
+	}
 
-type GetDocumentReq struct {
-	DocumentId string `json:"document_id,omitempty"`
-}
+	CreateCollectionRes struct {
+		CollectionId string `json:"collection_id,omitempty"`
+	}
+)
 
-type GetDocumentRes struct {
-	Document *KnowledgeDocumentItem `json:"document,omitempty"`
-}
+// CreateDocumentApi CreateDocument 接口的 Req + Res。
+type (
+	CreateDocumentReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+		Title        string `json:"title,omitempty"`
+		MediaType    string `json:"media_type,omitempty"`
+		DocType      string `json:"doc_type,omitempty"`
+		ContentText  string `json:"content_text,omitempty"`
+		MetadataText string `json:"metadata_text,omitempty"`
+		RagEnabled   bool   `json:"rag_enabled,omitempty"`
+		SourceType   string `json:"source_type,omitempty"`
+		SourceDocId  string `json:"source_doc_id,omitempty"`
+		SyncMode     string `json:"sync_mode,omitempty"`
+		SyncInterval int32  `json:"sync_interval,omitempty"`
+	}
 
-type GetLatestWorkspaceReq struct {
-	UserId   string `json:"user_id,omitempty"`
-	DeviceId string `json:"device_id,omitempty"`
-}
+	CreateDocumentRes struct {
+		DocumentId string `json:"document_id,omitempty"`
+	}
+)
 
-type GetLatestWorkspaceRes struct {
-	Id       string `json:"id,omitempty"`
-	UserId   string `json:"user_id,omitempty"`
-	DeviceId string `json:"device_id,omitempty"`
-	Name     string `json:"name,omitempty"`
-	Path     string `json:"path,omitempty"`
-	Version  int64  `json:"version,omitempty"`
-}
+// DeleteAgentApi DeleteAgent 接口的 Req + Res。
+type (
+	DeleteAgentReq struct {
+		AgentID string `json:"agent_id,omitempty"`
+	}
+
+	DeleteAgentRes struct {
+	}
+)
+
+// DeleteAgentCredentialApi DeleteAgentCredential 接口的 Req + Res。
+type (
+	DeleteAgentCredentialReq struct {
+		CredentialId string `json:"credential_id,omitempty"`
+	}
+
+	DeleteAgentCredentialRes struct {
+	}
+)
+
+// DeleteAgentMcpServerApi DeleteAgentMcpServer 接口的 Req + Res。
+type (
+	DeleteAgentMcpServerReq struct {
+		McpServerId string `json:"mcp_server_id,omitempty"`
+	}
+
+	DeleteAgentMcpServerRes struct {
+	}
+)
+
+// DeleteAgentModelApi DeleteAgentModel 接口的 Req + Res。
+type (
+	DeleteAgentModelReq struct {
+		ModelId string `json:"model_id,omitempty"`
+		Source  string `json:"source,omitempty"`
+		UserId  string `json:"user_id,omitempty"`
+	}
+
+	DeleteAgentModelRes struct {
+	}
+)
+
+// DeleteAgentToolApi DeleteAgentTool 接口的 Req + Res。
+type (
+	DeleteAgentToolReq struct {
+		ToolId string `json:"tool_id,omitempty"`
+	}
+
+	DeleteAgentToolRes struct {
+	}
+)
+
+// DeleteCollectionApi DeleteCollection 接口的 Req + Res。
+type (
+	DeleteCollectionReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+	}
+
+	DeleteCollectionRes struct {
+	}
+)
+
+// DeleteDocumentApi DeleteDocument 接口的 Req + Res。
+type (
+	DeleteDocumentReq struct {
+		DocumentId string `json:"document_id,omitempty"`
+	}
+
+	DeleteDocumentRes struct {
+	}
+)
+
+// GetAgentApi GetAgent 接口的 Req + Res。
+type (
+	GetAgentReq struct {
+		AgentID string `json:"agent_id,omitempty"`
+		Scene   string `json:"scene,omitempty"`
+	}
+
+	GetAgentRes struct {
+		Agent *AgentItem `json:"agent,omitempty"`
+	}
+)
+
+// GetAgentMcpServerApi GetAgentMcpServer 接口的 Req + Res。
+type (
+	GetAgentMcpServerReq struct {
+		McpServerId string `json:"mcp_server_id,omitempty"`
+	}
+
+	GetAgentMcpServerRes struct {
+		Server *AgentMcpServerItem `json:"server,omitempty"`
+	}
+)
+
+// GetAgentModelApi GetAgentModel 接口的 Req + Res。
+type (
+	GetAgentModelReq struct {
+		ModelId     string `json:"model_id,omitempty"`
+		ModelSource string `json:"model_source,omitempty"`
+		UserId      string `json:"user_id,omitempty"`
+	}
+
+	GetAgentModelRes struct {
+		Model *AgentModelItem `json:"model,omitempty"`
+	}
+)
+
+// GetAgentToolApi GetAgentTool 接口的 Req + Res。
+type (
+	GetAgentToolReq struct {
+		ToolId string `json:"tool_id,omitempty"`
+	}
+
+	GetAgentToolRes struct {
+		Tool *AgentToolItem `json:"tool,omitempty"`
+	}
+)
+
+// GetAiAssistantApi GetAiAssistant 接口的 Req + Res。
+type (
+	GetAiAssistantReq struct {
+		Scene string `json:"scene,omitempty"`
+	}
+
+	GetAiAssistantRes struct {
+		Assistant *AiAssistantItem `json:"assistant,omitempty"`
+	}
+)
+
+// GetCollectionApi GetCollection 接口的 Req + Res。
+type (
+	GetCollectionReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+	}
+
+	GetCollectionRes struct {
+		Collection *KnowledgeCollectionItem `json:"collection,omitempty"`
+	}
+)
+
+// GetDocumentApi GetDocument 接口的 Req + Res。
+type (
+	GetDocumentReq struct {
+		DocumentId string `json:"document_id,omitempty"`
+	}
+
+	GetDocumentRes struct {
+		Document *KnowledgeDocumentItem `json:"document,omitempty"`
+	}
+)
+
+// GetLatestWorkspaceApi GetLatestWorkspace 接口的 Req + Res。
+type (
+	GetLatestWorkspaceReq struct {
+		UserId   string `json:"user_id,omitempty"`
+		DeviceId string `json:"device_id,omitempty"`
+	}
+
+	GetLatestWorkspaceRes struct {
+		Id       string `json:"id,omitempty"`
+		UserId   string `json:"user_id,omitempty"`
+		DeviceId string `json:"device_id,omitempty"`
+		Name     string `json:"name,omitempty"`
+		Path     string `json:"path,omitempty"`
+		Version  int64  `json:"version,omitempty"`
+	}
+)
 
 type KnowledgeCollectionItem struct {
 	Id           uint64 `json:"id,omitempty"`
@@ -444,273 +510,336 @@ type KnowledgeHit struct {
 	CollectionId string  `json:"collection_id,omitempty"`
 }
 
-type ListAgentsReq struct {
-	Source   string `json:"source,omitempty"`
-	Runtime  string `json:"runtime,omitempty"`
-	Status   int32  `json:"status,omitempty"`
-	Page     int32  `json:"page,omitempty"`
-	PageSize int32  `json:"page_size,omitempty"`
-}
+// ListAgentsApi ListAgents 接口的 Req + Res。
+type (
+	ListAgentsReq struct {
+		Source   string `json:"source,omitempty"`
+		Runtime  string `json:"runtime,omitempty"`
+		Status   int32  `json:"status,omitempty"`
+		Page     int32  `json:"page,omitempty"`
+		PageSize int32  `json:"page_size,omitempty"`
+	}
 
-type ListAgentsRes struct {
-	Total  int64        `json:"total,omitempty"`
-	Agents []*AgentItem `json:"agents,omitempty"`
-}
+	ListAgentsRes struct {
+		Total  int64        `json:"total,omitempty"`
+		Agents []*AgentItem `json:"agents,omitempty"`
+	}
+)
 
-type ListAgentCredentialsReq struct {
-	Scope  string `json:"scope,omitempty"`
-	UserId string `json:"user_id,omitempty"`
-	Status int32  `json:"status,omitempty"`
-}
+// ListAgentCredentialsApi ListAgentCredentials 接口的 Req + Res。
+type (
+	ListAgentCredentialsReq struct {
+		Scope  string `json:"scope,omitempty"`
+		UserId string `json:"user_id,omitempty"`
+		Status int32  `json:"status,omitempty"`
+	}
 
-type ListAgentCredentialsRes struct {
-	Credentials []*AgentCredentialItem `json:"credentials,omitempty"`
-}
+	ListAgentCredentialsRes struct {
+		Credentials []*AgentCredentialItem `json:"credentials,omitempty"`
+	}
+)
 
-type ListAgentMcpServersReq struct {
-	Status int32  `json:"status,omitempty"`
-	Source string `json:"source,omitempty"`
-}
+// ListAgentMcpServersApi ListAgentMcpServers 接口的 Req + Res。
+type (
+	ListAgentMcpServersReq struct {
+		Status int32  `json:"status,omitempty"`
+		Source string `json:"source,omitempty"`
+	}
 
-type ListAgentMcpServersRes struct {
-	Servers []*AgentMcpServerItem `json:"servers,omitempty"`
-}
+	ListAgentMcpServersRes struct {
+		Servers []*AgentMcpServerItem `json:"servers,omitempty"`
+	}
+)
 
-type ListAgentModelsReq struct {
-	Source   string `json:"source,omitempty"`
-	UserId   string `json:"user_id,omitempty"`
-	Status   int32  `json:"status,omitempty"`
-	Page     int32  `json:"page,omitempty"`
-	PageSize int32  `json:"page_size,omitempty"`
-}
+// ListAgentModelsApi ListAgentModels 接口的 Req + Res。
+type (
+	ListAgentModelsReq struct {
+		Source   string `json:"source,omitempty"`
+		UserId   string `json:"user_id,omitempty"`
+		Status   int32  `json:"status,omitempty"`
+		Page     int32  `json:"page,omitempty"`
+		PageSize int32  `json:"page_size,omitempty"`
+	}
 
-type ListAgentModelsRes struct {
-	Total  int64             `json:"total,omitempty"`
-	Models []*AgentModelItem `json:"models,omitempty"`
-}
+	ListAgentModelsRes struct {
+		Total  int64             `json:"total,omitempty"`
+		Models []*AgentModelItem `json:"models,omitempty"`
+	}
+)
 
-type ListAgentToolsReq struct {
-	Status int32  `json:"status,omitempty"`
-	Source string `json:"source,omitempty"`
-}
+// ListAgentToolsApi ListAgentTools 接口的 Req + Res。
+type (
+	ListAgentToolsReq struct {
+		Status int32  `json:"status,omitempty"`
+		Source string `json:"source,omitempty"`
+	}
 
-type ListAgentToolsRes struct {
-	Tools []*AgentToolItem `json:"tools,omitempty"`
-}
+	ListAgentToolsRes struct {
+		Tools []*AgentToolItem `json:"tools,omitempty"`
+	}
+)
 
-type ListCollectionsReq struct {
-	Status   int32 `json:"status,omitempty"`
-	Page     int32 `json:"page,omitempty"`
-	PageSize int32 `json:"page_size,omitempty"`
-}
+// ListCollectionsApi ListCollections 接口的 Req + Res。
+type (
+	ListCollectionsReq struct {
+		Status   int32 `json:"status,omitempty"`
+		Page     int32 `json:"page,omitempty"`
+		PageSize int32 `json:"page_size,omitempty"`
+	}
 
-type ListCollectionsRes struct {
-	Total       int64                      `json:"total,omitempty"`
-	Collections []*KnowledgeCollectionItem `json:"collections,omitempty"`
-}
+	ListCollectionsRes struct {
+		Total       int64                      `json:"total,omitempty"`
+		Collections []*KnowledgeCollectionItem `json:"collections,omitempty"`
+	}
+)
 
-type ListDocumentsReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-	IndexStatus  string `json:"index_status,omitempty"`
-	Status       int32  `json:"status,omitempty"`
-	Page         int32  `json:"page,omitempty"`
-	PageSize     int32  `json:"page_size,omitempty"`
-}
+// ListDocumentsApi ListDocuments 接口的 Req + Res。
+type (
+	ListDocumentsReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+		IndexStatus  string `json:"index_status,omitempty"`
+		Status       int32  `json:"status,omitempty"`
+		Page         int32  `json:"page,omitempty"`
+		PageSize     int32  `json:"page_size,omitempty"`
+	}
 
-type ListDocumentsRes struct {
-	Total     int64                    `json:"total,omitempty"`
-	Documents []*KnowledgeDocumentItem `json:"documents,omitempty"`
-}
+	ListDocumentsRes struct {
+		Total     int64                    `json:"total,omitempty"`
+		Documents []*KnowledgeDocumentItem `json:"documents,omitempty"`
+	}
+)
 
-type ListWorkspacesByUserReq struct {
-	UserId string `json:"user_id,omitempty"`
-}
+// ListWorkspacesByUserApi ListWorkspacesByUser 接口的 Req + Res。
+type (
+	ListWorkspacesByUserReq struct {
+		UserId string `json:"user_id,omitempty"`
+	}
 
-type ListWorkspacesByUserRes struct {
-	Workspaces []*GetLatestWorkspaceRes `json:"workspaces,omitempty"`
-}
+	ListWorkspacesByUserRes struct {
+		Workspaces []*GetLatestWorkspaceRes `json:"workspaces,omitempty"`
+	}
+)
 
-type ReindexDocumentReq struct {
-	DocumentId string `json:"document_id,omitempty"`
-}
+// ReindexDocumentApi ReindexDocument 接口的 Req + Res。
+type (
+	ReindexDocumentReq struct {
+		DocumentId string `json:"document_id,omitempty"`
+	}
 
-type ReindexDocumentRes struct {
-}
+	ReindexDocumentRes struct {
+	}
+)
 
-type RetrieveCollectionReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-	Query        string `json:"query,omitempty"`
-	TopK         int32  `json:"top_k,omitempty"`
-}
+// RetrieveCollectionApi RetrieveCollection 接口的 Req + Res。
+type (
+	RetrieveCollectionReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+		Query        string `json:"query,omitempty"`
+		TopK         int32  `json:"top_k,omitempty"`
+	}
 
-type RetrieveCollectionRes struct {
-	Hits   []*KnowledgeHit `json:"hits,omitempty"`
-	Notice string          `json:"notice,omitempty"`
-}
+	RetrieveCollectionRes struct {
+		Hits   []*KnowledgeHit `json:"hits,omitempty"`
+		Notice string          `json:"notice,omitempty"`
+	}
+)
 
-type SaveAiAssistantReq struct {
-	Scene   string `json:"scene,omitempty"`
-	AgentID string `json:"agent_id,omitempty"`
-	Name    string `json:"name,omitempty"`
-	Status  int32  `json:"status,omitempty"`
-}
+// SaveAiAssistantApi SaveAiAssistant 接口的 Req + Res。
+type (
+	SaveAiAssistantReq struct {
+		Scene   string `json:"scene,omitempty"`
+		AgentID string `json:"agent_id,omitempty"`
+		Name    string `json:"name,omitempty"`
+		Status  int32  `json:"status,omitempty"`
+	}
 
-type SaveAiAssistantRes struct {
-}
+	SaveAiAssistantRes struct {
+	}
+)
 
-type SaveWorkspacePathReq struct {
-	UserId      string `json:"user_id,omitempty"`
-	DeviceId    string `json:"device_id,omitempty"`
-	WorkspaceId string `json:"workspace_id,omitempty"`
-	Path        string `json:"path,omitempty"`
-}
+// SaveWorkspacePathApi SaveWorkspacePath 接口的 Req + Res。
+type (
+	SaveWorkspacePathReq struct {
+		UserId      string `json:"user_id,omitempty"`
+		DeviceId    string `json:"device_id,omitempty"`
+		WorkspaceId string `json:"workspace_id,omitempty"`
+		Path        string `json:"path,omitempty"`
+	}
 
-type SaveWorkspacePathRes struct {
-	Path string `json:"path,omitempty"`
-}
+	SaveWorkspacePathRes struct {
+		Path string `json:"path,omitempty"`
+	}
+)
 
-type SearchKnowledgeReq struct {
-	AgentID string `json:"agent_id,omitempty"`
-	Scene   string `json:"scene,omitempty"`
-	Query   string `json:"query,omitempty"`
-	TopK    int32  `json:"top_k,omitempty"`
-	UserId  string `json:"user_id,omitempty"`
-}
+// SearchKnowledgeApi SearchKnowledge 接口的 Req + Res。
+type (
+	SearchKnowledgeReq struct {
+		AgentID string `json:"agent_id,omitempty"`
+		Scene   string `json:"scene,omitempty"`
+		Query   string `json:"query,omitempty"`
+		TopK    int32  `json:"top_k,omitempty"`
+		UserId  string `json:"user_id,omitempty"`
+	}
 
-type SearchKnowledgeRes struct {
-	Hits []*KnowledgeHit `json:"hits,omitempty"`
-}
+	SearchKnowledgeRes struct {
+		Hits []*KnowledgeHit `json:"hits,omitempty"`
+	}
+)
 
-type UpdateAgentReq struct {
-	AgentID          string `json:"agent_id,omitempty"`
-	Name             string `json:"name,omitempty"`
-	Description      string `json:"description,omitempty"`
-	Source           string `json:"source,omitempty"`
-	Runtime          string `json:"runtime,omitempty"`
-	SystemPrompt     string `json:"system_prompt,omitempty"`
-	LlmModelId       string `json:"llm_model_id,omitempty"`
-	ModelParams      string `json:"model_params,omitempty"`
-	Tools            string `json:"tools,omitempty"`
-	McpServerIds     string `json:"mcp_server_ids,omitempty"`
-	KnowledgeIds     string `json:"knowledge_ids,omitempty"`
-	OpeningMessage   string `json:"opening_message,omitempty"`
-	OpeningQuestions string `json:"opening_questions,omitempty"`
-	Variables        string `json:"variables,omitempty"`
-	WorkflowConfig   string `json:"workflow_config,omitempty"`
-	Status           int32  `json:"status,omitempty"`
-	Sort             int32  `json:"sort,omitempty"`
-	Version          int64  `json:"version,omitempty"`
-}
+// UpdateAgentApi UpdateAgent 接口的 Req + Res。
+type (
+	UpdateAgentReq struct {
+		AgentID          string `json:"agent_id,omitempty"`
+		Name             string `json:"name,omitempty"`
+		Description      string `json:"description,omitempty"`
+		Source           string `json:"source,omitempty"`
+		Runtime          string `json:"runtime,omitempty"`
+		SystemPrompt     string `json:"system_prompt,omitempty"`
+		LlmModelId       string `json:"llm_model_id,omitempty"`
+		ModelParams      string `json:"model_params,omitempty"`
+		Tools            string `json:"tools,omitempty"`
+		McpServerIds     string `json:"mcp_server_ids,omitempty"`
+		KnowledgeIds     string `json:"knowledge_ids,omitempty"`
+		OpeningMessage   string `json:"opening_message,omitempty"`
+		OpeningQuestions string `json:"opening_questions,omitempty"`
+		Variables        string `json:"variables,omitempty"`
+		WorkflowConfig   string `json:"workflow_config,omitempty"`
+		Status           int32  `json:"status,omitempty"`
+		Sort             int32  `json:"sort,omitempty"`
+		Version          int64  `json:"version,omitempty"`
+	}
 
-type UpdateAgentRes struct {
-}
+	UpdateAgentRes struct {
+	}
+)
 
-type UpdateAgentCredentialReq struct {
-	CredentialId string `json:"credential_id,omitempty"`
-	Name         string `json:"name,omitempty"`
-	ModelService string `json:"model_service,omitempty"`
-	ChannelType  string `json:"channel_type,omitempty"`
-	BaseUrl      string `json:"base_url,omitempty"`
-	ApiKey       string `json:"api_key,omitempty"`
-	Sort         int32  `json:"sort,omitempty"`
-	Status       int32  `json:"status,omitempty"`
-}
+// UpdateAgentCredentialApi UpdateAgentCredential 接口的 Req + Res。
+type (
+	UpdateAgentCredentialReq struct {
+		CredentialId string `json:"credential_id,omitempty"`
+		Name         string `json:"name,omitempty"`
+		ModelService string `json:"model_service,omitempty"`
+		ChannelType  string `json:"channel_type,omitempty"`
+		BaseUrl      string `json:"base_url,omitempty"`
+		ApiKey       string `json:"api_key,omitempty"`
+		Sort         int32  `json:"sort,omitempty"`
+		Status       int32  `json:"status,omitempty"`
+	}
 
-type UpdateAgentCredentialRes struct {
-}
+	UpdateAgentCredentialRes struct {
+	}
+)
 
-type UpdateAgentMcpServerReq struct {
-	McpServerId string `json:"mcp_server_id,omitempty"`
-	Name        string `json:"name,omitempty"`
-	ServerName  string `json:"server_name,omitempty"`
-	Transport   string `json:"transport,omitempty"`
-	Config      string `json:"config,omitempty"`
-	Tools       string `json:"tools,omitempty"`
-	Status      int32  `json:"status,omitempty"`
-}
+// UpdateAgentMcpServerApi UpdateAgentMcpServer 接口的 Req + Res。
+type (
+	UpdateAgentMcpServerReq struct {
+		McpServerId string `json:"mcp_server_id,omitempty"`
+		Name        string `json:"name,omitempty"`
+		ServerName  string `json:"server_name,omitempty"`
+		Transport   string `json:"transport,omitempty"`
+		Config      string `json:"config,omitempty"`
+		Tools       string `json:"tools,omitempty"`
+		Status      int32  `json:"status,omitempty"`
+	}
 
-type UpdateAgentMcpServerRes struct {
-}
+	UpdateAgentMcpServerRes struct {
+	}
+)
 
-type UpdateAgentModelReq struct {
-	ModelId            string `json:"model_id,omitempty"`
-	Name               string `json:"name,omitempty"`
-	CredentialId       string `json:"credential_id,omitempty"`
-	ModelName          string `json:"model_name,omitempty"`
-	ContextWindow      int64  `json:"context_window,omitempty"`
-	MaxOutputTokens    int32  `json:"max_output_tokens,omitempty"`
-	InputModalities    string `json:"input_modalities,omitempty"`
-	OutputModalities   string `json:"output_modalities,omitempty"`
-	MaxTokensFlash     int32  `json:"max_tokens_flash,omitempty"`
-	MaxTokensLow       int32  `json:"max_tokens_low,omitempty"`
-	MaxTokensMedium    int32  `json:"max_tokens_medium,omitempty"`
-	MaxTokensHigh      int32  `json:"max_tokens_high,omitempty"`
-	InstructionRole    string `json:"instruction_role,omitempty"`
-	SupportsThinking   bool   `json:"supports_thinking,omitempty"`
-	ThinkingCanDisable bool   `json:"thinking_can_disable,omitempty"`
-	ThinkingLevels     string `json:"thinking_levels,omitempty"`
-	SupportsTools      bool   `json:"supports_tools,omitempty"`
-	SupportsVision     bool   `json:"supports_vision,omitempty"`
-	Sort               int32  `json:"sort,omitempty"`
-	Status             int32  `json:"status,omitempty"`
-}
+// UpdateAgentModelApi UpdateAgentModel 接口的 Req + Res。
+type (
+	UpdateAgentModelReq struct {
+		ModelId            string `json:"model_id,omitempty"`
+		Name               string `json:"name,omitempty"`
+		CredentialId       string `json:"credential_id,omitempty"`
+		ModelName          string `json:"model_name,omitempty"`
+		ContextWindow      int64  `json:"context_window,omitempty"`
+		MaxOutputTokens    int32  `json:"max_output_tokens,omitempty"`
+		InputModalities    string `json:"input_modalities,omitempty"`
+		OutputModalities   string `json:"output_modalities,omitempty"`
+		MaxTokensFlash     int32  `json:"max_tokens_flash,omitempty"`
+		MaxTokensLow       int32  `json:"max_tokens_low,omitempty"`
+		MaxTokensMedium    int32  `json:"max_tokens_medium,omitempty"`
+		MaxTokensHigh      int32  `json:"max_tokens_high,omitempty"`
+		InstructionRole    string `json:"instruction_role,omitempty"`
+		SupportsThinking   bool   `json:"supports_thinking,omitempty"`
+		ThinkingCanDisable bool   `json:"thinking_can_disable,omitempty"`
+		ThinkingLevels     string `json:"thinking_levels,omitempty"`
+		SupportsTools      bool   `json:"supports_tools,omitempty"`
+		SupportsVision     bool   `json:"supports_vision,omitempty"`
+		Sort               int32  `json:"sort,omitempty"`
+		Status             int32  `json:"status,omitempty"`
+	}
 
-type UpdateAgentModelRes struct {
-}
+	UpdateAgentModelRes struct {
+	}
+)
 
-type UpdateAgentToolReq struct {
-	ToolId      string `json:"tool_id,omitempty"`
-	Name        string `json:"name,omitempty"`
-	ToolType    string `json:"tool_type,omitempty"`
-	Config      string `json:"config,omitempty"`
-	Status      int32  `json:"status,omitempty"`
-	Sort        int32  `json:"sort,omitempty"`
-	Description string `json:"description,omitempty"`
-	Version     string `json:"version,omitempty"`
-	SkillMd     string `json:"skill_md,omitempty"`
-	FileName    string `json:"file_name,omitempty"`
-}
+// UpdateAgentToolApi UpdateAgentTool 接口的 Req + Res。
+type (
+	UpdateAgentToolReq struct {
+		ToolId      string `json:"tool_id,omitempty"`
+		Name        string `json:"name,omitempty"`
+		ToolType    string `json:"tool_type,omitempty"`
+		Config      string `json:"config,omitempty"`
+		Status      int32  `json:"status,omitempty"`
+		Sort        int32  `json:"sort,omitempty"`
+		Description string `json:"description,omitempty"`
+		Version     string `json:"version,omitempty"`
+		SkillMd     string `json:"skill_md,omitempty"`
+		FileName    string `json:"file_name,omitempty"`
+	}
 
-type UpdateAgentToolRes struct {
-}
+	UpdateAgentToolRes struct {
+	}
+)
 
-type UpdateCollectionReq struct {
-	CollectionId string `json:"collection_id,omitempty"`
-	Name         string `json:"name,omitempty"`
-	Kind         string `json:"kind,omitempty"`
-	AclMode      string `json:"acl_mode,omitempty"`
-	IndexConfig  string `json:"index_config,omitempty"`
-	Description  string `json:"description,omitempty"`
-	Status       int32  `json:"status,omitempty"`
-	Sort         int32  `json:"sort,omitempty"`
-}
+// UpdateCollectionApi UpdateCollection 接口的 Req + Res。
+type (
+	UpdateCollectionReq struct {
+		CollectionId string `json:"collection_id,omitempty"`
+		Name         string `json:"name,omitempty"`
+		Kind         string `json:"kind,omitempty"`
+		AclMode      string `json:"acl_mode,omitempty"`
+		IndexConfig  string `json:"index_config,omitempty"`
+		Description  string `json:"description,omitempty"`
+		Status       int32  `json:"status,omitempty"`
+		Sort         int32  `json:"sort,omitempty"`
+	}
 
-type UpdateCollectionRes struct {
-}
+	UpdateCollectionRes struct {
+	}
+)
 
-type UpdateDocumentReq struct {
-	DocumentId   string `json:"document_id,omitempty"`
-	Title        string `json:"title,omitempty"`
-	DocType      string `json:"doc_type,omitempty"`
-	ContentText  string `json:"content_text,omitempty"`
-	MetadataText string `json:"metadata_text,omitempty"`
-	RagEnabled   bool   `json:"rag_enabled,omitempty"`
-	Status       int32  `json:"status,omitempty"`
-	SourceDocId  string `json:"source_doc_id,omitempty"`
-	SyncMode     string `json:"sync_mode,omitempty"`
-	SyncInterval int32  `json:"sync_interval,omitempty"`
-}
+// UpdateDocumentApi UpdateDocument 接口的 Req + Res。
+type (
+	UpdateDocumentReq struct {
+		DocumentId   string `json:"document_id,omitempty"`
+		Title        string `json:"title,omitempty"`
+		DocType      string `json:"doc_type,omitempty"`
+		ContentText  string `json:"content_text,omitempty"`
+		MetadataText string `json:"metadata_text,omitempty"`
+		RagEnabled   bool   `json:"rag_enabled,omitempty"`
+		Status       int32  `json:"status,omitempty"`
+		SourceDocId  string `json:"source_doc_id,omitempty"`
+		SyncMode     string `json:"sync_mode,omitempty"`
+		SyncInterval int32  `json:"sync_interval,omitempty"`
+	}
 
-type UpdateDocumentRes struct {
-}
+	UpdateDocumentRes struct {
+	}
+)
 
-type UpsertWorkspaceReq struct {
-	UserId      string `json:"user_id,omitempty"`
-	DeviceId    string `json:"device_id,omitempty"`
-	WorkspaceId string `json:"workspace_id,omitempty"`
-	Name        string `json:"name,omitempty"`
-	Path        string `json:"path,omitempty"`
-}
+// UpsertWorkspaceApi UpsertWorkspace 接口的 Req + Res。
+type (
+	UpsertWorkspaceReq struct {
+		UserId      string `json:"user_id,omitempty"`
+		DeviceId    string `json:"device_id,omitempty"`
+		WorkspaceId string `json:"workspace_id,omitempty"`
+		Name        string `json:"name,omitempty"`
+		Path        string `json:"path,omitempty"`
+	}
 
-type UpsertWorkspaceRes struct {
-}
+	UpsertWorkspaceRes struct {
+	}
+)

@@ -15,8 +15,8 @@ import (
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"time"
 
-	util "beaver/utils/uuid"
 	"github.com/beaver-im/beaver-server-open/common/constants"
+	util "github.com/beaver-im/beaver-server-open/utils/uuid"
 	"gorm.io/gorm"
 )
 

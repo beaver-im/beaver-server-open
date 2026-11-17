@@ -27,11 +27,11 @@ import (
 	"fmt"
 	"regexp"
 
-	"beaver/core/coregorm"
-	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
+	"github.com/beaver-im/beaver-server-open/core/coregorm"
 	"gorm.io/gorm"
 )
 

@@ -30,9 +30,9 @@ import (
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
-	util "beaver/utils/uuid"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
+	util "github.com/beaver-im/beaver-server-open/utils/uuid"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -74,12 +74,12 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		return nil, fmt.Errorf("应用未启用")
 	}
 
-	userRes, err := server.SearchUser(l.ctx, nil, &servertype.SearchUserReq{
+	userRes, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
 		Keyword: req.Account,
 		Type:    "email",
 	})
 	if err != nil {
-		userRes, err = server.SearchUser(l.ctx, nil, &servertype.SearchUserReq{
+		userRes, err = server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
 			Keyword: req.Account,
 			Type:    "userId",
 		})
@@ -92,7 +92,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		return nil, errors.New("账号或密码错误")
 	}
 
-	verifyRes, err := server.VerifyPassword(l.ctx, nil, &servertype.VerifyPasswordReq{
+	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
 		UserId:   userRes.UserInfo.UserId,
 		Password: req.Password,
 	})

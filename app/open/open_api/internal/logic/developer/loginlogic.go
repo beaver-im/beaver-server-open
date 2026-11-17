@@ -26,9 +26,9 @@ import (
 	"errors"
 	"time"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
-	"beaver/utils/jwts"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/utils/jwts"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -52,12 +52,12 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 }
 
 func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error) {
-	userRes, err := server.SearchUser(l.ctx, nil, &servertype.SearchUserReq{
+	userRes, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
 		Keyword: req.Username,
 		Type:    "phone",
 	})
 	if err != nil {
-		userRes, err = server.SearchUser(l.ctx, nil, &servertype.SearchUserReq{
+		userRes, err = server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
 			Keyword: req.Username,
 			Type:    "email",
 		})
@@ -67,7 +67,7 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 		return nil, errors.New("用户名或密码错误")
 	}
 
-	verifyRes, err := server.VerifyPassword(l.ctx, nil, &servertype.VerifyPasswordReq{
+	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
 		UserId:   userRes.UserInfo.UserId,
 		Password: req.Password,
 	})

@@ -49,7 +49,9 @@ const (
 //
 // DigitalID = UserModel.UserID；名字/头像/简介只在 UserModel,本表不存展示字段。
 // AgentID = 所绑 Agent.agent_id:builtin/workflow 必填且 Runtime 必须与 Agent.runtime 一致;
-//           external 可为空(外部自己跑大脑)。
+//
+//	external 可为空(外部自己跑大脑)。
+//
 // 人设/模型/工具/MCP/工作流配置统一在 AI 服务 agents 表,open 侧只按 agent_id 引用,
 // 渠道特有参数(external callbackUrl 等)落 open_digital_channel_config。
 type OpenDigital struct {

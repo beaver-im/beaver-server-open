@@ -28,13 +28,13 @@ import (
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
-	"beaver/utils/jwts"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/utils/jwts"
 
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -87,7 +87,7 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		return nil, errors.New("获取用户信息失败")
 	}
 
-	userRes, err := server.UserInfo(l.ctx, nil, &servertype.UserInfoReq{
+	userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{
 		UserID: tokenRecord.UserID,
 	})
 	if err != nil || userRes.UserInfo == nil {

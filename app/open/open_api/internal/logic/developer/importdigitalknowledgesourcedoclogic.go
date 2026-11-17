@@ -16,8 +16,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -69,7 +69,7 @@ func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(r
 			continue
 		}
 		// 1) 按当前用户鉴权：文档不可见 / 无权限则 GetDoc 报错，计入失败。
-		if _, authErr := doccli.GetDoc(l.ctx, nil, &doctype.GetDocReq{
+		if _, authErr := doccli.GetDocApi(l.ctx, nil, &doctype.GetDocReq{
 			DocId:  docID,
 			UserId: req.UserID,
 		}); authErr != nil {
@@ -83,7 +83,7 @@ func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(r
 		if docType == "" {
 			docType = "doc"
 		}
-		if _, createErr := ai.CreateDocument(l.ctx, nil, &aitype.CreateDocumentReq{
+		if _, createErr := ai.CreateDocumentApi(l.ctx, nil, &aitype.CreateDocumentReq{
 			CollectionId: collectionID,
 			DocType:      docType,
 			SourceType:   "doc",

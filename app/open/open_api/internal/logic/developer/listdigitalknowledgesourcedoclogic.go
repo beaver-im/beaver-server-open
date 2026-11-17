@@ -16,8 +16,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -49,7 +49,7 @@ func (l *ListDigitalKnowledgeSourceDocLogic) ListDigitalKnowledgeSourceDoc(req *
 		return &types.ListDigitalKnowledgeSourceDocRes{List: []types.DigitalKnowledgeSourceDoc{}, Total: 0}, nil
 	}
 
-	res, rpcErr := ai.ListDocuments(l.ctx, nil, &aitype.ListDocumentsReq{
+	res, rpcErr := ai.ListDocumentsApi(l.ctx, nil, &aitype.ListDocumentsReq{
 		CollectionId: collectionID,
 		Page:         1,
 		PageSize:     200,

@@ -107,7 +107,7 @@ func fillBotInfo(ctx context.Context, svcCtx *svc.ServiceContext, row *botmodels
 		ViewerIDs:  loadBotViewerIDs(svcCtx.DB, row.BotID),
 		CreatedAt:  row.CreatedAt.Unix(),
 	}
-	if userRes, err := server.UserInfo(ctx, nil, &servertype.UserInfoReq{UserID: row.BotID}); err == nil && userRes.UserInfo != nil {
+	if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: row.BotID}); err == nil && userRes.UserInfo != nil {
 		info.Name = userRes.UserInfo.NickName
 		info.Avatar = userRes.UserInfo.Avatar
 		info.Description = userRes.UserInfo.Abstract

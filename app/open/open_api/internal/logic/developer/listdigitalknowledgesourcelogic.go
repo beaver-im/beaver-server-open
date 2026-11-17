@@ -16,8 +16,8 @@ import (
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -70,7 +70,7 @@ func collectionDocCount(ctx context.Context, svcCtx *svc.ServiceContext, logger 
 	if collectionID == "" {
 		return 0
 	}
-	res, rpcErr := ai.ListDocuments(ctx, nil, &aitype.ListDocumentsReq{
+	res, rpcErr := ai.ListDocumentsApi(ctx, nil, &aitype.ListDocumentsReq{
 		CollectionId: collectionID,
 		Page:         1,
 		PageSize:     1,

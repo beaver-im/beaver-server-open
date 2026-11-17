@@ -16,8 +16,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -54,7 +54,7 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 	serverName := strings.TrimSpace(req.ServerName)
 
 	if req.McpServerID == "" {
-		created, err := ai.CreateAgentMcpServer(l.ctx, nil, &aitype.CreateAgentMcpServerReq{
+		created, err := ai.CreateAgentMcpServerApi(l.ctx, nil, &aitype.CreateAgentMcpServerReq{
 			Name:       name,
 			ServerName: serverName,
 			Transport:  transport,
@@ -71,7 +71,7 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 		return &types.SaveDigitalMcpRes{McpServerID: created.McpServerId}, nil
 	}
 
-	if _, err := ai.UpdateAgentMcpServer(l.ctx, nil, &aitype.UpdateAgentMcpServerReq{
+	if _, err := ai.UpdateAgentMcpServerApi(l.ctx, nil, &aitype.UpdateAgentMcpServerReq{
 		McpServerId: req.McpServerID,
 		Name:        name,
 		ServerName:  serverName,

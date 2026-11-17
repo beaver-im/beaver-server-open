@@ -15,8 +15,8 @@ import (
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -64,7 +64,7 @@ func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *t
 	}
 
 	// IM 用户是另一个域的实体，失败不回滚：主表已删，鉴权层查不到就是不可用
-	if _, err := server.DeleteUsers(l.ctx, nil, &servertype.DeleteUsersReq{
+	if _, err := server.DeleteUsersApi(l.ctx, nil, &servertype.DeleteUsersReq{
 		UserIds: []string{partner.DigitalID},
 	}); err != nil {
 		l.logger.Error(model.LogMsg{

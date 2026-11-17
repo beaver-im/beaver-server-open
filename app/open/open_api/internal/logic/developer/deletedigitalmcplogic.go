@@ -15,8 +15,8 @@ import (
 
 	ai "github.com/beaver-im/beaver-server-open/remote/ai"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -46,7 +46,7 @@ func (l *DeleteDigitalMcpLogic) DeleteDigitalMcp(req *types.DeleteDigitalMcpReq)
 	if req.McpServerID == "" {
 		return nil, errors.New("mcpServerId 不能为空")
 	}
-	if _, err := ai.DeleteAgentMcpServer(l.ctx, nil, &aitype.DeleteAgentMcpServerReq{
+	if _, err := ai.DeleteAgentMcpServerApi(l.ctx, nil, &aitype.DeleteAgentMcpServerReq{
 		McpServerId: req.McpServerID,
 	}); err != nil {
 		l.logger.Error(model.LogMsg{Text: "删除 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})

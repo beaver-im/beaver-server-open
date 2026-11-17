@@ -25,41 +25,53 @@
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
 package server
 
-type AddGroupMemberReq struct {
-	GroupId    string `json:"group_id,omitempty"`
-	UserId     string `json:"user_id,omitempty"`
-	OperatedBy string `json:"operated_by,omitempty"`
-}
+// AddGroupMemberApi AddGroupMember 接口的 Req + Res。
+type (
+	AddGroupMemberReq struct {
+		GroupId    string `json:"group_id,omitempty"`
+		UserId     string `json:"user_id,omitempty"`
+		OperatedBy string `json:"operated_by,omitempty"`
+	}
 
-type AddGroupMemberRes struct {
-	Added         bool  `json:"added,omitempty"`
-	MemberVersion int64 `json:"member_version,omitempty"`
-}
+	AddGroupMemberRes struct {
+		Added         bool  `json:"added,omitempty"`
+		MemberVersion int64 `json:"member_version,omitempty"`
+	}
+)
 
-type GetFriendIdsRequest struct {
-	UserID string `json:"UserID,omitempty"`
-}
+// GetFriendIdsApi GetFriendIds 接口的 Req + Res。
+type (
+	GetFriendIdsRequest struct {
+		UserID string `json:"UserID,omitempty"`
+	}
 
-type GetFriendIdsResponse struct {
-	FriendIds []string `json:"friend_ids,omitempty"`
-}
+	GetFriendIdsResponse struct {
+		FriendIds []string `json:"friend_ids,omitempty"`
+	}
+)
 
-type GetGroupsListByIdsReq struct {
-	GroupIDs []string `json:"groupIDs,omitempty"`
-	Since    int64    `json:"since,omitempty"`
-}
+// GetGroupsListByIdsApi GetGroupsListByIds 接口的 Req + Res。
+type (
+	GetGroupsListByIdsReq struct {
+		GroupIDs []string `json:"groupIDs,omitempty"`
+		Since    int64    `json:"since,omitempty"`
+	}
 
-type GetGroupsListByIdsRes struct {
-	Groups []*GroupListById `json:"groups,omitempty"`
-}
+	GetGroupsListByIdsRes struct {
+		Groups []*GroupListById `json:"groups,omitempty"`
+	}
+)
 
-type GetUserGroupIDsReq struct {
-	UserID string `json:"userID,omitempty"`
-}
+// GetUserGroupIDsApi GetUserGroupIDs 接口的 Req + Res。
+type (
+	GetUserGroupIDsReq struct {
+		UserID string `json:"userID,omitempty"`
+	}
 
-type GetUserGroupIDsRes struct {
-	GroupIDs []string `json:"groupIDs,omitempty"`
-}
+	GetUserGroupIDsRes struct {
+		GroupIDs []string `json:"groupIDs,omitempty"`
+	}
+)
 
 type GroupListById struct {
 	GroupID     string `json:"groupID,omitempty"`
@@ -71,13 +83,16 @@ type GroupListById struct {
 	UpdatedAt   int64  `json:"updatedAt,omitempty"`
 }
 
-type RemoveGroupMemberReq struct {
-	GroupId    string `json:"group_id,omitempty"`
-	UserId     string `json:"user_id,omitempty"`
-	OperatedBy string `json:"operated_by,omitempty"`
-	Kick       bool   `json:"kick,omitempty"`
-}
+// RemoveGroupMemberApi RemoveGroupMember 接口的 Req + Res。
+type (
+	RemoveGroupMemberReq struct {
+		GroupId    string `json:"group_id,omitempty"`
+		UserId     string `json:"user_id,omitempty"`
+		OperatedBy string `json:"operated_by,omitempty"`
+		Kick       bool   `json:"kick,omitempty"`
+	}
 
-type RemoveGroupMemberRes struct {
-	MemberVersion int64 `json:"member_version,omitempty"`
-}
+	RemoveGroupMemberRes struct {
+		MemberVersion int64 `json:"member_version,omitempty"`
+	}
+)

@@ -33,87 +33,92 @@ import (
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
-func UserListInfo(ctx context.Context, header http.Header, in *servertype.UserListInfoReq) (*servertype.UserListInfoRes, error) {
+func UserListInfoApi(ctx context.Context, header http.Header, in *servertype.UserListInfoReq) (*servertype.UserListInfoRes, error) {
 	return Post[servertype.UserListInfoRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/list_info", header, in)
 }
 
-func InitializeConversation(ctx context.Context, header http.Header, in *servertype.InitializeConversationReq) (*servertype.InitializeConversationRes, error) {
+func InitializeConversationApi(ctx context.Context, header http.Header, in *servertype.InitializeConversationReq) (*servertype.InitializeConversationRes, error) {
 	return Post[servertype.InitializeConversationRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/initialize_conversation", header, in)
 }
 
-func SendNotificationMessage(ctx context.Context, header http.Header, in *servertype.SendNotificationMessageReq) (*servertype.SendNotificationMessageRes, error) {
+func SendNotificationMessageApi(ctx context.Context, header http.Header, in *servertype.SendNotificationMessageReq) (*servertype.SendNotificationMessageRes, error) {
 	return Post[servertype.SendNotificationMessageRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/send_notification_message", header, in)
 }
 
-func PushEvent(ctx context.Context, header http.Header, in *servertype.PushEventReq) (*servertype.PushEventRes, error) {
+func PushEventApi(ctx context.Context, header http.Header, in *servertype.PushEventReq) (*servertype.PushEventRes, error) {
 	return Post[servertype.PushEventRes](ctx, commonconfig.BeaverUrl+"/beaver/api/notification/machine/v1/push_event", header, in)
 }
 
-func GetFriendIds(ctx context.Context, header http.Header, in *servertype.GetFriendIdsRequest) (*servertype.GetFriendIdsResponse, error) {
+func GetFriendIdsApi(ctx context.Context, header http.Header, in *servertype.GetFriendIdsRequest) (*servertype.GetFriendIdsResponse, error) {
 	return Post[servertype.GetFriendIdsResponse](ctx, commonconfig.BeaverUrl+"/beaver/api/friend/machine/v1/ids", header, in)
 }
 
 // UserInfo A 主体用户信息查询（通话发起人/被邀请人资料展示）。
-func UserInfo(ctx context.Context, header http.Header, in *servertype.UserInfoReq) (*servertype.UserInfoRes, error) {
+func UserInfoApi(ctx context.Context, header http.Header, in *servertype.UserInfoReq) (*servertype.UserInfoRes, error) {
 	return Post[servertype.UserInfoRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/profile/v1/user_info", header, in)
 }
 
 // SendMsg A 主体消息发送（通话挂断后往会话投递通话消息）。
-func SendMsg(ctx context.Context, header http.Header, in *servertype.SendMsgReq) (*servertype.SendMsgRes, error) {
+func SendMsgApi(ctx context.Context, header http.Header, in *servertype.SendMsgReq) (*servertype.SendMsgRes, error) {
 	return Post[servertype.SendMsgRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/send", header, in)
 }
 
 // SearchUser A 主体用户搜索。
-func SearchUser(ctx context.Context, header http.Header, in *servertype.SearchUserReq) (*servertype.SearchUserRes, error) {
+func SearchUserApi(ctx context.Context, header http.Header, in *servertype.SearchUserReq) (*servertype.SearchUserRes, error) {
 	return Post[servertype.SearchUserRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/search", header, in)
 }
 
 // DeleteUsers A 主体删除用户。
-func DeleteUsers(ctx context.Context, header http.Header, in *servertype.DeleteUsersReq) (*servertype.DeleteUsersRes, error) {
+func DeleteUsersApi(ctx context.Context, header http.Header, in *servertype.DeleteUsersReq) (*servertype.DeleteUsersRes, error) {
 	return Post[servertype.DeleteUsersRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/delete", header, in)
 }
 
 // UpdateUsers A 主体更新用户。
-func UpdateUsers(ctx context.Context, header http.Header, in *servertype.UpdateUsersReq) (*servertype.UpdateUsersRes, error) {
+func UpdateUsersApi(ctx context.Context, header http.Header, in *servertype.UpdateUsersReq) (*servertype.UpdateUsersRes, error) {
 	return Post[servertype.UpdateUsersRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/update", header, in)
 }
 
 // UserUpdateDisplay A 主体更新用户展示信息。
-func UserUpdateDisplay(ctx context.Context, header http.Header, in *servertype.UserUpdateDisplayReq) (*servertype.UserUpdateDisplayRes, error) {
+func UserUpdateDisplayApi(ctx context.Context, header http.Header, in *servertype.UserUpdateDisplayReq) (*servertype.UserUpdateDisplayRes, error) {
 	return Post[servertype.UserUpdateDisplayRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/update_display", header, in)
 }
 
 // GetChatMessage A 主体取单条消息。
-func GetChatMessage(ctx context.Context, header http.Header, in *servertype.GetChatMessageReq) (*servertype.GetChatMessageRes, error) {
+func GetChatMessageApi(ctx context.Context, header http.Header, in *servertype.GetChatMessageReq) (*servertype.GetChatMessageRes, error) {
 	return Post[servertype.GetChatMessageRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/get_message", header, in)
 }
 
 // AddGroupMember A 主体群加人。
-func AddGroupMember(ctx context.Context, header http.Header, in *servertype.AddGroupMemberReq) (*servertype.AddGroupMemberRes, error) {
+func AddGroupMemberApi(ctx context.Context, header http.Header, in *servertype.AddGroupMemberReq) (*servertype.AddGroupMemberRes, error) {
 	return Post[servertype.AddGroupMemberRes](ctx, commonconfig.BeaverUrl+"/beaver/api/group/machine/v1/add_member", header, in)
 }
 
 // GetGroupsListByIds A 主体按 ID 批量取群。
-func GetGroupsListByIds(ctx context.Context, header http.Header, in *servertype.GetGroupsListByIdsReq) (*servertype.GetGroupsListByIdsRes, error) {
+func GetGroupsListByIdsApi(ctx context.Context, header http.Header, in *servertype.GetGroupsListByIdsReq) (*servertype.GetGroupsListByIdsRes, error) {
 	return Post[servertype.GetGroupsListByIdsRes](ctx, commonconfig.BeaverUrl+"/beaver/api/group/machine/v1/list_by_ids", header, in)
 }
 
 // GetUserGroupIDs A 主体取用户群 ID 列表。
-func GetUserGroupIDs(ctx context.Context, header http.Header, in *servertype.GetUserGroupIDsReq) (*servertype.GetUserGroupIDsRes, error) {
+func GetUserGroupIDsApi(ctx context.Context, header http.Header, in *servertype.GetUserGroupIDsReq) (*servertype.GetUserGroupIDsRes, error) {
 	return Post[servertype.GetUserGroupIDsRes](ctx, commonconfig.BeaverUrl+"/beaver/api/group/machine/v1/ids", header, in)
 }
 
 // RemoveGroupMember A 主体群踢人。
-func RemoveGroupMember(ctx context.Context, header http.Header, in *servertype.RemoveGroupMemberReq) (*servertype.RemoveGroupMemberRes, error) {
+func RemoveGroupMemberApi(ctx context.Context, header http.Header, in *servertype.RemoveGroupMemberReq) (*servertype.RemoveGroupMemberRes, error) {
 	return Post[servertype.RemoveGroupMemberRes](ctx, commonconfig.BeaverUrl+"/beaver/api/group/machine/v1/remove_member", header, in)
 }
 
 // VerifyPassword A 主体密码校验。
-func VerifyPassword(ctx context.Context, header http.Header, in *servertype.VerifyPasswordReq) (*servertype.VerifyPasswordRes, error) {
+func VerifyPasswordApi(ctx context.Context, header http.Header, in *servertype.VerifyPasswordReq) (*servertype.VerifyPasswordRes, error) {
 	return Post[servertype.VerifyPasswordRes](ctx, commonconfig.BeaverUrl+"/beaver/api/auth/machine/v1/verify_password", header, in)
 }
 
 // UserCreate A 主体创建用户。
-func UserCreate(ctx context.Context, header http.Header, in *servertype.UserCreateReq) (*servertype.UserCreateRes, error) {
+func UserCreateApi(ctx context.Context, header http.Header, in *servertype.UserCreateReq) (*servertype.UserCreateRes, error) {
 	return Post[servertype.UserCreateRes](ctx, commonconfig.BeaverUrl+"/beaver/api/user/machine/v1/create", header, in)
+}
+
+// ConversationMembers A 主体查会话成员 ID（群聊/圈子同一张会话成员表）。
+func ConversationMembersApi(ctx context.Context, header http.Header, in *servertype.ConversationMembersReq) (*servertype.ConversationMembersRes, error) {
+	return Post[servertype.ConversationMembersRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/conversation_members", header, in)
 }

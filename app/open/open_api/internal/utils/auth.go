@@ -11,8 +11,8 @@ package utils
 
 import (
 	"errors"
-	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"gorm.io/gorm"
 	"strings"
 	"time"

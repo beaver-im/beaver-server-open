@@ -25,47 +25,73 @@
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
 package server
 
-type DeleteUsersReq struct {
-	UserIds []string `json:"user_ids,omitempty"`
-}
+// 用户类型（UserCreateReq.UserType）：与 A 主体 user 域约定值一致。
+const (
+	UserTypeNormal  int32 = 1 // 普通用户
+	UserTypeBot     int32 = 2 // 推送机器人
+	UserTypeDigital int32 = 3 // 数字伙伴
+)
 
-type DeleteUsersRes struct {
-	AffectedCount int64 `json:"affected_count,omitempty"`
-}
+// 注册来源（UserCreateReq.Source）：与 A 主体 user 域约定值一致。
+const (
+	SourcePhone int32 = 1 // 手机号
+	SourceEmail int32 = 2 // 邮箱
+	SourceGroup int32 = 3 // 群内创建
+)
 
-type SearchUserReq struct {
-	Keyword string `json:"keyword,omitempty"`
-	Type    string `json:"type,omitempty"`
-}
+// DeleteUsersApi DeleteUsers 接口的 Req + Res。
+type (
+	DeleteUsersReq struct {
+		UserIds []string `json:"user_ids,omitempty"`
+	}
 
-type SearchUserRes struct {
-	UserInfo *UserInfo `json:"user_info,omitempty"`
-}
+	DeleteUsersRes struct {
+		AffectedCount int64 `json:"affected_count,omitempty"`
+	}
+)
 
-type UpdateUsersReq struct {
-	UserIds       []string `json:"user_ids,omitempty"`
-	PatchNickName *string  `json:"patch_nick_name,omitempty"`
-	PatchEmail    *string  `json:"patch_email,omitempty"`
-	PatchAvatar   *string  `json:"patch_avatar,omitempty"`
-	PatchAbstract *string  `json:"patch_abstract,omitempty"`
-}
+// SearchUserApi SearchUser 接口的 Req + Res。
+type (
+	SearchUserReq struct {
+		Keyword string `json:"keyword,omitempty"`
+		Type    string `json:"type,omitempty"`
+	}
 
-type UpdateUsersRes struct {
-	AffectedCount int64 `json:"affected_count,omitempty"`
-}
+	SearchUserRes struct {
+		UserInfo *UserInfo `json:"user_info,omitempty"`
+	}
+)
 
-type UserCreateReq struct {
-	Phone    string `json:"phone,omitempty"`
-	Source   int32  `json:"source,omitempty"`
-	Email    string `json:"email,omitempty"`
-	NickName string `json:"nick_name,omitempty"`
-	UserType int32  `json:"user_type,omitempty"`
-	Abstract string `json:"abstract,omitempty"`
-}
+// UpdateUsersApi UpdateUsers 接口的 Req + Res。
+type (
+	UpdateUsersReq struct {
+		UserIds       []string `json:"user_ids,omitempty"`
+		PatchNickName *string  `json:"patch_nick_name,omitempty"`
+		PatchEmail    *string  `json:"patch_email,omitempty"`
+		PatchAvatar   *string  `json:"patch_avatar,omitempty"`
+		PatchAbstract *string  `json:"patch_abstract,omitempty"`
+	}
 
-type UserCreateRes struct {
-	UserID string `json:"userID,omitempty"`
-}
+	UpdateUsersRes struct {
+		AffectedCount int64 `json:"affected_count,omitempty"`
+	}
+)
+
+// UserCreateApi UserCreate 接口的 Req + Res。
+type (
+	UserCreateReq struct {
+		Phone    string `json:"phone,omitempty"`
+		Source   int32  `json:"source,omitempty"`
+		Email    string `json:"email,omitempty"`
+		NickName string `json:"nick_name,omitempty"`
+		UserType int32  `json:"user_type,omitempty"`
+		Abstract string `json:"abstract,omitempty"`
+	}
+
+	UserCreateRes struct {
+		UserID string `json:"userID,omitempty"`
+	}
+)
 
 type UserInfo struct {
 	UserId    string `json:"user_id,omitempty"`
@@ -82,38 +108,50 @@ type UserInfo struct {
 	UpdatedAt string `json:"updated_at,omitempty"`
 }
 
-type UserInfoReq struct {
-	UserID string `json:"userID,omitempty"`
-}
+// UserInfoApi UserInfo 接口的 Req + Res。
+type (
+	UserInfoReq struct {
+		UserID string `json:"userID,omitempty"`
+	}
 
-type UserInfoRes struct {
-	UserInfo *UserInfo `json:"user_info,omitempty"`
-}
+	UserInfoRes struct {
+		UserInfo *UserInfo `json:"user_info,omitempty"`
+	}
+)
 
-type UserListInfoReq struct {
-	UserIdList     []string `json:"user_id_list,omitempty"`
-	SinceTimestamp int64    `json:"since_timestamp,omitempty"`
-}
+// UserListInfoApi UserListInfo 接口的 Req + Res。
+type (
+	UserListInfoReq struct {
+		UserIdList     []string `json:"user_id_list,omitempty"`
+		SinceTimestamp int64    `json:"since_timestamp,omitempty"`
+	}
 
-type UserListInfoRes struct {
-	UserInfo map[string]*UserInfo `json:"user_info,omitempty"`
-}
+	UserListInfoRes struct {
+		UserInfo map[string]*UserInfo `json:"user_info,omitempty"`
+	}
+)
 
-type UserUpdateDisplayReq struct {
-	UserId   string `json:"user_id,omitempty"`
-	NickName string `json:"nick_name,omitempty"`
-	Avatar   string `json:"avatar,omitempty"`
-}
+// UserUpdateDisplayApi UserUpdateDisplay 接口的 Req + Res。
+type (
+	UserUpdateDisplayReq struct {
+		UserId   string `json:"user_id,omitempty"`
+		NickName string `json:"nick_name,omitempty"`
+		Avatar   string `json:"avatar,omitempty"`
+	}
 
-type UserUpdateDisplayRes struct {
-	Version int64 `json:"version,omitempty"`
-}
+	UserUpdateDisplayRes struct {
+		Version int64 `json:"version,omitempty"`
+	}
+)
 
-type VerifyPasswordReq struct {
-	UserId   string `json:"user_id,omitempty"`
-	Password string `json:"password,omitempty"`
-}
+// VerifyPasswordApi VerifyPassword 接口的 Req + Res。
+type (
+	VerifyPasswordReq struct {
+		UserId   string `json:"user_id,omitempty"`
+		Password string `json:"password,omitempty"`
+	}
 
-type VerifyPasswordRes struct {
-	Valid bool `json:"valid,omitempty"`
-}
+	VerifyPasswordRes struct {
+		Valid bool `json:"valid,omitempty"`
+	}
+)

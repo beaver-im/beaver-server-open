@@ -15,12 +15,11 @@ import (
 	"errors"
 	"fmt"
 
-	user_models "beaver/app/account/account_models/user"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
@@ -52,17 +51,17 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		return nil, errors.New("visibility 无效")
 	}
 
-	createRes, err := server.UserCreate(ctx, nil, &servertype.UserCreateReq{
+	createRes, err := server.UserCreateApi(ctx, nil, &servertype.UserCreateReq{
 		NickName: in.Name,
 		Abstract: in.Description,
-		UserType: int32(user_models.UserTypeDigital),
-		Source:   int32(user_models.SourceGroup),
+		UserType: servertype.UserTypeDigital,
+		Source:   servertype.SourceGroup,
 	})
 	if err != nil {
 		return nil, errors.New("创建数字伙伴 IM 用户失败")
 	}
 	if in.Avatar != "" {
-		_, _ = server.UserUpdateDisplay(ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, _ = server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
 			UserId: createRes.UserID,
 			Avatar: in.Avatar,
 		})
@@ -170,7 +169,7 @@ func ListDigitals(ctx context.Context, db *gorm.DB, in *ListDigitalsReq) (*ListD
 	}
 	names := map[string]*servertype.UserInfo{}
 	if len(ids) > 0 {
-		if res, err := server.UserListInfo(ctx, nil, &servertype.UserListInfoReq{UserIdList: ids}); err == nil && res != nil {
+		if res, err := server.UserListInfoApi(ctx, nil, &servertype.UserListInfoReq{UserIdList: ids}); err == nil && res != nil {
 			names = res.UserInfo
 		}
 	}
@@ -219,7 +218,7 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 	}
 
 	if in.Name != "" {
-		if _, err := server.UserUpdateDisplay(ctx, nil, &servertype.UserUpdateDisplayReq{
+		if _, err := server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
 			UserId:   in.DigitalId,
 			NickName: in.Name,
 		}); err != nil {

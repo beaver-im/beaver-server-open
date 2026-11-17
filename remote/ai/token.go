@@ -35,7 +35,7 @@ import (
 // GetToken 用 client_credentials 换一次出站令牌，返回 access_token 与有效期（秒，0 表示对端没给）。
 //
 // 换票是 beaver-ai 的一个独立接口，地址和表单都在这里，调用方只管拿票。
-func GetToken(ctx context.Context, clientID, clientSecret string) (string, int, error) {
+func GetTokenApi(ctx context.Context, clientID, clientSecret string) (string, int, error) {
 	form := url.Values{}
 	form.Set("grant_type", "client_credentials")
 	form.Set("client_id", clientID)

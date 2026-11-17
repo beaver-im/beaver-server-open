@@ -26,10 +26,10 @@ import (
 	"sync"
 	"time"
 
-	ws_response "beaver/app/ws/ws_api/response"
-	type_struct "beaver/app/ws/ws_api/types"
-	"beaver/common/wsEnum/wsCommandConst"
-	"beaver/utils/beaverlog/model"
+	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsCommandConst"
+	ws_response "github.com/beaver-im/beaver-server-open/types/ws/response"
+	type_struct "github.com/beaver-im/beaver-server-open/types/ws/types"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/gorilla/websocket"
 )
