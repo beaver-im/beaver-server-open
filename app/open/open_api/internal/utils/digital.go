@@ -47,8 +47,8 @@ func RequireDigitalEnabled(partner *digitalmodels.OpenDigital) error {
 	if partner == nil {
 		return errors.New("数字伙伴不存在")
 	}
-	if partner.Status != digitalmodels.DigitalStatusEnabled {
-		return errors.New("数字伙伴已禁用")
+	if partner.Status != digitalmodels.DigitalStatusPublished {
+		return errors.New("数字伙伴未发布")
 	}
 	return nil
 }

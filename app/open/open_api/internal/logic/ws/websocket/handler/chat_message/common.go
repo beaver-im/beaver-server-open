@@ -77,18 +77,18 @@ func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([
 // 排除机器人自己；这里一次取全量后本地过滤，顺带完成「机器人在不在这个会话里」的校验。
 func resolveGroupRecipients(ctx context.Context, digitalID, conversationID string) ([]string, error) {
 	res, err := server.ConversationMembersApi(ctx, nil, &servertype.ConversationMembersReq{
-		ConversationId: conversationID,
+		ConversationID: conversationID,
 	})
 	if err != nil {
 		return nil, err
 	}
-	if res == nil || len(res.UserIds) == 0 {
+	if res == nil || len(res.UserIDs) == 0 {
 		return nil, errors.New("会话不存在或没有成员")
 	}
 
-	recipients := make([]string, 0, len(res.UserIds))
+	recipients := make([]string, 0, len(res.UserIDs))
 	inConversation := false
-	for _, uid := range res.UserIds {
+	for _, uid := range res.UserIDs {
 		if uid == digitalID {
 			inConversation = true
 			continue

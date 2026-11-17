@@ -93,7 +93,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 	}
 
 	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
-		UserId:   userRes.UserInfo.UserId,
+		UserID:   userRes.UserInfo.UserID,
 		Password: req.Password,
 	})
 	if err != nil || !verifyRes.Valid {
@@ -102,19 +102,19 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 			Data: map[string]any{
 				"oauthId": req.OAuthID,
 				"account": req.Account,
-				"userId":  userRes.UserInfo.UserId,
+				"userId":  userRes.UserInfo.UserID,
 			},
 		})
 		return nil, errors.New("账号或密码错误")
 	}
 
-	code, expireIn, err := createOAuthCode(l.svcCtx.DB, req.OAuthID, userRes.UserInfo.UserId, "password", "")
+	code, expireIn, err := createOAuthCode(l.svcCtx.DB, req.OAuthID, userRes.UserInfo.UserID, "password", "")
 	if err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "生成授权码失败",
 			Data: map[string]any{
 				"oauthId": req.OAuthID,
-				"userId":  userRes.UserInfo.UserId,
+				"userId":  userRes.UserInfo.UserID,
 				"err":     err.Error(),
 			},
 		})
@@ -126,7 +126,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		Data: map[string]any{
 			"oauthId": req.OAuthID,
 			"account": req.Account,
-			"userId":  userRes.UserInfo.UserId,
+			"userId":  userRes.UserInfo.UserID,
 		},
 	})
 

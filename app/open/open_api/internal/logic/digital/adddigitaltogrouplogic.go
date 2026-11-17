@@ -68,8 +68,8 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 	}
 
 	_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
-		GroupId:    req.GroupID,
-		UserId:     digital.DigitalID,
+		GroupID:    req.GroupID,
+		UserID:     digital.DigitalID,
 		OperatedBy: token.DigitalID,
 	})
 	if err != nil {

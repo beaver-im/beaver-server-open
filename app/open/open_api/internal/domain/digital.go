@@ -62,7 +62,7 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 	}
 	if in.Avatar != "" {
 		_, _ = server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserId: createRes.UserID,
+			UserID: createRes.UserID,
 			Avatar: in.Avatar,
 		})
 	}
@@ -75,7 +75,7 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		Runtime:    in.Runtime,
 		Visibility: visibility,
 		Source:     in.Source,
-		Status:     digitalmodels.DigitalStatusEnabled,
+		Status:     digitalmodels.DigitalStatusPublished,
 		Version:    1,
 	}
 	res := &CreateDigitalRes{DigitalId: partner.DigitalID}
@@ -169,7 +169,7 @@ func ListDigitals(ctx context.Context, db *gorm.DB, in *ListDigitalsReq) (*ListD
 	}
 	names := map[string]*servertype.UserInfo{}
 	if len(ids) > 0 {
-		if res, err := server.UserListInfoApi(ctx, nil, &servertype.UserListInfoReq{UserIdList: ids}); err == nil && res != nil {
+		if res, err := server.UserListInfoApi(ctx, nil, &servertype.UserListInfoReq{UserIDList: ids}); err == nil && res != nil {
 			names = res.UserInfo
 		}
 	}
@@ -204,7 +204,7 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 	if err := db.Where("digital_id = ?", in.DigitalId).First(&partner).Error; err != nil {
 		return nil, errors.New("数字伙伴不存在")
 	}
-	if in.Status != 0 && in.Status != int32(digitalmodels.DigitalStatusEnabled) && in.Status != int32(digitalmodels.DigitalStatusDisabled) {
+	if in.Status != 0 && in.Status != int32(digitalmodels.DigitalStatusPublished) && in.Status != int32(digitalmodels.DigitalStatusUnpublished) {
 		return nil, errors.New("status 无效")
 	}
 	if in.Visibility != "" &&
@@ -219,7 +219,7 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 
 	if in.Name != "" {
 		if _, err := server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserId:   in.DigitalId,
+			UserID:   in.DigitalId,
 			NickName: in.Name,
 		}); err != nil {
 			return nil, errors.New("更新名称失败")

@@ -56,8 +56,8 @@ func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenRe
 		return nil, errors.New("digitalKey 或 digitalSecret 错误")
 	}
 
-	if partner.Status != digitalmodels.DigitalStatusEnabled {
-		return nil, errors.New("数字伙伴已禁用")
+	if partner.Status != digitalmodels.DigitalStatusPublished {
+		return nil, errors.New("数字伙伴未发布")
 	}
 
 	accessTokenBytes := make([]byte, 32)

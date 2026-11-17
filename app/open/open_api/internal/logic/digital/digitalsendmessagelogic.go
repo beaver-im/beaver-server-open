@@ -75,8 +75,8 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 			TextMsg: &servertype.TextMsg{Content: "[消息]"},
 		}
 		getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
-			ConversationId: req.ConversationID,
-			MessageId:      req.ReplyMsgID,
+			ConversationID: req.ConversationID,
+			MessageID:      req.ReplyMsgID,
 		})
 		if getErr == nil && getRes != nil && getRes.Found && getRes.Msg != nil {
 			originSnap = getRes.Msg
@@ -84,7 +84,7 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 		msg = &servertype.Msg{
 			Type: 11,
 			ReplyMsg: &servertype.ReplyMsg{
-				OriginMsgId: req.ReplyMsgID,
+				OriginMsgID: req.ReplyMsgID,
 				OriginMsg:   originSnap,
 				ReplyMsg:    replyBody,
 			},
@@ -93,18 +93,18 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 
 	messageID := fmt.Sprintf("digital_%s_%d", token.DigitalID, time.Now().UnixNano())
 	chatRes, err := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
-		UserId:         digital.DigitalID,
-		ConversationId: req.ConversationID,
-		MessageId:      messageID,
+		UserID:         digital.DigitalID,
+		ConversationID: req.ConversationID,
+		MessageID:      messageID,
 		Msg:            msg,
-		DeviceId:       "open_digital",
+		DeviceID:       "open_digital",
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	return &types.DigitalSendMessageRes{
-		MessageID: chatRes.MessageId,
+		MessageID: chatRes.MessageID,
 		SendTime:  time.Now().Unix(),
 	}, nil
 }

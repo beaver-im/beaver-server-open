@@ -65,7 +65,7 @@ func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *t
 
 	// IM 用户是另一个域的实体，失败不回滚：主表已删，鉴权层查不到就是不可用
 	if _, err := server.DeleteUsersApi(l.ctx, nil, &servertype.DeleteUsersReq{
-		UserIds: []string{partner.DigitalID},
+		UserIDs: []string{partner.DigitalID},
 	}); err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "删除数字伙伴的 IM 用户失败",

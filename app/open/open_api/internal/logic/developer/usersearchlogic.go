@@ -50,7 +50,7 @@ func (l *UserSearchLogic) UserSearch(req *types.UserSearchReq) (resp *types.User
 
 	u := res.UserInfo
 	return &types.UserSearchRes{
-		UserId:   u.UserId,
+		UserId:   u.UserID,
 		NickName: u.NickName,
 		Avatar:   u.Avatar,
 		Email:    u.Email,

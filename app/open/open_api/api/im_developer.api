@@ -2,9 +2,9 @@ syntax = "v1"
 
 // ==================== Portal 复用的 IM 能力（开发者面）====================
 // 浏览器只打 /beaver-open/...，由本服务内部透传到主站 beaver 网关：
-//   user_search  -> /beaver/api/user/machine/v1/search  (S2S)
-//   file_upload  -> /beaver/api/file/file/v1/upload     (multipart 透传 + 用户令牌)
-//   file_preview -> /beaver/api/file/preview/v1/get     (文件流透传)
+//   user_search  -> /beaver/api/account/user/v1/search  (S2S)
+//   file_upload  -> /beaver/api/asset/file/v1/upload     (multipart 透传 + 用户令牌)
+//   file_preview -> /beaver/api/asset/preview/v1/get     (文件流透传)
 
 type (
 	UserSearchReq {

@@ -46,7 +46,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 
 	if req.Name != "" || req.Avatar != "" {
 		_, err = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserId:   partner.DigitalID,
+			UserID:   partner.DigitalID,
 			NickName: req.Name,
 			Avatar:   req.Avatar,
 		})
@@ -57,7 +57,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	if req.Description != "" {
 		abstract := req.Description
 		_, err = server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
-			UserIds:       []string{partner.DigitalID},
+			UserIDs:       []string{partner.DigitalID},
 			PatchAbstract: &abstract,
 		})
 		if err != nil {

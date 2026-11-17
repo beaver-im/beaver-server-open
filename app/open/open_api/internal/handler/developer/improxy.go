@@ -19,12 +19,12 @@ import (
 
 // imUploadURL 主站文件通用上传（JwtS2s 机器票，按 yaml StorageType 路由）。
 func imUploadURL() string {
-	return commonconfig.BeaverUrl + "/beaver/api/file/file/v1/upload"
+	return commonconfig.BeaverUrl + "/beaver/api/asset/file/v1/upload"
 }
 
 // imPreviewURL 主站文件预览（公开路由，按 fileKey 返回本地文件或重定向到签 URL）。
 func imPreviewURL(fileKey string) string {
-	return commonconfig.BeaverUrl + "/beaver/api/file/preview/v1/get?fileKey=" + url.QueryEscape(fileKey)
+	return commonconfig.BeaverUrl + "/beaver/api/asset/preview/v1/get?fileKey=" + url.QueryEscape(fileKey)
 }
 
 // proxyUpload 透传 multipart 上传请求。前端开发者票到此为止：主站只挂 JwtS2s，

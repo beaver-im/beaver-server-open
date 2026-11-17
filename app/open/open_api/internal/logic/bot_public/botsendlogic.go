@@ -270,7 +270,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		}
 		msg.Type = 9 // 通话消息
 		msg.CallMsg = &servertype.CallMsg{
-			RoomId:   req.Call.RoomID,
+			RoomID:   req.Call.RoomID,
 			CallType: req.Call.CallType,
 			Status:   req.Call.Status,
 			Duration: req.Call.Duration,
@@ -281,7 +281,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("withdraw content is required")
 		}
 		msg.Type = 10 // 撤回消息
-		msg.TargetMsgId = req.Withdraw.OriginMsgID
+		msg.TargetMsgID = req.Withdraw.OriginMsgID
 
 	case "reply":
 		if req.Reply == nil {
@@ -307,7 +307,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		}
 		msg.Type = 11
 		msg.ReplyMsg = &servertype.ReplyMsg{
-			OriginMsgId: req.Reply.OriginMsgID,
+			OriginMsgID: req.Reply.OriginMsgID,
 			OriginMsg:   originSnap,
 			ReplyMsg:    replyBody,
 		}
@@ -319,7 +319,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		msg.Type = 12 // 转发消息
 		msg.ForwardMsg = &servertype.ForwardMsg{
 			Title:    req.Forward.Title,
-			RecordId: req.Forward.RecordID,
+			RecordID: req.Forward.RecordID,
 			Count:    req.Forward.Count,
 		}
 
@@ -340,7 +340,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	}
 
 	// 设置 @ 用户列表
-	msg.AtUserIds = atUserIds
+	msg.AtUserIDs = atUserIds
 
 	groupRes, err := server.GetUserGroupIDsApi(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.BotID})
 	if err != nil || groupRes == nil || len(groupRes.GroupIDs) == 0 {
@@ -352,8 +352,8 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	for _, groupID := range groupRes.GroupIDs {
 		if msg.ReplyMsg != nil {
 			getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
-				ConversationId: "group_" + groupID,
-				MessageId:      msg.ReplyMsg.OriginMsgId,
+				ConversationID: "group_" + groupID,
+				MessageID:      msg.ReplyMsg.OriginMsgID,
 			})
 			if getErr == nil && getRes != nil && getRes.Found && getRes.Msg != nil {
 				msg.ReplyMsg.OriginMsg = getRes.Msg
@@ -362,24 +362,24 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 
 		messageId := fmt.Sprintf("bot_%d_%d", bot.ID, time.Now().UnixNano())
 		chatRes, sendErr := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
-			UserId:         bot.BotID,
-			ConversationId: "group_" + groupID,
-			MessageId:      messageId,
+			UserID:         bot.BotID,
+			ConversationID: "group_" + groupID,
+			MessageID:      messageId,
 			Msg:            msg,
-			DeviceId:       "webhook",
+			DeviceID:       "webhook",
 		})
 		if sendErr != nil {
 			l.logger.Error(model.LogMsg{Text: "BotSend 调用 chat_rpc 发送消息失败", Data: map[string]interface{}{"groupId": groupID, "err": sendErr.Error()}})
 			continue
 		}
-		lastMessageID = chatRes.MessageId
+		lastMessageID = chatRes.MessageID
 		lastSendTime = parseTime(chatRes.CreatedAt)
 		l.logger.Info(model.LogMsg{
 			Text: "Bot推送成功",
 			Data: map[string]interface{}{
 				"botId":     bot.BotID,
 				"groupId":   groupID,
-				"messageId": chatRes.MessageId,
+				"messageId": chatRes.MessageID,
 				"msgType":   req.MsgType,
 			},
 		})

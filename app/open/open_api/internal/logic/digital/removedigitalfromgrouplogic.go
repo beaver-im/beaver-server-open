@@ -61,8 +61,8 @@ func (l *RemoveDigitalFromGroupLogic) RemoveDigitalFromGroup(req *types.RemoveDi
 	}
 
 	_, err = server.RemoveGroupMemberApi(l.ctx, nil, &servertype.RemoveGroupMemberReq{
-		GroupId:    req.GroupID,
-		UserId:     digital.DigitalID,
+		GroupID:    req.GroupID,
+		UserID:     digital.DigitalID,
 		OperatedBy: token.DigitalID,
 	})
 	if err != nil {

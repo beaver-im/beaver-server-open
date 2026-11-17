@@ -102,7 +102,7 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 	}
 
 	token, err := jwts.GenToken(jwts.JwtPayLoad{
-		UserID:   userRes.UserInfo.UserId,
+		UserID:   userRes.UserInfo.UserID,
 		NickName: userRes.UserInfo.NickName,
 	}, secretKey, int(expireHours), jwts.AudienceDeveloper)
 	if err != nil {
@@ -111,11 +111,11 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 	}
 
 	expireAt := time.Now().Add(time.Duration(expireHours) * time.Hour).UnixMilli()
-	l.logger.Info(model.LogMsg{Text: "OAuth 登录成功", Data: map[string]interface{}{"user_id": userRes.UserInfo.UserId, "nick_name": userRes.UserInfo.NickName}})
+	l.logger.Info(model.LogMsg{Text: "OAuth 登录成功", Data: map[string]interface{}{"user_id": userRes.UserInfo.UserID, "nick_name": userRes.UserInfo.NickName}})
 
 	return &types.OAuthLoginRes{
 		Token:    token,
-		UserID:   userRes.UserInfo.UserId,
+		UserID:   userRes.UserInfo.UserID,
 		NickName: userRes.UserInfo.NickName,
 		ExpireAt: expireAt,
 	}, nil

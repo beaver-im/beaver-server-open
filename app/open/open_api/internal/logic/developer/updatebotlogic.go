@@ -55,7 +55,7 @@ func (l *UpdateBotLogic) UpdateBot(req *types.UpdateBotReq) (*types.UpdateBotRes
 			req.Name = &name
 		}
 		if _, err := server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
-			UserIds:       []string{row.BotID},
+			UserIDs:       []string{row.BotID},
 			PatchNickName: req.Name,
 			PatchAvatar:   req.Avatar,
 			PatchAbstract: req.Description,

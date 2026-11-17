@@ -36,8 +36,10 @@ const (
 )
 
 const (
-	DigitalStatusEnabled  = 1 // 启用（全库统一 1 启用 2 停用,禁止用 0）
-	DigitalStatusDisabled = 2
+	// 发布状态：未发布是草稿，只有创建者（及其管理员）看得见，外接侧换不到 token；
+	// 发布后才对 IM 侧生效。全库统一 1 已发布 / 2 未发布，禁止用 0。
+	DigitalStatusPublished   = 1
+	DigitalStatusUnpublished = 2
 )
 
 const (
@@ -67,7 +69,7 @@ type OpenDigital struct {
 	DigitalSecret string `gorm:"column:digital_secret_hash;type:varchar(128);not null;default:'';comment:外接 DigitalSecret 哈希"`
 
 	Visibility string `gorm:"type:varchar(16);not null;index;comment:private|partial|public"`
-	Status     int    `gorm:"column:status;type:tinyint;not null;default:1;index;comment:1启用 2停用"`
+	Status     int    `gorm:"column:status;type:tinyint;not null;default:2;index;comment:1已发布 2未发布"`
 	Source     string `gorm:"column:source;type:varchar(16);not null;default:'open';index;comment:system系统创建 open开放平台创建"`
 
 	// WorkID 工号：空串=未申请。非空才唯一的约束由 MySQL 生成列 work_id_unique

@@ -23,7 +23,7 @@ RemoteProxy:
     ClientID: beaver-open
     ClientSecret: s2s-dev-secret
   Ai:
-    BaseURL: http://127.0.0.1:22200
+    BaseURL: http://127.0.0.1:22300
     Auth: client_credentials
     ClientID: beaver-open
     ClientSecret: s2s-dev-secret

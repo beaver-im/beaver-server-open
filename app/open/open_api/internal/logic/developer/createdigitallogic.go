@@ -63,7 +63,7 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 	}
 	if req.Avatar != "" {
 		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserId: createRes.UserID,
+			UserID: createRes.UserID,
 			Avatar: req.Avatar,
 		})
 	}
@@ -74,6 +74,9 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 		Runtime:    runtime,
 		Visibility: visibility,
 		Source:     digitalmodels.DigitalSourceOpen,
+		// 新建即草稿：编排没配完之前不该对外生效，发布走 digital_set_status。
+		Status:  digitalmodels.DigitalStatusUnpublished,
+		Version: 1,
 	}
 
 	res := &types.CreateDigitalRes{DigitalID: partner.DigitalID}

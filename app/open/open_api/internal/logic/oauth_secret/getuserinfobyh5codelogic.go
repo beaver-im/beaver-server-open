@@ -79,7 +79,7 @@ func (l *GetUserInfoByH5CodeLogic) GetUserInfoByH5Code(req *types.GetUserInfoByH
 	}
 
 	return &types.GetUserInfoByH5CodeRes{
-		UserID:   userInfoRes.UserInfo.UserId,
+		UserID:   userInfoRes.UserInfo.UserID,
 		NickName: userInfoRes.UserInfo.NickName,
 		Avatar:   userInfoRes.UserInfo.Avatar,
 		Phone:    "",

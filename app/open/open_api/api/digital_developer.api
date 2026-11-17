@@ -28,7 +28,7 @@ type (
 		AgentID     string   `json:"agentId"` // 所绑 Agent,渠道只存引用
 		Runtime     string   `json:"runtime"`
 		Visibility  string   `json:"visibility"`
-		Status      int      `json:"status"` // 1启用 2停用（全库统一）
+		Status      int      `json:"status"` // 1已发布 2未发布（全库统一，禁止 0）
 		DigitalKey      string   `json:"digitalKey,optional"`
 		DigitalSecret   string   `json:"digitalSecret,optional"` // 掩码；external 才有
 		AdminIDs    []string `json:"adminIds,optional"`
@@ -85,6 +85,17 @@ type (
 		DigitalID string `json:"digitalId"`
 	}
 	DeleteDigitalRes {}
+)
+
+type (
+	SetDigitalStatusReq {
+		UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		DigitalID string `json:"digitalId"`
+		Status    int    `json:"status" validate:"required,oneof=1 2"` // 1 已发布 2 未发布
+	}
+	SetDigitalStatusRes {
+		Status int `json:"status"` // 落库后的状态
+	}
 )
 
 type (
@@ -383,6 +394,10 @@ service open {
 	@doc "删除数字伙伴"
 	@handler DeleteDigital
 	post /beaver-open/api/open/developer/v1/digital_delete (DeleteDigitalReq) returns (DeleteDigitalRes)
+
+	@doc "发布 / 取消发布数字伙伴"
+	@handler SetDigitalStatus
+	post /beaver-open/api/open/developer/v1/digital_set_status (SetDigitalStatusReq) returns (SetDigitalStatusRes)
 
 	@doc "重置外接凭据密钥"
 	@handler ResetDigitalSecret

@@ -332,7 +332,7 @@ type DigitalInfo struct {
 	AgentID       string   `json:"agentId"` // 所绑 Agent,渠道只存引用
 	Runtime       string   `json:"runtime"`
 	Visibility    string   `json:"visibility"`
-	Status        int      `json:"status"` // 1启用 2停用（全库统一）
+	Status        int      `json:"status"` // 1已发布 2未发布（全库统一，禁止 0）
 	DigitalKey    string   `json:"digitalKey,optional"`
 	DigitalSecret string   `json:"digitalSecret,optional"` // 掩码；external 才有
 	AdminIDs      []string `json:"adminIds,optional"`
@@ -1038,6 +1038,16 @@ type SetDigitalViewersReq struct {
 }
 
 type SetDigitalViewersRes struct {
+}
+
+type SetDigitalStatusReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	DigitalID string `json:"digitalId"`
+	Status    int    `json:"status" validate:"required,oneof=1 2"` // 1 已发布 2 未发布
+}
+
+type SetDigitalStatusRes struct {
+	Status int `json:"status"` // 落库后的状态
 }
 
 type UpdateAppReq struct {

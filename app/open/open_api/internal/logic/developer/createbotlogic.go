@@ -68,7 +68,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 	}
 	if req.Avatar != "" {
 		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserId: userRes.UserID,
+			UserID: userRes.UserID,
 			Avatar: req.Avatar,
 		})
 	}
@@ -84,8 +84,8 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 
 	if req.GroupID != "" {
 		_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
-			GroupId:    req.GroupID,
-			UserId:     userRes.UserID,
+			GroupID:    req.GroupID,
+			UserID:     userRes.UserID,
 			OperatedBy: req.UserID,
 		})
 		if err != nil {

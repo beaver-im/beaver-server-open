@@ -265,6 +265,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: developer.SetDigitalAdminsHandler(serverCtx),
 				},
 				{
+					// 发布 / 取消发布数字伙伴
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/digital_set_status",
+					Handler: developer.SetDigitalStatusHandler(serverCtx),
+				},
+				{
 					// 设置数字伙伴可见用户（partial）
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/developer/v1/digital_set_viewers",

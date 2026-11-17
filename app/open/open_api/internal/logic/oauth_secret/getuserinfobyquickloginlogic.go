@@ -83,7 +83,7 @@ func (l *GetUserInfoByQuickLoginLogic) GetUserInfoByQuickLogin(req *types.GetUse
 	}
 
 	return &types.GetUserInfoByQuickLoginRes{
-		UserID:   userInfoRes.UserInfo.UserId,
+		UserID:   userInfoRes.UserInfo.UserID,
 		NickName: userInfoRes.UserInfo.NickName,
 		Avatar:   userInfoRes.UserInfo.Avatar,
 		Phone:    "",

@@ -28,14 +28,14 @@ package server
 // AddGroupMemberApi AddGroupMember 接口的 Req + Res。
 type (
 	AddGroupMemberReq struct {
-		GroupId    string `json:"group_id,omitempty"`
-		UserId     string `json:"user_id,omitempty"`
-		OperatedBy string `json:"operated_by,omitempty"`
+		GroupID    string `json:"groupId,omitempty"`
+		UserID     string `json:"userId,omitempty"`
+		OperatedBy string `json:"operatedBy,omitempty"`
 	}
 
 	AddGroupMemberRes struct {
 		Added         bool  `json:"added,omitempty"`
-		MemberVersion int64 `json:"member_version,omitempty"`
+		MemberVersion int64 `json:"memberVersion,omitempty"`
 	}
 )
 
@@ -46,7 +46,7 @@ type (
 	}
 
 	GetFriendIdsResponse struct {
-		FriendIds []string `json:"friend_ids,omitempty"`
+		FriendIDs []string `json:"friendIds,omitempty"`
 	}
 )
 
@@ -86,13 +86,13 @@ type GroupListById struct {
 // RemoveGroupMemberApi RemoveGroupMember 接口的 Req + Res。
 type (
 	RemoveGroupMemberReq struct {
-		GroupId    string `json:"group_id,omitempty"`
-		UserId     string `json:"user_id,omitempty"`
-		OperatedBy string `json:"operated_by,omitempty"`
+		GroupID    string `json:"groupId,omitempty"`
+		UserID     string `json:"userId,omitempty"`
+		OperatedBy string `json:"operatedBy,omitempty"`
 		Kick       bool   `json:"kick,omitempty"`
 	}
 
 	RemoveGroupMemberRes struct {
-		MemberVersion int64 `json:"member_version,omitempty"`
+		MemberVersion int64 `json:"memberVersion,omitempty"`
 	}
 )
