@@ -28,15 +28,16 @@ func imPreviewURL(fileKey string) string {
 }
 
 // proxyUpload 透传 multipart 上传请求。前端开发者票到此为止：主站只挂 JwtS2s，
-// 认的是机器票而不是开发者票，所以这里用本服务 S2S 密钥自签一张 core:api 的票替换 Authorization。
+// 认的是机器票而不是开发者票，所以这里用【目标 core 的密钥】自签一张 core:api 的票替换 Authorization。
+// 拆密钥后本服务入站 S2S.Secret（open 团队）不能拿来签发给主站的票，必须用 Outbound.Secret（core 团队）。
 // 不能把入站票原样往后传——网关发给本服务的是 open:internal 受众，主站会因受众不符拒掉。
 func proxyUpload(w http.ResponseWriter, r *http.Request, svcCtx *svc.ServiceContext) {
 	out := svcCtx.Config.S2S.Outbound
-	if svcCtx.Config.S2S.Secret == "" || out.Audience == "" {
+	if out.Secret == "" || out.Audience == "" {
 		http.Error(w, `{"code":500,"msg":"未配置出站机器票"}`, http.StatusInternalServerError)
 		return
 	}
-	token, err := s2s.Issue(svcCtx.Config.S2S.Secret, out.Issuer, out.ClientID, out.Audience, nil, s2s.S2STTL)
+	token, err := s2s.Issue(out.Secret, out.Issuer, out.ClientID, out.Audience, nil, s2s.S2STTL)
 	if err != nil {
 		http.Error(w, `{"code":500,"msg":"签发机器票失败"}`, http.StatusInternalServerError)
 		return
