@@ -19,23 +19,20 @@ Etcd: 127.0.0.1:2379
 RemoteProxy:
   Beaver:
     BaseURL: http://127.0.0.1:20800
-    Auth: client_credentials
     ClientID: beaver-open
-    ClientSecret: s2s-dev-secret
+    ClientSecret: beaver-s2s-01-core-open
   Ai:
     BaseURL: http://127.0.0.1:22300
-    Auth: client_credentials
     ClientID: beaver-open
-    ClientSecret: s2s-dev-secret
+    ClientSecret: beaver-s2s-06-ai-open
   # 在线文档服务（beaver-server-online 独立仓）：doc_api=22400。
   Doc:
     BaseURL: http://127.0.0.1:22400
-    Auth: client_credentials
     ClientID: beaver-open
-    ClientSecret: s2s-dev-secret
+    ClientSecret: beaver-s2s-04-doc-open
 
 S2S:
-  Secret: s2s-dev-secret
+  Secret: beaver-s2s-02-open
   # 出站签票：本服务调主站（/beaver/api/...）时自签 core:api 机器票，不转手入站票。
   Outbound:
     Issuer: beaver-open
@@ -44,12 +41,12 @@ S2S:
   Clients:
     beaver-backend:
       ClientID: beaver-backend
-      ClientSecret: s2s-dev-secret
+      ClientSecret: beaver-s2s-02-open-backend
       Scopes: []
       Enabled: true
     beaver-server:
       ClientID: beaver-server
-      ClientSecret: s2s-dev-secret
+      ClientSecret: beaver-s2s-02-open-server
       Scopes: []
       Enabled: true
 
