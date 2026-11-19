@@ -19,18 +19,15 @@ Etcd: 127.0.0.1:2379
 RemoteProxy:
   Beaver:
     BaseURL: http://127.0.0.1:20800
-    Auth: client_credentials
     ClientID: beaver-open
     ClientSecret: beaver-s2s-01-core-open
   Ai:
     BaseURL: http://127.0.0.1:22300
-    Auth: client_credentials
     ClientID: beaver-open
     ClientSecret: beaver-s2s-06-ai-open
   # 在线文档服务（beaver-server-online 独立仓）：doc_api=22400。
   Doc:
     BaseURL: http://127.0.0.1:22400
-    Auth: client_credentials
     ClientID: beaver-open
     ClientSecret: beaver-s2s-04-doc-open
 
