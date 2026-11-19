@@ -12,7 +12,6 @@ package developer
 import (
 	"context"
 	"errors"
-	"strings"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
@@ -65,24 +64,8 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 		}
 	}
 
-	// 主表字段一次性落库：工号、可见范围、编排方式（编排方式随时可切换，旧配置保留不删）
+	// 主表字段一次性落库：可见范围、编排方式（编排方式随时可切换，旧配置保留不删）
 	updates := map[string]any{}
-	workID := strings.TrimSpace(req.WorkID)
-	if req.ApplyWorkID && partner.WorkID == "" {
-		generated, err := applyWorkID(l.svcCtx.DB)
-		if err != nil {
-			return nil, err
-		}
-		updates["work_id"] = generated
-	} else if workID != "" && workID != partner.WorkID {
-		if len(workID) > 32 {
-			return nil, errors.New("工号最长 32 个字符")
-		}
-		if err := checkWorkIDAvailable(l.svcCtx.DB, workID, partner.DigitalID); err != nil {
-			return nil, err
-		}
-		updates["work_id"] = workID
-	}
 	if req.Visibility != "" {
 		updates["visibility"] = req.Visibility
 	}

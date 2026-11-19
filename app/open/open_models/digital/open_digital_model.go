@@ -72,12 +72,6 @@ type OpenDigital struct {
 	Status     int    `gorm:"column:status;type:tinyint;not null;default:2;index;comment:1已发布 2未发布"`
 	Source     string `gorm:"column:source;type:varchar(16);not null;default:'open';index;comment:system系统创建 open开放平台创建"`
 
-	// WorkID 工号：空串=未申请。非空才唯一的约束由 MySQL 生成列 work_id_unique
-	// (GENERATED ALWAYS AS (NULLIF(work_id,'')) STORED) + 唯一索引保证,见 database/migrations.go。
-	// WorkID 工号：空串=未申请。非空才唯一的约束由 MySQL 生成列 work_id_unique
-	// (GENERATED ALWAYS AS (NULLIF(work_id,'')) STORED) + 唯一索引保证,见 database/migrations.go。
-	WorkID string `gorm:"column:work_id;type:varchar(32);not null;default:'';comment:数字伙伴工号,空=未申请"`
-
 	Version int64 `gorm:"column:version;type:bigint;not null;default:1;comment:乐观锁版本号"`
 }
 

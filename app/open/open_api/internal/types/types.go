@@ -324,10 +324,9 @@ type DetailDigitalKnowledgeSourceRes struct {
 }
 
 type DigitalInfo struct {
-	DigitalID     string   `json:"digitalId"`
+	DigitalID     string   `json:"digitalId"` // IM user_id，同时也是工号（数字伙伴为 DG+6位）
 	Name          string   `json:"name"`
 	Avatar        string   `json:"avatar,optional"`
-	WorkID        string   `json:"workId,optional"` // 工号，空=未申请
 	Description   string   `json:"description"`
 	AgentID       string   `json:"agentId"` // 所绑 Agent,渠道只存引用
 	Runtime       string   `json:"runtime"`
@@ -1088,8 +1087,6 @@ type UpdateDigitalReq struct {
 	DigitalID   string `json:"digitalId"`
 	Name        string `json:"name,optional"`
 	Avatar      string `json:"avatar,optional"`
-	WorkID      string `json:"workId,optional"`      // 自定义工号，非空时校验唯一
-	ApplyWorkID bool   `json:"applyWorkId,optional"` // 申请平台分配一个工号（已有则忽略）
 	Description string `json:"description,optional"`
 	Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
 	Runtime     string `json:"runtime,optional" validate:"omitempty,oneof=builtin external workflow"`
