@@ -38,36 +38,6 @@ func loadOwnedKnowledgeSource(db *gorm.DB, ownerID, digitalID, sourceID string) 
 	return &row, nil
 }
 
-// loadKnowledgeSourceIDs 把该数字伙伴所有知识源引入的知识库合并去重。
-//
-// 注意：运行时检索列表的唯一真相源已迁到 AI 侧 agents + agent_knowledge_bindings，
-// 由控制台通过 update_agent(knowledge_ids) 维护。本函数仅保留供知识源列表展示/统计用,
-// 不再回写任何 open 侧配置 JSON（双写已删除）。
-func loadKnowledgeSourceIDs(db *gorm.DB, digitalID string) []string {
-	var rows []knowledgemodels.OpenKnowledgeSource
-	if err := db.Where("digital_id = ?", digitalID).Find(&rows).Error; err != nil {
-		return []string{}
-	}
-	seen := make(map[string]bool)
-	ids := make([]string, 0)
-	for _, row := range rows {
-		for _, id := range row.KnowledgeIDs {
-			id = strings.TrimSpace(id)
-			if id != "" && !seen[id] {
-				seen[id] = true
-				ids = append(ids, id)
-			}
-		}
-	}
-	return ids
-}
-
-// syncDigitalKnowledgeIDs 保留函数签名以兼容调用点,但不再回写运行时列表。
-// 知识绑定已迁到 AI 侧 agent_knowledge_bindings(open 侧不再存 knowledgeIds JSON)。
-func syncDigitalKnowledgeIDs(db *gorm.DB, digitalID string) error {
-	return nil
-}
-
 // sourceCollectionID 取知识源持有的 platform 索引集合 ID。
 // 每行只放 1 个集合 ID（新建知识源时由本服务创建），取首个非空值即可定位集合。
 // 调用方需自行处理「集合为空」的提示，不放这里以免掩盖业务含义。

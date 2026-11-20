@@ -45,8 +45,5 @@ func (l *DeleteDigitalKnowledgeSourceLogic) DeleteDigitalKnowledgeSource(req *ty
 		l.logger.Error(model.LogMsg{Text: "删除知识源失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("删除知识源失败")
 	}
-	if err := syncDigitalKnowledgeIDs(l.svcCtx.DB, req.DigitalID); err != nil {
-		return nil, errors.New("同步检索配置失败")
-	}
 	return &types.DeleteDigitalKnowledgeSourceRes{}, nil
 }

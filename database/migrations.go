@@ -74,32 +74,5 @@ func RunMigrations(dataSource string) (*gorm.DB, error) {
 		return nil, fmt.Errorf("database: %s 迁移失败: %w", openDBName, err)
 	}
 
-	// 工号已改为直接用数字伙伴的 user_id（Agent 为 A+6位自增序号），不再单独存 work_id：
-	// 清理旧版遗留的生成列、唯一索引、work_id 列与序列表（幂等）。
-	if err := dropLegacyWorkID(db); err != nil {
-		return nil, fmt.Errorf("database: 清理 work_id 遗留结构失败: %w", err)
-	}
 	return db, nil
-}
-
-// dropLegacyWorkID 幂等清理旧版独立工号结构。顺序不能乱：
-// 先删依赖 work_id 的唯一索引与生成列，再删 work_id 列本身。
-func dropLegacyWorkID(db *gorm.DB) error {
-	stmts := []string{
-		"ALTER TABLE `open_digital` DROP INDEX `uk_open_digital_work_id`",
-		"ALTER TABLE `open_digital` DROP COLUMN `work_id_unique`",
-		"ALTER TABLE `open_digital` DROP COLUMN `work_id`",
-		"DROP TABLE IF EXISTS `open_work_id_seq`",
-	}
-	for _, stmt := range stmts {
-		if err := db.Exec(stmt).Error; err != nil && !isMissingSchema(err) {
-			return err
-		}
-	}
-	return nil
-}
-
-// isMissingSchema 忽略"要删的东西本来就不存在"（索引/列/表不存在），保证迁移可重复执行。
-func isMissingSchema(err error) bool {
-	return regexp.MustCompile(`(?i)(1091|1051|1146|can't drop|doesn't exist|unknown column|check that column)`).MatchString(err.Error())
 }

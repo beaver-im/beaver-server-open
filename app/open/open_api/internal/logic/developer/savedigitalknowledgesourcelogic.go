@@ -103,9 +103,5 @@ func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.
 		l.logger.Error(model.LogMsg{Text: "保存知识源失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("保存知识源失败")
 	}
-	// 新建时没有引用，改设置不影响引用；统一走一次同步，保证运行时列表与表一致。
-	if err := syncDigitalKnowledgeIDs(l.svcCtx.DB, req.DigitalID); err != nil {
-		return nil, errors.New("同步检索配置失败")
-	}
 	return &types.SaveDigitalKnowledgeSourceRes{KnowledgeSourceID: row.SourceID}, nil
 }
