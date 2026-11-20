@@ -74,7 +74,7 @@ func RunMigrations(dataSource string) (*gorm.DB, error) {
 		return nil, fmt.Errorf("database: %s 迁移失败: %w", openDBName, err)
 	}
 
-	// 工号已改为直接用数字伙伴的 user_id（DG+6位），不再单独存 work_id：
+	// 工号已改为直接用数字伙伴的 user_id（Agent 为 A+6位自增序号），不再单独存 work_id：
 	// 清理旧版遗留的生成列、唯一索引、work_id 列与序列表（幂等）。
 	if err := dropLegacyWorkID(db); err != nil {
 		return nil, fmt.Errorf("database: 清理 work_id 遗留结构失败: %w", err)

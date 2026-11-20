@@ -324,7 +324,7 @@ type DetailDigitalKnowledgeSourceRes struct {
 }
 
 type DigitalInfo struct {
-	DigitalID     string   `json:"digitalId"` // IM user_id，同时也是工号（数字伙伴为 DG+6位）
+	DigitalID     string   `json:"digitalId"` // IM user_id，同时也是工号（Agent 为 A+6位自增序号）
 	Name          string   `json:"name"`
 	Avatar        string   `json:"avatar,optional"`
 	Description   string   `json:"description"`

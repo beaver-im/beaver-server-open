@@ -28,8 +28,8 @@ package server
 // 用户类型（UserCreateReq.UserType）：与 A 主体 user 域约定值一致。
 const (
 	UserTypeNormal  int32 = 1 // 普通用户
-	UserTypeBot     int32 = 2 // 推送机器人
-	UserTypeDigital int32 = 3 // 数字伙伴
+	UserTypeBot     int32 = 2 // Bot 机器人（外接/推送机器人），工号前缀 B
+	UserTypeDigital int32 = 3 // Agent 数字伙伴（智能体），工号前缀 A
 )
 
 // 注册来源（UserCreateReq.Source）：与 A 主体 user 域约定值一致。
