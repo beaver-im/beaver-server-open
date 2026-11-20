@@ -55,6 +55,7 @@ func (l *MachineGetDigitalConfigLogic) MachineGetDigitalConfig(req *types.Machin
 	}
 	return &types.MachineGetDigitalConfigRes{
 		DigitalID:      out.DigitalId,
+		DigitalUserID:  out.DigitalUserId,
 		Runtime:        out.Runtime,
 		AgentID:        out.AgentId,
 		ExternalConfig: out.ExternalConfig,

@@ -110,9 +110,10 @@ type GetDigitalByUserIDReq struct {
 
 type GetDigitalByUserIDRes struct {
 	Found         bool   `json:"found"`
+	DigitalId     string `json:"digitalId"`     // 平台主键（UUID），下游 GetDigitalConfig 按它查
 	DigitalKey    string `json:"digitalKey"`
-	DigitalUserId string `json:"digitalUserId"`
-	Runtime       string `json:"runtime"` // builtin|external|workflow
+	DigitalUserId string `json:"digitalUserId"` // IM 工号（user_id 列）
+	Runtime       string `json:"runtime"`       // builtin|external|workflow
 }
 
 type GetDigitalConfigReq struct {
@@ -121,6 +122,7 @@ type GetDigitalConfigReq struct {
 
 type GetDigitalConfigRes struct {
 	DigitalId      string `json:"digitalId"`
+	DigitalUserId  string `json:"digitalUserId"` // IM 工号；编排层拼历史时据此识别「数字伙伴自己发的」消息
 	Runtime        string `json:"runtime"`                 // builtin|external|workflow
 	AgentId        string `json:"agentId"`                 // 所绑 Agent.agent_id;external 可为空
 	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑),如 callbackUrl

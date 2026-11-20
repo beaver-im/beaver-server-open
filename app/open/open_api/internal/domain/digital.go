@@ -16,7 +16,9 @@ import (
 	"fmt"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"github.com/beaver-im/beaver-server-open/remote/ai"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
@@ -34,9 +36,26 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		in.Runtime != digitalmodels.DigitalRuntimeWorkflow {
 		return nil, errors.New("runtime 无效")
 	}
-	// builtin/workflow 必须绑 Agent;external 可不绑(外部自己跑大脑)。
-	if in.Runtime != digitalmodels.DigitalRuntimeExternal && in.AgentId == "" {
-		return nil, errors.New("builtin/workflow 模式必须绑定 agentId")
+	// builtin/workflow 的「大脑」是 AI 服务 agents 表里的 Agent。未显式指定 agentId 时
+	// 自动建一个并绑定，避免保存编排时因没有 agentId 死锁；external 大脑在外部，不建。
+	agentID := in.AgentId
+	if in.Runtime != digitalmodels.DigitalRuntimeExternal && agentID == "" {
+		agentRes, err := ai.CreateAgentApi(ctx, nil, &aitype.CreateAgentReq{
+			Name:        in.Name,
+			Description: in.Description,
+			OwnerUserId: in.OwnerId,
+			Source:      aitype.AgentSourceCustom, // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
+			Runtime:     in.Runtime,
+			Status:      aitype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
+			CreatedBy:   in.OwnerId,
+		})
+		if err != nil {
+			return nil, errors.New("创建数字伙伴大脑失败")
+		}
+		if agentRes == nil || agentRes.AgentID == "" {
+			return nil, errors.New("创建数字伙伴大脑失败：未返回 agentId")
+		}
+		agentID = agentRes.AgentID
 	}
 	if in.Source != digitalmodels.DigitalSourceSystem && in.Source != digitalmodels.DigitalSourceOpen {
 		return nil, errors.New("source 无效")
@@ -51,32 +70,21 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		return nil, errors.New("visibility 无效")
 	}
 
-	createRes, err := server.UserCreateApi(ctx, nil, &servertype.UserCreateReq{
-		NickName: in.Name,
-		Abstract: in.Description,
-		UserType: servertype.UserTypeDigital,
-		Source:   servertype.SourceGroup,
-	})
-	if err != nil {
-		return nil, errors.New("创建数字伙伴 IM 用户失败")
-	}
-	if in.Avatar != "" {
-		_, _ = server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserID: createRes.UserID,
-			Avatar: in.Avatar,
-		})
-	}
-
-	// 渠道身份只存 agent_id 引用,不复制任何编排字段。
+	// 数字伙伴创建时不建 IM 用户：digitalId 是平台 UUID，工号（IM user_id）留空，
+	// 等用户手动调「申请工号」接口才生成。未申请前不进 IM，只在开放平台内可配置。
+	digitalID := uuid.New().String()
 	partner := digitalmodels.OpenDigital{
-		DigitalID:  createRes.UserID,
-		OwnerID:    in.OwnerId,
-		AgentID:    in.AgentId,
-		Runtime:    in.Runtime,
-		Visibility: visibility,
-		Source:     in.Source,
-		Status:     digitalmodels.DigitalStatusPublished,
-		Version:    1,
+		DigitalID:   digitalID,
+		OwnerID:     in.OwnerId,
+		AgentID:     agentID,
+		Runtime:     in.Runtime,
+		Visibility:  visibility,
+		Source:      in.Source,
+		Name:        in.Name,
+		Description: in.Description,
+		Avatar:      in.Avatar,
+		Status:      digitalmodels.DigitalStatusUnpublished,
+		Version:     1,
 	}
 	res := &CreateDigitalRes{DigitalId: partner.DigitalID}
 	if in.Runtime == digitalmodels.DigitalRuntimeExternal {
@@ -87,10 +95,13 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		res.DigitalSecret = digitalSecret
 	}
 	if err := db.Create(&partner).Error; err != nil {
+		// 大脑已建但渠道落库失败：回收自动创建的大脑（外部显式传入的 agentId 不动）。
+		if agentID != "" && agentID != in.AgentId {
+			_, _ = ai.DeleteAgentApi(ctx, nil, &aitype.DeleteAgentReq{AgentID: agentID})
+		}
 		return nil, errors.New("创建数字伙伴失败")
 	}
-	// 大脑配置已迁到 AI 服务 agents 表,open 侧只存 agent_id 引用。
-	logger.Info(model.LogMsg{Text: "数字伙伴已创建", Data: map[string]any{"digitalId": partner.DigitalID, "agentId": in.AgentId}})
+	logger.Info(model.LogMsg{Text: "数字伙伴已创建", Data: map[string]any{"digitalId": partner.DigitalID, "agentId": agentID}})
 	return res, nil
 }
 
@@ -99,13 +110,14 @@ func GetDigitalByUserID(ctx context.Context, db *gorm.DB, in *GetDigitalByUserID
 		return &GetDigitalByUserIDRes{Found: false}, nil
 	}
 	var partner digitalmodels.OpenDigital
-	if err := db.Where("digital_id = ?", in.DigitalUserId).First(&partner).Error; err != nil {
+	if err := db.Where("user_id = ?", in.DigitalUserId).First(&partner).Error; err != nil {
 		return &GetDigitalByUserIDRes{Found: false}, nil
 	}
 	return &GetDigitalByUserIDRes{
 		Found:         true,
+		DigitalId:     partner.DigitalID,
 		DigitalKey:    partner.DigitalKey,
-		DigitalUserId: partner.DigitalID,
+		DigitalUserId: partner.UserID,
 		Runtime:       partner.Runtime,
 	}, nil
 }
@@ -120,9 +132,10 @@ func GetDigitalConfig(ctx context.Context, db *gorm.DB, in *GetDigitalConfigReq)
 		return nil, errors.New("数字伙伴不存在")
 	}
 	res := &GetDigitalConfigRes{
-		DigitalId: in.DigitalId,
-		Runtime:   digital.Runtime,
-		AgentId:   digital.AgentID,
+		DigitalId:     in.DigitalId,
+		DigitalUserId: digital.UserID,
+		Runtime:       digital.Runtime,
+		AgentId:       digital.AgentID,
 	}
 	// 渠道参数(非大脑),仅 external 用得上。
 	var ch digitalmodels.OpenDigitalChannelConfig
@@ -163,33 +176,20 @@ func ListDigitals(ctx context.Context, db *gorm.DB, in *ListDigitalsReq) (*ListD
 		return nil, err
 	}
 
-	ids := make([]string, 0, len(rows))
-	for _, row := range rows {
-		ids = append(ids, row.DigitalID)
-	}
-	names := map[string]*servertype.UserInfo{}
-	if len(ids) > 0 {
-		if res, err := server.UserListInfoApi(ctx, nil, &servertype.UserListInfoReq{UserIDList: ids}); err == nil && res != nil {
-			names = res.UserInfo
-		}
-	}
-
 	list := make([]DigitalItem, 0, len(rows))
 	for _, row := range rows {
 		item := DigitalItem{
-			DigitalId:  row.DigitalID,
-			OwnerId:    row.OwnerID,
-			AgentId:    row.AgentID,
-			Runtime:    row.Runtime,
-			Visibility: row.Visibility,
-			Status:     int32(row.Status),
-			Source:     row.Source,
-			CreatedAt:  row.CreatedAt.Unix(),
-		}
-		if u, ok := names[row.DigitalID]; ok && u != nil {
-			item.Name = u.NickName
-			item.Description = u.Abstract
-			item.Avatar = u.Avatar
+			DigitalId:   row.DigitalID,
+			Name:        row.Name,
+			Description: row.Description,
+			Avatar:      row.Avatar,
+			OwnerId:     row.OwnerID,
+			AgentId:     row.AgentID,
+			Runtime:     row.Runtime,
+			Visibility:  row.Visibility,
+			Status:      int32(row.Status),
+			Source:      row.Source,
+			CreatedAt:   row.CreatedAt.Unix(),
 		}
 		list = append(list, item)
 	}
@@ -217,16 +217,25 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 		return nil, errors.New("external 模式不绑 Agent")
 	}
 
+	updates := map[string]any{"version": gorm.Expr("version + 1")}
 	if in.Name != "" {
-		if _, err := server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserID:   in.DigitalId,
-			NickName: in.Name,
-		}); err != nil {
-			return nil, errors.New("更新名称失败")
+		updates["name"] = in.Name
+		// 已申请工号才同步到 IM；未申请的数字伙伴只在平台本地表有展示信息。
+		if partner.UserID != "" {
+			if _, err := server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
+				UserID:   partner.UserID,
+				NickName: in.Name,
+			}); err != nil {
+				return nil, errors.New("更新名称失败")
+			}
 		}
 	}
-	updates := map[string]any{"version": gorm.Expr("version + 1")}
-	if in.Status != 0 {
+	if in.Status != 0 && in.Status != int32(partner.Status) {
+		// status 变化要联动大脑与 IM 账号：发布=启用，未发布=停用。
+		publishing := in.Status == int32(digitalmodels.DigitalStatusPublished)
+		if err := applyDigitalModuleStatus(ctx, &partner, publishing); err != nil {
+			return nil, err
+		}
 		updates["status"] = in.Status
 	}
 	if in.Visibility != "" {
@@ -239,6 +248,34 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 		return nil, errors.New("更新数字伙伴失败")
 	}
 	return &UpdateDigitalRes{}, nil
+}
+
+// applyDigitalModuleStatus 联动 Agent 与 IM 账号到发布/未发布对应状态。
+// publishing=true 启用（Agent=1、user=1），false 停用（Agent=2、user=2）；缺失模块跳过。
+func applyDigitalModuleStatus(ctx context.Context, partner *digitalmodels.OpenDigital, publishing bool) error {
+	agentStatus := aitype.AgentStatusDisabled
+	userStatus := servertype.UserStatusDisabled
+	if publishing {
+		agentStatus = aitype.AgentStatusEnabled
+		userStatus = servertype.UserStatusNormal
+	}
+	if partner.AgentID != "" {
+		if _, err := ai.UpdateAgentApi(ctx, nil, &aitype.UpdateAgentReq{
+			AgentID: partner.AgentID,
+			Status:  agentStatus,
+		}); err != nil {
+			return errors.New("切换大脑状态失败")
+		}
+	}
+	if partner.UserID != "" {
+		if _, err := server.UpdateUsersStatusApi(ctx, nil, &servertype.UpdateUsersStatusReq{
+			UserIDs: []string{partner.UserID},
+			Status:  userStatus,
+		}); err != nil {
+			return errors.New("切换 IM 状态失败")
+		}
+	}
+	return nil
 }
 
 func newExternalCredentials() (digitalKey, digitalSecret string) {

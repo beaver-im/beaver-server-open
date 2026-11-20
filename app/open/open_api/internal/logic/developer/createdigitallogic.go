@@ -13,14 +13,16 @@ import (
 	"context"
 	"errors"
 
+	"github.com/google/uuid"
+
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"github.com/beaver-im/beaver-server-open/remote/ai"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type CreateDigitalLogic struct {
@@ -52,29 +54,40 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 		visibility = digitalmodels.DigitalVisibilityPrivate
 	}
 
-	createRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
-		NickName: req.Name,
-		Abstract: req.Description,
-		UserType: servertype.UserTypeDigital,
-		Source:   servertype.SourceGroup,
-	})
-	if err != nil {
-		return nil, errors.New("创建数字伙伴 IM 用户失败")
-	}
-	if req.Avatar != "" {
-		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserID: createRes.UserID,
-			Avatar: req.Avatar,
+	// 平台侧数字伙伴的「大脑」是 AI 服务 agents 表里的 Agent。创建时同步建一个并绑定，
+	// 否则保存编排时 builtin/workflow 会因没有 agentId 而死锁。external 大脑在外部，不建。
+	agentID := ""
+	if runtime != digitalmodels.DigitalRuntimeExternal {
+		agentRes, err := ai.CreateAgentApi(l.ctx, nil, &aitype.CreateAgentReq{
+			Name:        req.Name,
+			Description: req.Description,
+			OwnerUserId: req.UserID,
+			Source:      aitype.AgentSourceCustom, // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
+			Runtime:     runtime,
+			Status:      aitype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
+			CreatedBy:   req.UserID,
 		})
+		if err != nil {
+			return nil, errors.New("创建数字伙伴大脑失败")
+		}
+		if agentRes == nil || agentRes.AgentID == "" {
+			return nil, errors.New("创建数字伙伴大脑失败：未返回 agentId")
+		}
+		agentID = agentRes.AgentID
 	}
 
+	// 创建时不建 IM 用户：digitalId 是平台 UUID，工号留空，等用户手动申请才生成。
 	partner := digitalmodels.OpenDigital{
-		DigitalID:  createRes.UserID,
-		OwnerID:    req.UserID,
-		Runtime:    runtime,
-		Visibility: visibility,
-		Source:     digitalmodels.DigitalSourceOpen,
-		// 新建即草稿：编排没配完之前不该对外生效，发布走 digital_set_status。
+		DigitalID:   uuid.New().String(),
+		OwnerID:     req.UserID,
+		AgentID:     agentID,
+		Runtime:     runtime,
+		Visibility:  visibility,
+		Source:      digitalmodels.DigitalSourceOpen,
+		Name:        req.Name,
+		Description: req.Description,
+		Avatar:      req.Avatar,
+		// 新建即草稿：未申请工号、编排没配完之前不该对外生效，发布走 digital_set_status。
 		Status:  digitalmodels.DigitalStatusUnpublished,
 		Version: 1,
 	}
@@ -89,6 +102,10 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 	}
 
 	if err := l.svcCtx.DB.Create(&partner).Error; err != nil {
+		// 大脑已建但渠道落库失败：回收 Agent，避免留下无人引用的悬空 Agent。
+		if agentID != "" {
+			_, _ = ai.DeleteAgentApi(l.ctx, nil, &aitype.DeleteAgentReq{AgentID: agentID})
+		}
 		return nil, errors.New("创建数字伙伴失败")
 	}
 	return res, nil

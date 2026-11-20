@@ -271,6 +271,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: developer.SetDigitalStatusHandler(serverCtx),
 				},
 				{
+					// 申请工号（创建 IM 用户，幂等）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/digital_work_id_apply",
+					Handler: developer.ApplyWorkIdHandler(serverCtx),
+				},
+				{
 					// 设置数字伙伴可见用户（partial）
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/developer/v1/digital_set_viewers",

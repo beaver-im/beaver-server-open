@@ -49,7 +49,11 @@ const (
 
 // OpenDigital 数字伙伴渠道身份（只存身份/ACL/凭证/引用,不存任何 AI 大脑编排字段）。
 //
-// DigitalID = UserModel.UserID；名字/头像/简介只在 UserModel,本表不存展示字段。
+// DigitalID 是平台主键（UUID），与 IM 身份解耦：创建数字伙伴时不建 IM 用户。
+// UserID 是 IM user_id 即工号（A100000），由用户手动「申请工号」时才生成；空=未申请，
+// 未申请的数字伙伴不在 IM 里存在，不能加好友/入群/发消息，也不能被搜索到。
+// Name/Avatar/Description 落在本表：创建时还没有 IM 用户，展示信息不能再靠 UserInfo 反查；
+// 申请工号时把这三项同步过去，此后以 IM 侧为准回写。
 // AgentID = 所绑 Agent.agent_id:builtin/workflow 必填且 Runtime 必须与 Agent.runtime 一致;
 //
 //	external 可为空(外部自己跑大脑)。
@@ -58,8 +62,16 @@ const (
 // 渠道特有参数(external callbackUrl 等)落 open_digital_channel_config。
 type OpenDigital struct {
 	gorm.Model
-	DigitalID string `gorm:"column:digital_id;type:varchar(64);uniqueIndex;not null;comment:数字伙伴 UserModel.UserID"`
+	DigitalID string `gorm:"column:digital_id;type:varchar(64);uniqueIndex;not null;comment:平台主键UUID"`
 	OwnerID   string `gorm:"column:owner_id;type:varchar(64);index;not null;comment:创建者用户ID"`
+
+	// UserID 即工号：空=未申请。唯一性由核心账号服务的自增计数器保证，本表不加唯一索引。
+	UserID string `gorm:"column:user_id;type:varchar(64);index;not null;default:'';comment:IM user_id工号,空=未申请"`
+
+	// 展示信息落本地，创建时无 IM 用户可读。
+	Name        string `gorm:"column:name;type:varchar(64);not null;default:'';comment:名称"`
+	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:'';comment:头像URL"`
+	Description string `gorm:"column:description;type:varchar(512);not null;default:'';comment:简介"`
 
 	AgentID string `gorm:"column:agent_id;type:varchar(64);not null;default:'';comment:所绑 Agent.agent_id;external 可为空"`
 	Runtime string `gorm:"type:varchar(16);not null;comment:builtin|external|workflow"`

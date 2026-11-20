@@ -25,6 +25,18 @@
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
 package ai
 
+// Agent status：与 AI 侧 agents 表一致（1启用 2停用）。
+const (
+	AgentStatusEnabled  int32 = 1
+	AgentStatusDisabled int32 = 2
+)
+
+// Agent source：AI 侧只接受 official|custom（与 OpenDigital 的 system|open 是两套枚举，勿混用）。
+const (
+	AgentSourceOfficial = "official"
+	AgentSourceCustom   = "custom"
+)
+
 // AgentItem 是渠道无关的 AI 编排定义（agents 表线格式）。
 // 唯一真相源在 beaver-ai；knowledge_ids 由 agent_knowledge_bindings 组装后返回，不回写本表。
 type AgentItem struct {

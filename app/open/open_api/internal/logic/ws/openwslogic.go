@@ -119,8 +119,8 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	defer hbManager.Stop()
 	hbManager.Start()
 
-	// 6. 消息循环（阻塞至连接关闭）
-	ws.HandleDigitalMessages(l.ctx, l.svcCtx, identity.DigitalID, client)
+	// 6. 消息循环（阻塞至连接关闭）：连接注册用平台主键，消息收发用工号
+	ws.HandleDigitalMessages(l.ctx, l.svcCtx, identity.DigitalID, identity.UserID, client)
 
 	return nil, nil
 }

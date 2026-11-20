@@ -21,6 +21,7 @@ type (
 type (
 	DigitalInfo {
 		DigitalID   string   `json:"digitalId"`
+		UserID      string   `json:"userId,optional"` // IM 工号 A100000，空=未申请
 		Name        string   `json:"name"`
 		Avatar      string   `json:"avatar,optional"`
 		Description string   `json:"description"`
@@ -93,6 +94,16 @@ type (
 	SetDigitalStatusRes {
 		Status int `json:"status"` // 落库后的状态
 	}
+
+	// 申请工号：创建 IM 用户拿到 A+6 位工号，写入 OpenDigital.user_id。幂等，已有直接返回。
+	ApplyWorkIdReq {
+		UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		DigitalID string `json:"digitalId"`
+	}
+	ApplyWorkIdRes {
+		DigitalID string `json:"digitalId"`
+		UserID    string `json:"userId"` // 工号 A100000
+	}
 )
 
 type (
@@ -144,6 +155,8 @@ type (
 		DigitalID      string `json:"digitalId"`
 		AgentID        string `json:"agentId,optional"`              // 改绑 Agent(大脑配置在 AI 服务)
 		ExternalConfig string `json:"externalConfig,optional"`       // 仅渠道参数 JSON,不写大脑
+		BuiltinConfig  string `json:"builtinConfig,optional"`        // builtin 编排 JSON(人设/模型/开场/变量/工具/MCP),转写 Agent
+		WorkflowConfig string `json:"workflowConfig,optional"`       // workflow 编排 JSON,转写 Agent
 	}
 	SaveDigitalConfigRes {}
 )
@@ -395,6 +408,10 @@ service open {
 	@doc "发布 / 取消发布数字伙伴"
 	@handler SetDigitalStatus
 	post /beaver-open/api/open/developer/v1/digital_set_status (SetDigitalStatusReq) returns (SetDigitalStatusRes)
+
+	@doc "申请工号（创建 IM 用户，幂等）"
+	@handler ApplyWorkId
+	post /beaver-open/api/open/developer/v1/digital_work_id_apply (ApplyWorkIdReq) returns (ApplyWorkIdRes)
 
 	@doc "重置外接凭据密钥"
 	@handler ResetDigitalSecret

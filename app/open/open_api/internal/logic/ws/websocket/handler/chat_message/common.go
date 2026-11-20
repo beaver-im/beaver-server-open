@@ -42,7 +42,7 @@ var logger = beaverlog.New("open_ws_chat_message")
 // 收件人算法与 ws_api 的 typing 收件人（getTypingPeerIDs）保持一致：
 //   - 私聊：会话 ID 里就是两个用户 ID，取不是机器人的那个
 //   - 群聊 / 圈子：走 A 主体 conversation_members 接口（会话成员表，同时覆盖群聊与圈子）
-func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([]string, error) {
+func resolveRecipients(ctx context.Context, userID, conversationID string) ([]string, error) {
 	if conversationID == "" {
 		return nil, errors.New("conversationId 不能为空")
 	}
@@ -52,7 +52,7 @@ func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([
 		recipients := make([]string, 0, 1)
 		inConversation := false
 		for _, uid := range userIDs {
-			if uid == digitalID {
+			if uid == userID {
 				inConversation = true
 				continue
 			}
@@ -67,7 +67,7 @@ func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([
 		return recipients, nil
 	}
 
-	return resolveGroupRecipients(ctx, digitalID, conversationID)
+	return resolveGroupRecipients(ctx, userID, conversationID)
 }
 
 // resolveGroupRecipients 群聊 / 圈子的收件人解析。
@@ -75,7 +75,7 @@ func resolveRecipients(ctx context.Context, digitalID, conversationID string) ([
 // 会话成员属于 A 主体（beaver-server）的 chat_user_conversations 表，open 仓不直连该表，
 // 统一走 S2S 的 conversation_members 接口。该接口同时覆盖群聊与圈子，并支持 ExcludeUserId
 // 排除机器人自己；这里一次取全量后本地过滤，顺带完成「机器人在不在这个会话里」的校验。
-func resolveGroupRecipients(ctx context.Context, digitalID, conversationID string) ([]string, error) {
+func resolveGroupRecipients(ctx context.Context, userID, conversationID string) ([]string, error) {
 	res, err := server.ConversationMembersApi(ctx, nil, &servertype.ConversationMembersReq{
 		ConversationID: conversationID,
 	})
@@ -89,7 +89,7 @@ func resolveGroupRecipients(ctx context.Context, digitalID, conversationID strin
 	recipients := make([]string, 0, len(res.UserIDs))
 	inConversation := false
 	for _, uid := range res.UserIDs {
-		if uid == digitalID {
+		if uid == userID {
 			inConversation = true
 			continue
 		}

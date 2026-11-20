@@ -105,24 +105,38 @@ func syncDigitalMembers(tx *gorm.DB, digitalID, role string, wantIDs []string, o
 
 func fillDigitalInfo(ctx context.Context, svcCtx *svc.ServiceContext, partner *digitalmodels.OpenDigital) types.DigitalInfo {
 	info := types.DigitalInfo{
-		DigitalID:  partner.DigitalID,
-		AgentID:    partner.AgentID,
-		Runtime:    partner.Runtime,
-		Visibility: partner.Visibility,
-		Status:     partner.Status,
-		AdminIDs:   loadDigitalAdminIDs(svcCtx.DB, partner.DigitalID),
-		ViewerIDs:  loadDigitalViewerIDs(svcCtx.DB, partner.DigitalID),
-		CreatedAt:  partner.CreatedAt.Unix(),
-		UpdatedAt:  partner.UpdatedAt.Unix(),
+		DigitalID:   partner.DigitalID,
+		UserID:      partner.UserID,
+		Name:        partner.Name,
+		Avatar:      partner.Avatar,
+		Description: partner.Description,
+		AgentID:     partner.AgentID,
+		Runtime:     partner.Runtime,
+		Visibility:  partner.Visibility,
+		Status:      partner.Status,
+		AdminIDs:    loadDigitalAdminIDs(svcCtx.DB, partner.DigitalID),
+		ViewerIDs:   loadDigitalViewerIDs(svcCtx.DB, partner.DigitalID),
+		CreatedAt:   partner.CreatedAt.Unix(),
+		UpdatedAt:   partner.UpdatedAt.Unix(),
 	}
 	if partner.Runtime == digitalmodels.DigitalRuntimeExternal {
 		info.DigitalKey = partner.DigitalKey
 		info.DigitalSecret = maskDigitalSecret(partner.DigitalSecret)
 	}
-	if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
-		info.Name = userRes.UserInfo.NickName
-		info.Avatar = userRes.UserInfo.Avatar
-		info.Description = userRes.UserInfo.Abstract
+	// 展示信息以本地表为准（创建时还没有 IM 用户）。已申请工号后，若本地字段为空
+	// （兼容存量回填的老数据），从 IM 侧补齐一次。
+	if partner.UserID != "" && (info.Name == "" || info.Avatar == "" || info.Description == "") {
+		if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
+			if info.Name == "" {
+				info.Name = userRes.UserInfo.NickName
+			}
+			if info.Avatar == "" {
+				info.Avatar = userRes.UserInfo.Avatar
+			}
+			if info.Description == "" {
+				info.Description = userRes.UserInfo.Abstract
+			}
+		}
 	}
 	return info
 }

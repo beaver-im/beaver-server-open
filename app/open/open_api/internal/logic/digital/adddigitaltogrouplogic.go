@@ -67,10 +67,13 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 		return nil, errors.New("群组不存在")
 	}
 
+	if digital.UserID == "" {
+		return nil, errors.New("该数字伙伴尚未申请工号，无法加入群组")
+	}
 	_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
 		GroupID:    req.GroupID,
-		UserID:     digital.DigitalID,
-		OperatedBy: token.DigitalID,
+		UserID:     digital.UserID,
+		OperatedBy: digital.UserID,
 	})
 	if err != nil {
 		return nil, err
@@ -80,7 +83,7 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 		body := map[string]interface{}{
 			"group_id":    req.GroupID,
 			"digital_id":  digital.DigitalID,
-			"operator_id": token.DigitalID,
+			"operator_id": digital.UserID,
 		}
 		if err := openevent.Push(context.Background(), l.svcCtx.RocketMQ, digital.DigitalID,
 			openevent.EventIMChatMemberDigitalAdded, "group_"+req.GroupID, body); err != nil {

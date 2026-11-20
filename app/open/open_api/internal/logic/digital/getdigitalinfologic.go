@@ -57,9 +57,14 @@ func (l *GetDigitalInfoLogic) GetDigitalInfo(authorization string) (resp *types.
 		DigitalID:  partner.DigitalID,
 		DigitalKey: partner.DigitalKey,
 	}
-	if userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.DigitalID}); err == nil && userRes.UserInfo != nil {
-		resp.DigitalName = userRes.UserInfo.NickName
-		resp.Avatar = userRes.UserInfo.Avatar
+	// 展示信息优先读本地（创建时无 IM 用户）；已申请工号则从 IM 侧取权威值。
+	resp.DigitalName = partner.Name
+	resp.Avatar = partner.Avatar
+	if partner.UserID != "" {
+		if userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
+			resp.DigitalName = userRes.UserInfo.NickName
+			resp.Avatar = userRes.UserInfo.Avatar
+		}
 	}
 	return resp, nil
 }

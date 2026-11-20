@@ -20,7 +20,8 @@ import (
 // DigitalIdentity 外接数字伙伴建连鉴权结果。
 type DigitalIdentity struct {
 	DigitalKey string // 外接凭据 DigitalKey
-	DigitalID  string // DigitalID = IM 用户 ID
+	DigitalID  string // 平台主键 UUID（连接注册、心跳、事件路由用）
+	UserID     string // IM 工号 A100000（消息收发、会话成员比对用）；未申请为空
 }
 
 // VerifyDigitalToken 校验建连凭据：ticket → OpenDigitalToken.DigitalID → 数字伙伴，再校验 DigitalKey 匹配。
@@ -48,6 +49,9 @@ func VerifyDigitalToken(db *gorm.DB, digitalKey, ticket string) (*DigitalIdentit
 	if err := utils.RequireDigitalEnabled(partner); err != nil {
 		return nil, err
 	}
+	if partner.UserID == "" {
+		return nil, errors.New("该数字伙伴尚未申请工号，无法建立长连接")
+	}
 
-	return &DigitalIdentity{DigitalKey: digitalKey, DigitalID: partner.DigitalID}, nil
+	return &DigitalIdentity{DigitalKey: digitalKey, DigitalID: partner.DigitalID, UserID: partner.UserID}, nil
 }

@@ -108,6 +108,25 @@ type UserInfo struct {
 	UpdatedAt string `json:"updatedAt,omitempty"`
 }
 
+// UpdateUsersStatusApi UpdateUsersStatus 接口的 Req + Res（1正常 2禁用 3删除）。
+type (
+	UpdateUsersStatusReq struct {
+		UserIDs []string `json:"userIds,omitempty"`
+		Status  int32    `json:"status,omitempty"`
+	}
+
+	UpdateUsersStatusRes struct {
+		AffectedCount int64 `json:"affectedCount,omitempty"`
+	}
+)
+
+// UserStatus 取值：与 A 主体 user 表一致。
+const (
+	UserStatusNormal   int32 = 1
+	UserStatusDisabled int32 = 2
+	UserStatusDeleted  int32 = 3
+)
+
 // UserInfoApi UserInfo 接口的 Req + Res。
 type (
 	UserInfoReq struct {

@@ -63,14 +63,17 @@ func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *t
 		return nil, errors.New("删除数字伙伴失败")
 	}
 
-	// IM 用户是另一个域的实体，失败不回滚：主表已删，鉴权层查不到就是不可用
-	if _, err := server.DeleteUsersApi(l.ctx, nil, &servertype.DeleteUsersReq{
-		UserIDs: []string{partner.DigitalID},
-	}); err != nil {
-		l.logger.Error(model.LogMsg{
-			Text: "删除数字伙伴的 IM 用户失败",
-			Data: map[string]interface{}{"digitalId": partner.DigitalID, "err": err.Error()},
-		})
+	// IM 用户是另一个域的实体，失败不回滚：主表已删，鉴权层查不到就是不可用。
+	// 未申请工号的数字伙伴在 IM 里不存在，跳过删除。
+	if partner.UserID != "" {
+		if _, err := server.DeleteUsersApi(l.ctx, nil, &servertype.DeleteUsersReq{
+			UserIDs: []string{partner.UserID},
+		}); err != nil {
+			l.logger.Error(model.LogMsg{
+				Text: "删除数字伙伴的 IM 用户失败",
+				Data: map[string]interface{}{"digitalId": partner.DigitalID, "userId": partner.UserID, "err": err.Error()},
+			})
+		}
 	}
 	return &types.DeleteDigitalRes{}, nil
 }

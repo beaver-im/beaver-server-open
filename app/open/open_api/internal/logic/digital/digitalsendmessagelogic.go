@@ -91,9 +91,12 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 		}
 	}
 
-	messageID := fmt.Sprintf("digital_%s_%d", token.DigitalID, time.Now().UnixNano())
+	if digital.UserID == "" {
+		return nil, errors.New("该数字伙伴尚未申请工号，无法发送消息")
+	}
+	messageID := fmt.Sprintf("digital_%s_%d", digital.UserID, time.Now().UnixNano())
 	chatRes, err := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
-		UserID:         digital.DigitalID,
+		UserID:         digital.UserID,
 		ConversationID: req.ConversationID,
 		MessageID:      messageID,
 		Msg:            msg,

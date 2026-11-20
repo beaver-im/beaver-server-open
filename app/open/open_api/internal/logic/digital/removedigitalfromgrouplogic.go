@@ -60,10 +60,13 @@ func (l *RemoveDigitalFromGroupLogic) RemoveDigitalFromGroup(req *types.RemoveDi
 		return nil, err
 	}
 
+	if digital.UserID == "" {
+		return nil, errors.New("该数字伙伴尚未申请工号，无法退出群组")
+	}
 	_, err = server.RemoveGroupMemberApi(l.ctx, nil, &servertype.RemoveGroupMemberReq{
 		GroupID:    req.GroupID,
-		UserID:     digital.DigitalID,
-		OperatedBy: token.DigitalID,
+		UserID:     digital.UserID,
+		OperatedBy: digital.UserID,
 	})
 	if err != nil {
 		return nil, err
@@ -73,7 +76,7 @@ func (l *RemoveDigitalFromGroupLogic) RemoveDigitalFromGroup(req *types.RemoveDi
 		body := map[string]interface{}{
 			"group_id":    req.GroupID,
 			"digital_id":  digital.DigitalID,
-			"operator_id": token.DigitalID,
+			"operator_id": digital.UserID,
 		}
 		if err := openevent.Push(context.Background(), l.svcCtx.RocketMQ, digital.DigitalID,
 			openevent.EventIMChatMemberDigitalRemoved, "group_"+req.GroupID, body); err != nil {

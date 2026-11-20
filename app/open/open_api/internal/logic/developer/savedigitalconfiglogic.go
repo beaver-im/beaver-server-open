@@ -29,6 +29,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"github.com/beaver-im/beaver-server-open/remote/ai"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"gorm.io/gorm"
@@ -45,8 +47,8 @@ type SaveDigitalConfigLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 保存数字伙伴配置：只做「绑定 Agent」+「保存渠道参数」，不再写任何 AI 大脑配置。
-// 人设/模型/工具/MCP/工作流统一在 AI 服务 agents 表，open 侧只存 agent_id 引用。
+// 保存数字伙伴配置：绑定 Agent + 把编排（人设/模型/开场/变量/工具/MCP/工作流）转写进 AI 的 Agent，
+// open 侧只存 agent_id 引用，不落编排副本——编排唯一真相源是 AI 服务 agents 表。
 func NewSaveDigitalConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SaveDigitalConfigLogic {
 	return &SaveDigitalConfigLogic{
 		ctx:    ctx,
@@ -65,6 +67,8 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 	}
 
 	// 1) 绑定 Agent：builtin/workflow 必须绑；external 可不绑（外部自己跑大脑）。
+	//    effectiveAgentID 是本次绑定后的实际 Agent：请求带了改绑就用新的，否则用已存的。
+	effectiveAgentID := partner.AgentID
 	if req.AgentID != "" {
 		if partner.Runtime == digitalmodels.DigitalRuntimeExternal {
 			return nil, errors.New("external 模式不绑 Agent，大脑在外部")
@@ -74,11 +78,33 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 			Updates(map[string]any{"agent_id": req.AgentID, "version": gorm.Expr("version + 1")}).Error; err != nil {
 			return nil, errors.New("绑定 Agent 失败")
 		}
+		effectiveAgentID = req.AgentID
 	} else if partner.Runtime != digitalmodels.DigitalRuntimeExternal && partner.AgentID == "" {
 		return nil, errors.New("builtin/workflow 模式必须绑定 agentId")
 	}
 
-	// 2) 只保存渠道参数（external callbackUrl），不再写 Builtin/Workflow 大脑 JSON。
+	// 2) 编排转写 Agent：builtin 编排 JSON 与 workflow 编排 JSON 分别落到 Agent 对应字段。
+	if req.BuiltinConfig != "" {
+		if effectiveAgentID == "" {
+			return nil, errors.New("builtin 编排需要先绑定 agentId")
+		}
+		if err := l.applyBuiltinConfig(effectiveAgentID, req.BuiltinConfig); err != nil {
+			return nil, err
+		}
+	}
+	if req.WorkflowConfig != "" {
+		if effectiveAgentID == "" {
+			return nil, errors.New("workflow 编排需要先绑定 agentId")
+		}
+		if _, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+			AgentID:        effectiveAgentID,
+			WorkflowConfig: req.WorkflowConfig,
+		}); err != nil {
+			return nil, errors.New("保存工作流编排失败")
+		}
+	}
+
+	// 3) 渠道参数（external callbackUrl）落 open 侧本地表，与大脑无关。
 	if req.ExternalConfig != "" {
 		var ec digitalmodels.ExternalConfig
 		if err := json.Unmarshal([]byte(req.ExternalConfig), &ec); err != nil {
@@ -99,4 +125,48 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 	}
 
 	return &types.SaveDigitalConfigRes{}, nil
+}
+
+// builtinConfigPayload 前端 builtin 编排 JSON 的结构（workspace.ts save 的 payload）。
+// 嵌套结构用 RawMessage 原样保留，再以 JSON 字符串交给 AI 侧 update_agent（其对 JSON 字段做 _json_load）。
+type builtinConfigPayload struct {
+	SystemPrompt     string          `json:"systemPrompt"`
+	LlmModelId       string          `json:"llmModelId"`
+	ModelParams      json.RawMessage `json:"modelParams"`
+	OpeningMessage   string          `json:"openingMessage"`
+	OpeningQuestions json.RawMessage `json:"openingQuestions"`
+	Variables        json.RawMessage `json:"variables"`
+	Tools            json.RawMessage `json:"tools"`
+	McpServerIds     json.RawMessage `json:"mcpServerIds"`
+}
+
+// applyBuiltinConfig 把 builtin 编排 JSON 转写进 Agent（人设/模型/开场/变量/工具/MCP）。
+func (l *SaveDigitalConfigLogic) applyBuiltinConfig(agentID, raw string) error {
+	var p builtinConfigPayload
+	if err := json.Unmarshal([]byte(raw), &p); err != nil {
+		return errors.New("builtinConfig JSON 格式错误")
+	}
+	_, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+		AgentID:          agentID,
+		SystemPrompt:     p.SystemPrompt,
+		LlmModelId:       p.LlmModelId,
+		ModelParams:      rawJSON(p.ModelParams),
+		OpeningMessage:   p.OpeningMessage,
+		OpeningQuestions: rawJSON(p.OpeningQuestions),
+		Variables:        rawJSON(p.Variables),
+		Tools:            rawJSON(p.Tools),
+		McpServerIds:     rawJSON(p.McpServerIds),
+	})
+	if err != nil {
+		return errors.New("保存人设编排失败")
+	}
+	return nil
+}
+
+// rawJSON 把 RawMessage 转成 AI 侧要的 JSON 字符串；空/null 返回空串（AI 侧据此跳过该字段）。
+func rawJSON(r json.RawMessage) string {
+	if len(r) == 0 || string(r) == "null" {
+		return ""
+	}
+	return string(r)
 }

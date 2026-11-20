@@ -54,7 +54,7 @@ type inboundFrame struct {
 // 与用户侧最大的区别：机器人的「回复」不走 WS，统一走 OAPI
 // （POST /beaver-open/api/open/digital/v1/send_message），因此上行只有两类帧：
 // 心跳，以及流式增量（chat_message_stream_send）。
-func HandleDigitalMessages(ctx context.Context, svcCtx *svc.ServiceContext, digitalID string, client *ws_conn.Client) {
+func HandleDigitalMessages(ctx context.Context, svcCtx *svc.ServiceContext, digitalID, userID string, client *ws_conn.Client) {
 	logger := beaverlog.New("open_ws_handle", ctx)
 
 	for {
@@ -96,7 +96,7 @@ func HandleDigitalMessages(ctx context.Context, svcCtx *svc.ServiceContext, digi
 				})
 				continue
 			}
-			if err = chat_message.Handle(ctx, svcCtx, digitalID, *frame.Content); err != nil {
+			if err = chat_message.Handle(ctx, svcCtx, userID, *frame.Content); err != nil {
 				logger.Error(model.LogMsg{
 					Text: "机器人业务帧处理失败",
 					Data: map[string]any{"digitalId": digitalID, "type": frame.Content.Data.Type, "err": err.Error()},

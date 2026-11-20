@@ -55,6 +55,7 @@ func (l *MachineGetDigitalByUserIDLogic) MachineGetDigitalByUserID(req *types.Ma
 	}
 	return &types.MachineGetDigitalByUserIDRes{
 		Found:         out.Found,
+		DigitalID:     out.DigitalId,
 		DigitalKey:    out.DigitalKey,
 		DigitalUserID: out.DigitalUserId,
 		Runtime:       out.Runtime,

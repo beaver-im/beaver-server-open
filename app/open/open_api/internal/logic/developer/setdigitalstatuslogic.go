@@ -26,6 +26,10 @@ import (
 	"errors"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"github.com/beaver-im/beaver-server-open/remote/ai"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
@@ -46,8 +50,13 @@ func NewSetDigitalStatusLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 
 // SetDigitalStatus 发布 / 取消发布。
 //
-// 未发布是草稿：外接侧换 token 与按 ID 取身份都会被拒，只有创建者和管理员看得见。
-// 这里只改状态位，不动 version —— version 是编排配置的乐观锁版本，跟发布无关。
+// 数字伙伴三模块状态在此对齐：
+//   - OpenDigital.status（1已发布 2未发布）
+//   - AI Agent.status（1启用 2停用）—— 创建时停用，发布才启用
+//   - IM user.status（1正常 2禁用）—— 申请工号时禁用，发布才正常
+//
+// 先联动外部两个模块，都成功后才落本地状态位；任一失败即中止并回滚已生效的模块，
+// 避免「本地显示已发布、大脑/账号却不可用」的错位。不动 version（编排乐观锁，与发布无关）。
 func (l *SetDigitalStatusLogic) SetDigitalStatus(req *types.SetDigitalStatusReq) (resp *types.SetDigitalStatusRes, err error) {
 	if req.UserID == "" {
 		return nil, errors.New("未登录")
@@ -63,7 +72,15 @@ func (l *SetDigitalStatusLogic) SetDigitalStatus(req *types.SetDigitalStatusReq)
 	if partner.Status == req.Status {
 		return &types.SetDigitalStatusRes{Status: partner.Status}, nil
 	}
+
+	publishing := req.Status == digitalmodels.DigitalStatusPublished
+	if err := l.applyModuleStatus(partner, publishing); err != nil {
+		return nil, err
+	}
+
 	if err := l.svcCtx.DB.Model(partner).Update("status", req.Status).Error; err != nil {
+		// 本地落库失败：把外部模块改回原状态，避免大脑/账号与本地状态不一致。
+		l.applyModuleStatus(partner, !publishing)
 		l.logger.Error(model.LogMsg{
 			Text: "更新数字伙伴发布状态失败",
 			Data: map[string]any{"digitalId": partner.DigitalID, "status": req.Status, "err": err.Error()},
@@ -75,4 +92,54 @@ func (l *SetDigitalStatusLogic) SetDigitalStatus(req *types.SetDigitalStatusReq)
 		Data: map[string]any{"digitalId": partner.DigitalID, "status": req.Status},
 	})
 	return &types.SetDigitalStatusRes{Status: req.Status}, nil
+}
+
+// applyModuleStatus 把大脑与 IM 账号切到发布/未发布对应的状态。
+// publishing=true 启用（Agent=1、user=1），false 停用（Agent=2、user=2）。
+// 未建大脑（external）、未申请工号的模块跳过。任一步失败即返回错误。
+func (l *SetDigitalStatusLogic) applyModuleStatus(partner *digitalmodels.OpenDigital, publishing bool) error {
+	agentStatus := aitype.AgentStatusDisabled
+	userStatus := servertype.UserStatusDisabled
+	if publishing {
+		agentStatus = aitype.AgentStatusEnabled
+		userStatus = servertype.UserStatusNormal
+	}
+
+	// 大脑：external 模式没有 Agent，跳过。
+	if partner.AgentID != "" {
+		if _, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+			AgentID: partner.AgentID,
+			Status:  agentStatus,
+		}); err != nil {
+			l.logger.Error(model.LogMsg{Text: "切换 Agent 状态失败", Data: map[string]any{
+				"digitalId": partner.DigitalID, "agentId": partner.AgentID, "status": agentStatus, "err": err.Error(),
+			}})
+			return errors.New("切换大脑状态失败")
+		}
+	}
+
+	// IM 账号：未申请工号的数字伙伴没有 IM 用户，跳过。
+	if partner.UserID != "" {
+		if _, err := server.UpdateUsersStatusApi(l.ctx, nil, &servertype.UpdateUsersStatusReq{
+			UserIDs: []string{partner.UserID},
+			Status:  userStatus,
+		}); err != nil {
+			// IM 切失败：把已切成功的大脑改回去，保持一致。
+			if partner.AgentID != "" {
+				rollbackStatus := aitype.AgentStatusEnabled
+				if publishing {
+					rollbackStatus = aitype.AgentStatusDisabled
+				}
+				_, _ = ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+					AgentID: partner.AgentID,
+					Status:  rollbackStatus,
+				})
+			}
+			l.logger.Error(model.LogMsg{Text: "切换 IM 用户状态失败", Data: map[string]any{
+				"digitalId": partner.DigitalID, "userId": partner.UserID, "status": userStatus, "err": err.Error(),
+			}})
+			return errors.New("切换 IM 状态失败")
+		}
+	}
+	return nil
 }

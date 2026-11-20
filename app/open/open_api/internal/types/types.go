@@ -249,6 +249,16 @@ type CreateDigitalReq struct {
 	Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
 }
 
+type ApplyWorkIdReq struct {
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	DigitalID string `json:"digitalId"`
+}
+
+type ApplyWorkIdRes struct {
+	DigitalID string `json:"digitalId"`
+	UserID    string `json:"userId"` // 工号 A100000
+}
+
 type CreateDigitalRes struct {
 	DigitalID     string `json:"digitalId"`
 	DigitalKey    string `json:"digitalKey,optional"`
@@ -324,7 +334,8 @@ type DetailDigitalKnowledgeSourceRes struct {
 }
 
 type DigitalInfo struct {
-	DigitalID     string   `json:"digitalId"` // IM user_id，同时也是工号（Agent 为 A+6位自增序号）
+	DigitalID     string   `json:"digitalId"`        // 平台主键（UUID）
+	UserID        string   `json:"userId,omitempty"` // IM 工号 A100000，空=未申请
 	Name          string   `json:"name"`
 	Avatar        string   `json:"avatar,optional"`
 	Description   string   `json:"description"`
@@ -743,9 +754,10 @@ type MachineGetDigitalByUserIDReq struct {
 
 type MachineGetDigitalByUserIDRes struct {
 	Found         bool   `json:"found"`
+	DigitalID     string `json:"digitalId"` // 平台主键（UUID），下游 GetDigitalConfig 按它查
 	DigitalKey    string `json:"digitalKey"`
-	DigitalUserID string `json:"digitalUserId"`
-	Runtime       string `json:"runtime"` // builtin|external|workflow
+	DigitalUserID string `json:"digitalUserId"` // IM 工号（user_id 列）
+	Runtime       string `json:"runtime"`       // builtin|external|workflow
 }
 
 type MachineGetDigitalConfigReq struct {
@@ -754,6 +766,7 @@ type MachineGetDigitalConfigReq struct {
 
 type MachineGetDigitalConfigRes struct {
 	DigitalID      string `json:"digitalId"`
+	DigitalUserID  string `json:"digitalUserId"` // IM 工号；编排层拼历史时据此识别数字伙伴自己发的消息
 	Runtime        string `json:"runtime"`                 // builtin|external|workflow
 	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
 	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
@@ -953,6 +966,8 @@ type SaveDigitalConfigReq struct {
 	DigitalID      string `json:"digitalId"`
 	AgentID        string `json:"agentId,optional"`        // 改绑 Agent(大脑配置在 AI 服务)
 	ExternalConfig string `json:"externalConfig,optional"` // 仅渠道参数 JSON,不写大脑
+	BuiltinConfig  string `json:"builtinConfig,optional"`  // builtin 编排 JSON(人设/模型/开场/变量/工具/MCP),转写 Agent
+	WorkflowConfig string `json:"workflowConfig,optional"` // workflow 编排 JSON,转写 Agent
 }
 
 type SaveDigitalConfigRes struct {

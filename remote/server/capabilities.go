@@ -81,6 +81,11 @@ func UpdateUsersApi(ctx context.Context, header http.Header, in *servertype.Upda
 	return Post[servertype.UpdateUsersRes](ctx, commonconfig.BeaverUrl+"/beaver/api/account/user_s2s/v1/update", header, in)
 }
 
+// UpdateUsersStatus A 主体更新用户状态（1正常 2禁用 3删除）。
+func UpdateUsersStatusApi(ctx context.Context, header http.Header, in *servertype.UpdateUsersStatusReq) (*servertype.UpdateUsersStatusRes, error) {
+	return Post[servertype.UpdateUsersStatusRes](ctx, commonconfig.BeaverUrl+"/beaver/api/account/user_s2s/v1/update_status", header, in)
+}
+
 // UserUpdateDisplay A 主体更新用户展示信息。
 func UserUpdateDisplayApi(ctx context.Context, header http.Header, in *servertype.UserUpdateDisplayReq) (*servertype.UserUpdateDisplayRes, error) {
 	return Post[servertype.UserUpdateDisplayRes](ctx, commonconfig.BeaverUrl+"/beaver/api/account/user_s2s/v1/update_display", header, in)

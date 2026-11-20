@@ -43,29 +43,39 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	}
 	res := &types.UpdateDigitalRes{}
 
-	if req.Name != "" || req.Avatar != "" {
-		_, err = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserID:   partner.DigitalID,
-			NickName: req.Name,
-			Avatar:   req.Avatar,
-		})
-		if err != nil {
-			return nil, errors.New("更新展示信息失败")
-		}
+	// 展示信息先落本地表（创建时无 IM 用户）。已申请工号才同步到 IM 侧。
+	updates := map[string]any{}
+	if req.Name != "" {
+		updates["name"] = req.Name
+	}
+	if req.Avatar != "" {
+		updates["avatar"] = req.Avatar
 	}
 	if req.Description != "" {
-		abstract := req.Description
-		_, err = server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
-			UserIDs:       []string{partner.DigitalID},
-			PatchAbstract: &abstract,
-		})
-		if err != nil {
-			return nil, errors.New("更新简介失败")
+		updates["description"] = req.Description
+	}
+	if partner.UserID != "" {
+		if req.Name != "" || req.Avatar != "" {
+			if _, err = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+				UserID:   partner.UserID,
+				NickName: req.Name,
+				Avatar:   req.Avatar,
+			}); err != nil {
+				return nil, errors.New("更新 IM 展示信息失败")
+			}
+		}
+		if req.Description != "" {
+			abstract := req.Description
+			if _, err = server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
+				UserIDs:       []string{partner.UserID},
+				PatchAbstract: &abstract,
+			}); err != nil {
+				return nil, errors.New("更新简介失败")
+			}
 		}
 	}
 
 	// 主表字段一次性落库：可见范围、编排方式（编排方式随时可切换，旧配置保留不删）
-	updates := map[string]any{}
 	if req.Visibility != "" {
 		updates["visibility"] = req.Visibility
 	}
