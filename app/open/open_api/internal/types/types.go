@@ -87,15 +87,37 @@ type BotImageContent struct {
 }
 
 type BotInfo struct {
-	BotID       string   `json:"botId"`
+	BotID       string   `json:"botId"`           // 平台主键 UUID
+	UserID      string   `json:"userId,optional"` // IM 工号 B100000；空=未申请
 	Name        string   `json:"name"`
 	Avatar      string   `json:"avatar,optional"`
 	Description string   `json:"description,optional"`
 	Visibility  string   `json:"visibility"`
+	Status      int      `json:"status"` // 1已发布 2未发布
 	WebhookURL  string   `json:"webhookUrl"`
 	AdminIDs    []string `json:"adminIds,optional"`
 	ViewerIDs   []string `json:"viewerIds,optional"`
 	CreatedAt   int64    `json:"createdAt"`
+}
+
+type SetBotStatusReq struct {
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	BotID  string `json:"botId"`
+	Status int    `json:"status" validate:"oneof=1 2"` // 1已发布 2未发布
+}
+
+type SetBotStatusRes struct {
+	Status int `json:"status"`
+}
+
+type ApplyBotWorkIdReq struct {
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	BotID  string `json:"botId"`
+}
+
+type ApplyBotWorkIdRes struct {
+	BotID  string `json:"botId"`
+	UserID string `json:"userId"`
 }
 
 type BotLinkContent struct {
@@ -229,7 +251,6 @@ type CreateBotReq struct {
 	Name        string `json:"name" validate:"required,min=2,max=50"`
 	Description string `json:"description,optional" validate:"max=512"`
 	Avatar      string `json:"avatar,optional"`
-	GroupID     string `json:"groupId,optional"` // 创建后拉入该群（不落 Bot 表）
 	Visibility  string `json:"visibility,optional" validate:"omitempty,oneof=private partial public"`
 }
 
@@ -837,7 +858,7 @@ type MachineUpdateBotReq struct {
 	Visibility       string              `json:"visibility,optional"`
 	SignatureEnabled int32               `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
 	Security         *MachineBotSecurity `json:"security,optional"`
-	Status           int32               `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+	Status           int32               `json:"status,optional"` // -1 表示不改；1 已发布 2 未发布
 }
 
 type MachineUpdateBotRes struct {

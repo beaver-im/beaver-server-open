@@ -25,7 +25,9 @@ package domain
 type BotItem struct {
 	Id               uint32 `json:"id"`
 	BotId            string `json:"botId"`
+	UserId           string `json:"userId,optional"` // 工号，空=未申请
 	OwnerId          string `json:"ownerId"`
+	Name             string `json:"name"`
 	Visibility       string `json:"visibility"`
 	Status           int32  `json:"status"`
 	SignatureEnabled int32  `json:"signatureEnabled"`
@@ -40,9 +42,12 @@ type BotSecurity struct {
 }
 
 type CreateBotReq struct {
-	BotId      string `json:"botId"`
-	OwnerId    string `json:"ownerId"`
-	Visibility string `json:"visibility,optional"` // private|partial|public，默认 private
+	BotId       string `json:"botId"`
+	OwnerId     string `json:"ownerId"`
+	Name        string `json:"name"`
+	Avatar      string `json:"avatar,optional"`
+	Description string `json:"description,optional"`
+	Visibility  string `json:"visibility,optional"` // private|partial|public，默认 private
 }
 
 type CreateBotRes struct {

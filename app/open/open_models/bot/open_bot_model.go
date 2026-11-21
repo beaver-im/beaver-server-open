@@ -36,8 +36,10 @@ const (
 )
 
 const (
-	BotStatusEnabled  = 1
-	BotStatusDisabled = 0
+	// 发布状态：未发布是草稿，只有创建者（及其管理员）看得见，IM 侧不可用（不能入群/推送）；
+	// 发布后才对 IM 侧生效。全库统一 1 已发布 / 2 未发布，禁止用 0。
+	BotStatusPublished   = 1
+	BotStatusUnpublished = 2
 )
 
 // OpenBotSecurity 群通知机器人入站校验配置（JSON；不含签名密钥）。
@@ -68,18 +70,34 @@ func (s *OpenBotSecurity) Scan(value interface{}) error {
 
 // OpenBot 开放平台三大能力之一：群通知机器人（Webhook 单向推消息，不是数字伙伴）。
 //
-// BotID = IM 用户；进群走普通群成员，本表不存群关系。
-// Webhook 入站后推送到该 Bot 所在的全部群。
+// BotID 是平台主键（UUID），与 IM 身份解耦：创建机器人时不建 IM 用户。
+// UserID 是 IM user_id 即工号（B100000），由用户手动「申请工号」时才生成；空=未申请，
+// 未申请的机器人在 IM 里不存在，不能入群、不能推送，也不能被搜索到。
+// Name/Avatar/Description 落在本表：创建时还没有 IM 用户，展示信息不能再靠 UserInfo 反查；
+// 申请工号时把这三项同步过去，此后以 IM 侧为准回写。
+//
+// 进群走普通群成员，本表不存群关系；Webhook 入站后推送到该 Bot 所在的全部群。
 // 可见性与 Digital 一致：谁能搜到/拉进群由 Visibility（+ Admin / Viewer）控制。
 // Token 仅存哈希（bearer 比对）；SignatureSecret 需明文用于 HMAC 重算验签，生产建议 KMS 加密存储；
 // 明文只在创建或重置时返回一次。
 type OpenBot struct {
 	gorm.Model
-	OwnerID    string `gorm:"column:owner_id;type:varchar(64);index;not null;default:'';comment:创建者用户ID"`
-	BotID      string `gorm:"column:bot_id;type:varchar(64);uniqueIndex;not null;comment:Bot 的 IM 用户ID"`
+	OwnerID string `gorm:"column:owner_id;type:varchar(64);index;not null;default:'';comment:创建者用户ID"`
+
+	// BotID 平台主键 UUID，不再当工号用（老数据由迁移搬走）。
+	BotID string `gorm:"column:bot_id;type:varchar(64);uniqueIndex;not null;comment:平台主键UUID"`
+
+	// UserID 即工号：空=未申请。唯一性由核心账号服务的号段注册表保证，本表不加唯一索引。
+	UserID string `gorm:"column:user_id;type:varchar(64);index;not null;default:'';comment:IM user_id工号,空=未申请"`
+
+	// 展示信息落本地，创建时无 IM 用户可读。
+	Name        string `gorm:"column:name;type:varchar(64);not null;default:'';comment:名称"`
+	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:'';comment:头像URL"`
+	Description string `gorm:"column:description;type:varchar(512);not null;default:'';comment:简介"`
+
 	Token      string `gorm:"column:token_hash;type:varchar(128);uniqueIndex;not null;comment:Webhook Token 哈希"`
 	Visibility string `gorm:"type:varchar(16);not null;default:private;index;comment:private|partial|public"`
-	Status     int    `gorm:"column:status;type:tinyint;not null;default:1;index;comment:1启用 0禁用"`
+	Status     int    `gorm:"column:status;type:tinyint;not null;default:2;index;comment:1已发布 2未发布"`
 
 	SignatureEnabled int    `gorm:"column:signature_enabled;type:tinyint;not null;default:0;comment:是否启用签名校验 1是 0否"`
 	SignatureSecret  string `gorm:"column:signature_secret;type:varchar(256);not null;default:'';comment:签名密钥（HMAC 验签需明文，生产建议 KMS 加密存储）"`

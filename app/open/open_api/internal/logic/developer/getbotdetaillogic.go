@@ -37,6 +37,6 @@ func (l *GetBotDetailLogic) GetBotDetail(req *types.GetBotDetailReq) (*types.Get
 	if err != nil {
 		return nil, err
 	}
-	info := fillBotInfo(l.ctx, l.svcCtx, row)
+	info := fillBotInfo(l.svcCtx, row)
 	return &types.GetBotDetailRes{Bot: info}, nil
 }

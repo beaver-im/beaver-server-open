@@ -44,8 +44,12 @@ func CreateBot(ctx context.Context, db *gorm.DB, in *CreateBotReq) (*CreateBotRe
 	bot := &botmodels.OpenBot{
 		OwnerID:          in.OwnerId,
 		BotID:            in.BotId,
+		Name:             in.Name,
+		Avatar:           in.Avatar,
+		Description:      in.Description,
 		Token:            webhookToken,
 		Visibility:       visibility,
+		Status:           botmodels.BotStatusUnpublished, // 创建即草稿，发布后才对 IM 侧生效
 		SignatureEnabled: 1,
 		SignatureSecret:  signatureSecret,
 		Security:         botmodels.OpenBotSecurity{},
@@ -101,7 +105,8 @@ func ListBots(ctx context.Context, db *gorm.DB, in *ListBotsReq) (*ListBotsRes, 
 		query = query.Where("owner_id = ?", in.OwnerUserId)
 	}
 	if in.Keyword != "" {
-		query = query.Where("bot_id LIKE ?", "%"+in.Keyword+"%")
+		like := "%" + in.Keyword + "%"
+		query = query.Where("bot_id LIKE ? OR user_id LIKE ? OR name LIKE ?", like, like, like)
 	}
 	// status < 0 表示全部（管理端默认 -1）；0 禁用，1 启用
 	if in.Status >= 0 {
@@ -125,7 +130,9 @@ func ListBots(ctx context.Context, db *gorm.DB, in *ListBotsReq) (*ListBotsRes, 
 		list = append(list, BotItem{
 			Id:               uint32(bot.ID),
 			BotId:            bot.BotID,
+			UserId:           bot.UserID,
 			OwnerId:          bot.OwnerID,
+			Name:             bot.Name,
 			Visibility:       bot.Visibility,
 			Status:           int32(bot.Status),
 			SignatureEnabled: int32(bot.SignatureEnabled),
@@ -175,7 +182,8 @@ func UpdateBot(ctx context.Context, db *gorm.DB, in *UpdateBotReq) (*UpdateBotRe
 	if in.SignatureEnabled == 0 || in.SignatureEnabled == 1 {
 		updates["signature_enabled"] = in.SignatureEnabled
 	}
-	if in.Status == 0 || in.Status == 1 {
+	// 状态只认 1已发布 / 2未发布；发布态变更走 SetBotStatus 联动 IM 账号。
+	if in.Status == botmodels.BotStatusPublished || in.Status == botmodels.BotStatusUnpublished {
 		updates["status"] = in.Status
 	}
 	if in.Security != nil {

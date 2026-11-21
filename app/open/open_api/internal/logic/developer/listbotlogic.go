@@ -59,7 +59,7 @@ func (l *ListBotLogic) ListBot(req *types.ListBotReq) (*types.ListBotRes, error)
 
 	list := make([]types.BotInfo, 0, len(rows))
 	for i := range rows {
-		list = append(list, fillBotInfo(l.ctx, l.svcCtx, &rows[i]))
+		list = append(list, fillBotInfo(l.svcCtx, &rows[i]))
 	}
 	return &types.ListBotRes{Total: total, List: list}, nil
 }

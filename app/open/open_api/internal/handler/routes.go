@@ -85,6 +85,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: developer.GetBotDetailHandler(serverCtx),
 				},
 				{
+					// 申请工号（创建 IM 用户，幂等）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/bot_work_id_apply",
+					Handler: developer.ApplyBotWorkIdHandler(serverCtx),
+				},
+				{
+					// 发布 / 取消发布
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/developer/v1/bot_set_status",
+					Handler: developer.SetBotStatusHandler(serverCtx),
+				},
+				{
 					// 机器人列表
 					Method:  http.MethodGet,
 					Path:    "/beaver-open/api/open/developer/v1/bot_list",

@@ -65,9 +65,15 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		return nil, fmt.Errorf("invalid token")
 	}
 
-	// 2. 校验机器人状态
-	if bot.Status != botmodels.BotStatusEnabled {
-		return nil, fmt.Errorf("bot disabled")
+	// 2. 校验发布状态：草稿态（未发布）不对 IM 侧生效，不能推送。
+	if bot.Status != botmodels.BotStatusPublished {
+		return nil, fmt.Errorf("bot not published")
+	}
+
+	// 2.1 校验工号：BotID 是平台 UUID，IM 里真正存在的是 user_id（工号）。
+	// 未申请工号的机器人不在任何群里，也就无处可推。
+	if bot.UserID == "" {
+		return nil, fmt.Errorf("bot has no work id, apply one in settings first")
 	}
 
 	// 3. 安全校验（如果启用了签名校验）
@@ -342,7 +348,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	// 设置 @ 用户列表
 	msg.AtUserIDs = atUserIds
 
-	groupRes, err := server.GetUserGroupIDsApi(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.BotID})
+	groupRes, err := server.GetUserGroupIDsApi(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.UserID})
 	if err != nil || groupRes == nil || len(groupRes.GroupIDs) == 0 {
 		return nil, fmt.Errorf("bot is not in any group")
 	}
@@ -362,7 +368,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 
 		messageId := fmt.Sprintf("bot_%d_%d", bot.ID, time.Now().UnixNano())
 		chatRes, sendErr := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
-			UserID:         bot.BotID,
+			UserID:         bot.UserID,
 			ConversationID: "group_" + groupID,
 			MessageID:      messageId,
 			Msg:            msg,

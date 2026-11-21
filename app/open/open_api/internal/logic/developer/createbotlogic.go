@@ -20,8 +20,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
+	uuidUtil "github.com/beaver-im/beaver-server-open/utils/uuid"
 )
 
 type CreateBotLogic struct {
@@ -38,6 +37,9 @@ func NewCreateBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateB
 	}
 }
 
+// CreateBot 创建群通知机器人：只落平台身份与凭证，不建 IM 用户。
+// 工号由用户之后在设置里手动「申请工号」生成（对齐数字伙伴的创建/申请分离），
+// 未申请工号的机器人不在 IM 里存在，不能入群、不能推送。
 func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes, error) {
 	if req.UserID == "" {
 		return nil, errors.New("未登录")
@@ -48,54 +50,20 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 		visibility = botmodels.BotVisibilityPrivate
 	}
 
-	if req.GroupID != "" {
-		groupRes, err := server.GetGroupsListByIdsApi(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
-			GroupIDs: []string{req.GroupID},
-		})
-		if err != nil || len(groupRes.Groups) == 0 {
-			return nil, errors.New("群组不存在")
-		}
-	}
-
-	userRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
-		NickName: req.Name,
-		Abstract: req.Description,
-		UserType: servertype.UserTypeBot,
-		Source:   servertype.SourceGroup,
-	})
-	if err != nil {
-		return nil, errors.New("创建机器人 IM 用户失败")
-	}
-	if req.Avatar != "" {
-		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
-			UserID: userRes.UserID,
-			Avatar: req.Avatar,
-		})
-	}
-
 	rpcRes, err := domain.CreateBot(l.ctx, l.svcCtx.DB, &domain.CreateBotReq{
-		BotId:      userRes.UserID,
-		OwnerId:    req.UserID,
-		Visibility: visibility,
+		BotId:       uuidUtil.NewV4().String(),
+		OwnerId:     req.UserID,
+		Name:        req.Name,
+		Avatar:      req.Avatar,
+		Description: req.Description,
+		Visibility:  visibility,
 	})
 	if err != nil {
 		return nil, errors.New("创建机器人失败")
 	}
 
-	if req.GroupID != "" {
-		_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
-			GroupID:    req.GroupID,
-			UserID:     userRes.UserID,
-			OperatedBy: req.UserID,
-		})
-		if err != nil {
-			_, _ = domain.DeleteBot(l.ctx, l.svcCtx.DB, &domain.DeleteBotReq{BotId: userRes.UserID})
-			return nil, errors.New("机器人入群失败")
-		}
-	}
-
 	return &types.CreateBotRes{
-		BotID:      userRes.UserID,
+		BotID:      rpcRes.BotId,
 		WebhookURL: buildBotWebhookURL(l.svcCtx.Config.Domain, rpcRes.Token),
 		Token:      rpcRes.Token,
 		Secret:     rpcRes.SignatureSecret,

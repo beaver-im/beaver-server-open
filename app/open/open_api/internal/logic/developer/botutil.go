@@ -10,7 +10,6 @@
 package developer
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -18,8 +17,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	"gorm.io/gorm"
 )
@@ -98,19 +95,19 @@ func syncBotMembers(tx *gorm.DB, botID, role string, wantIDs []string, ownerID s
 	return nil
 }
 
-func fillBotInfo(ctx context.Context, svcCtx *svc.ServiceContext, row *botmodels.OpenBot) types.BotInfo {
+func fillBotInfo(svcCtx *svc.ServiceContext, row *botmodels.OpenBot) types.BotInfo {
 	info := types.BotInfo{
-		BotID:      row.BotID,
-		Visibility: row.Visibility,
-		WebhookURL: buildBotWebhookURL(svcCtx.Config.Domain, "***"),
-		AdminIDs:   loadBotAdminIDs(svcCtx.DB, row.BotID),
-		ViewerIDs:  loadBotViewerIDs(svcCtx.DB, row.BotID),
-		CreatedAt:  row.CreatedAt.Unix(),
-	}
-	if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: row.BotID}); err == nil && userRes.UserInfo != nil {
-		info.Name = userRes.UserInfo.NickName
-		info.Avatar = userRes.UserInfo.Avatar
-		info.Description = userRes.UserInfo.Abstract
+		BotID:       row.BotID,
+		UserID:      row.UserID,
+		Name:        row.Name,
+		Avatar:      row.Avatar,
+		Description: row.Description,
+		Visibility:  row.Visibility,
+		Status:      row.Status,
+		WebhookURL:  buildBotWebhookURL(svcCtx.Config.Domain, "***"),
+		AdminIDs:    loadBotAdminIDs(svcCtx.DB, row.BotID),
+		ViewerIDs:   loadBotViewerIDs(svcCtx.DB, row.BotID),
+		CreatedAt:   row.CreatedAt.Unix(),
 	}
 	return info
 }
