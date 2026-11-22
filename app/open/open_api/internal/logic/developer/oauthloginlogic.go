@@ -58,9 +58,10 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		return nil, errors.New("授权码不能为空")
 	}
 
-	oauthID := l.svcCtx.Config.PortalOAuth.OAuthId
+	// 门户 OAuth 应用 id 由客户端下发（客户端发起授权时用的就是它），服务端不再持有该配置。
+	oauthID := req.OAuthID
 	if oauthID == "" {
-		return nil, errors.New("门户 OAuth 未配置")
+		return nil, errors.New("缺少 oauthId")
 	}
 
 	var app oauthmodels.OpenOAuth

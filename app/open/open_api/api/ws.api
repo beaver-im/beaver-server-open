@@ -26,5 +26,5 @@ type (
 service open {
 	@doc "建立长连接（WebSocket 升级）"
 	@handler OpenWs
-	get /beaver-open/api/open/ws/v1/connect (OpenWsReq) returns (OpenWsRes)
+	get /beaver-open/api/open/ws_public/v1/connect (OpenWsReq) returns (OpenWsRes)
 }

@@ -341,7 +341,6 @@ type DeleteDigitalRes struct {
 type DesktopOAuthConfigInfo struct {
 	Enabled      bool   `json:"enabled"`
 	CustomScheme string `json:"customScheme"`
-	AuthPageURL  string `json:"authPageUrl"`
 }
 
 type DetailDigitalKnowledgeSourceReq struct {
@@ -895,7 +894,8 @@ type MobileOAuthConfigInfo struct {
 }
 
 type OAuthLoginReq struct {
-	Code string `json:"code"` // string OAuth 授权码
+	OAuthID string `json:"oauthId"` // string 门户 OAuth 应用 id（客户端发起授权时用的那个）
+	Code    string `json:"code"`    // string OAuth 授权码
 }
 
 type OAuthLoginRes struct {

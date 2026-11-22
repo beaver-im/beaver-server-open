@@ -24,8 +24,6 @@ package developer
 import (
 	"context"
 	"errors"
-	"fmt"
-	"net/url"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -67,15 +65,10 @@ func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp
 		}
 	}
 	if app.Desktop != nil && app.Desktop.Enabled {
-		authPageURL := ""
-		if app.Desktop.CustomScheme != "" {
-			authPageURL = fmt.Sprintf("%s/desktop/auth?oauthId=%s&redirectUri=%s",
-				l.svcCtx.Config.OAuth.BaseUrl, req.OAuthID, url.QueryEscape(app.Desktop.CustomScheme))
-		}
+		// 授权页 URL 由客户端自己拼（客户端才知道自己的域名与路由），服务端只下发协议参数。
 		resp.DesktopConfig = &types.DesktopOAuthConfigInfo{
 			Enabled:      app.Desktop.Enabled,
 			CustomScheme: app.Desktop.CustomScheme,
-			AuthPageURL:  authPageURL,
 		}
 	}
 	if app.Mobile != nil {

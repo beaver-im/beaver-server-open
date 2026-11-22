@@ -47,25 +47,9 @@ type Config struct {
 	S2S struct {
 		Secret  string                     `json:",optional"`
 		Clients map[string]s2s.ClientEntry `json:",optional"`
-		// Outbound 出站自签票：本服务作为调用方直接访问主站（如控制台代理上传）时自签机器票。
-		// Secret 必须是目标团队的密钥（此处为目标 core 的 beaver-s2s-core-b0db00321ca84fc783a2ba81505e82b1），不能用本服务入站 S2S.Secret——
-		// 拆密钥后每个团队一把，入站密钥只对入站面有效，拿它签的票主站验不过。
-		// 不能把入站票转手往后传——受众不同，主站会拒。
-		Outbound struct {
-			Secret   string `json:",optional"`
-			Issuer   string `json:",optional"`
-			ClientID string `json:",optional"`
-			Audience string `json:",optional"`
-		} `json:",optional"`
 	}
 	RocketMQ struct {
 		Addr string
-	}
-	WebSocket struct {
-		PongWait       int
-		WriteWait      int
-		PingPeriod     int
-		MaxMessageSize int
 	}
 
 	// 以下为开发者控制台面配置。
@@ -73,11 +57,6 @@ type Config struct {
 		AccessSecret string
 		AccessExpire int
 	}
-	OAuth struct {
-		BaseUrl string
-	}
-	Domain      string
-	PortalOAuth struct {
-		OAuthId string
-	}
+	// Domain 对外可访问的主站地址，用于拼机器人 webhook URL。
+	Domain string
 }

@@ -46,7 +46,7 @@ type ServiceContext struct {
 	RocketMQ *corerocketmq.Client
 	// JwtS2s 机器面 /beaver-open/api/open/machine/v1/*（受众 open:internal），转发到仓根 jwt.NewJwtS2s。
 	JwtS2s rest.Middleware
-	// OauthSecretAuth /beaver-open/api/open/oauth_secret/v1/* 应用级凭据闸门（Oauth-Id / Oauth-Secret）。
+	// OauthSecretAuth /beaver-open/api/open/oauth_secret_public/v1/* 应用级凭据闸门（Oauth-Id / Oauth-Secret）。
 	OauthSecretAuth rest.Middleware
 }
 

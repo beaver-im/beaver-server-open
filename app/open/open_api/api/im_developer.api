@@ -4,7 +4,7 @@ syntax = "v1"
 // 浏览器只打 /beaver-open/...，由本服务内部透传到主站 beaver 网关：
 //   user_search  -> /beaver/api/account/user/v1/search  (S2S)
 //   file_upload  -> /beaver/api/asset/file/v1/upload     (multipart 透传 + 用户令牌)
-//   file_preview -> /beaver/api/asset/preview/v1/get     (文件流透传)
+//   file_preview -> /beaver/api/asset/preview_public/v1/get     (文件流透传)
 
 type (
 	UserSearchReq {
@@ -71,5 +71,5 @@ service open {
 service open {
 	@doc "Portal 文件预览（透传主站 asset）"
 	@handler FilePreview
-	get /beaver-open/api/open/developer/v1/file_preview (FilePreviewReq) returns (FilePreviewRes)
+	get /beaver-open/api/open/developer_public/v1/file_preview (FilePreviewReq) returns (FilePreviewRes)
 }

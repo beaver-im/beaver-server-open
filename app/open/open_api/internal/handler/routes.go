@@ -389,7 +389,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// Portal 文件预览（透传主站 asset）
 				Method:  http.MethodGet,
-				Path:    "/beaver-open/api/open/developer/v1/file_preview",
+				Path:    "/beaver-open/api/open/developer_public/v1/file_preview",
 				Handler: developer.FilePreviewHandler(serverCtx),
 			},
 		},
@@ -400,13 +400,13 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 开发者 Portal 登录
 				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer/v1/auth_login",
+				Path:    "/beaver-open/api/open/developer_public/v1/auth_login",
 				Handler: developer.LoginHandler(serverCtx),
 			},
 			{
 				// OAuth 授权码登录
 				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer/v1/auth_oauth_login",
+				Path:    "/beaver-open/api/open/developer_public/v1/auth_oauth_login",
 				Handler: developer.OAuthLoginHandler(serverCtx),
 			},
 		},
@@ -530,25 +530,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// PC 客户端生成 authCode（用于快捷登录）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth/v1/h5_authcode",
+					Path:    "/beaver/api/oauth/v1/h5_authcode",
 					Handler: oauth.GetH5AuthCodeHandler(serverCtx),
 				},
 				{
 					// 移动端取消扫码授权
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth/v1/qrcode_cancel",
+					Path:    "/beaver/api/oauth/v1/qrcode_cancel",
 					Handler: oauth.CancelQrCodeHandler(serverCtx),
 				},
 				{
 					// 移动端确认扫码授权
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth/v1/qrcode_confirm",
+					Path:    "/beaver/api/oauth/v1/qrcode_confirm",
 					Handler: oauth.ConfirmQrCodeHandler(serverCtx),
 				},
 				{
 					// 移动端标记已扫码
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth/v1/qrcode_scan",
+					Path:    "/beaver/api/oauth/v1/qrcode_scan",
 					Handler: oauth.ScanQrCodeHandler(serverCtx),
 				},
 			}...,
@@ -591,25 +591,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 用 H5 authCode 换取用户信息
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret/v1/h5_userinfo",
+					Path:    "/beaver-open/api/open/oauth_secret_public/v1/h5_userinfo",
 					Handler: oauth_secret.GetUserInfoByH5CodeHandler(serverCtx),
 				},
 				{
 					// PC 端快捷登录（用 authCode 换取用户信息）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret/v1/quick_login",
+					Path:    "/beaver-open/api/open/oauth_secret_public/v1/quick_login",
 					Handler: oauth_secret.GetUserInfoByQuickLoginHandler(serverCtx),
 				},
 				{
 					// 撤销 Token（登出 / 解除授权）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret/v1/revoke",
+					Path:    "/beaver-open/api/open/oauth_secret_public/v1/revoke",
 					Handler: oauth_secret.RevokeTokenHandler(serverCtx),
 				},
 				{
 					// 用授权码换取 Token（支持 PKCE）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret/v1/token",
+					Path:    "/beaver-open/api/open/oauth_secret_public/v1/token",
 					Handler: oauth_secret.GetTokenByCodeHandler(serverCtx),
 				},
 			}...,
@@ -621,7 +621,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 建立长连接（WebSocket 升级）
 				Method:  http.MethodGet,
-				Path:    "/beaver-open/api/open/ws/v1/connect",
+				Path:    "/beaver-open/api/open/ws_public/v1/connect",
 				Handler: ws.OpenWsHandler(serverCtx),
 			},
 		},

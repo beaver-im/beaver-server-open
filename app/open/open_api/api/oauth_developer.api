@@ -25,7 +25,6 @@ type (
 	DesktopOAuthConfigInfo {
 		Enabled      bool   `json:"enabled"`
 		CustomScheme string `json:"customScheme"`
-		AuthPageURL  string `json:"authPageUrl"`
 	}
 	MobileOAuthConfigInfo {
 		Enabled            bool   `json:"enabled"`

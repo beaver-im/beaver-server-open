@@ -19,7 +19,8 @@ type (
 type (
 	// OAuth 授权码登录
 	OAuthLoginReq {
-		Code string `json:"code"` // string OAuth 授权码
+		OAuthID string `json:"oauthId"` // string 门户 OAuth 应用 id（客户端发起授权时用的那个）
+		Code    string `json:"code"`    // string OAuth 授权码
 	}
 	OAuthLoginRes {
 		Token    string `json:"token"` // string Portal 访问 JWT
@@ -35,9 +36,9 @@ type (
 service open {
 	@doc "开发者 Portal 登录"
 	@handler Login
-	post /beaver-open/api/open/developer/v1/auth_login (LoginReq) returns (LoginRes)
+	post /beaver-open/api/open/developer_public/v1/auth_login (LoginReq) returns (LoginRes)
 
 	@doc "OAuth 授权码登录"
 	@handler OAuthLogin
-	post /beaver-open/api/open/developer/v1/auth_oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
+	post /beaver-open/api/open/developer_public/v1/auth_oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
 }

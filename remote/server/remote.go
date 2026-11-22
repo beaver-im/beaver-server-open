@@ -24,10 +24,7 @@ const (
 
 // Post 发一次 POST 的 JSON 请求，返回值是信封 result 解成的 Res。
 func Post[Res, Req any](ctx context.Context, endpoint string, header http.Header, body Req) (*Res, error) {
-	if client == nil {
-		return nil, fmt.Errorf("%s：Beaver 端点未初始化（remote/server.Init 未调用）", endpoint)
-	}
-	h, err := client.authHeader(ctx, header)
+	h, err := bearerHeader(ctx, header)
 	if err != nil {
 		return nil, fmt.Errorf("%s：换取出站令牌失败: %w", endpoint, err)
 	}
@@ -36,10 +33,7 @@ func Post[Res, Req any](ctx context.Context, endpoint string, header http.Header
 
 // Get 发一次 GET，q 为 nil 表示不带查询串。
 func Get[Res any](ctx context.Context, endpoint string, header http.Header, q url.Values) (*Res, error) {
-	if client == nil {
-		return nil, fmt.Errorf("%s：Beaver 端点未初始化（remote/server.Init 未调用）", endpoint)
-	}
-	h, err := client.authHeader(ctx, header)
+	h, err := bearerHeader(ctx, header)
 	if err != nil {
 		return nil, fmt.Errorf("%s：换取出站令牌失败: %w", endpoint, err)
 	}
@@ -51,14 +45,20 @@ func Get[Res any](ctx context.Context, endpoint string, header http.Header, q ur
 
 // Delete 发一次 DELETE：go-zero 的 delete 路由同样从 body 取参数。
 func Delete[Res, Req any](ctx context.Context, endpoint string, header http.Header, body Req) (*Res, error) {
-	if client == nil {
-		return nil, fmt.Errorf("%s：Beaver 端点未初始化（remote/server.Init 未调用）", endpoint)
-	}
-	h, err := client.authHeader(ctx, header)
+	h, err := bearerHeader(ctx, header)
 	if err != nil {
 		return nil, fmt.Errorf("%s：换取出站令牌失败: %w", endpoint, err)
 	}
 	return ajax.Delete[Res](ctx, endpoint, "", h, body)
+}
+
+// bearerHeader 取本次请求要带的头（换票 + 缓存）；未 Init 时明确报错。
+// 通道内部工具，不对外暴露——对外只有各 <biz>.go 里的 XxxApi 业务方法。
+func bearerHeader(ctx context.Context, header http.Header) (http.Header, error) {
+	if client == nil {
+		return nil, fmt.Errorf("Beaver 端点未初始化（remote/server.Init 未调用）")
+	}
+	return client.authHeader(ctx, header)
 }
 
 // authHeader 把调用方给的头复制一份，再补上 Authorization。

@@ -33,13 +33,6 @@ RemoteProxy:
 
 S2S:
   Secret: beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402
-  # 出站自签票：本服务调主站（/beaver/api/...）时自签 core:api 机器票，不转手入站票。
-  # Secret 必须是目标 core 的密钥（不是本服务入站的 beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402），否则主站验不过。
-  Outbound:
-    Secret: beaver-s2s-core-b0db00321ca84fc783a2ba81505e82b1
-    Issuer: beaver-open
-    ClientID: beaver-open
-    Audience: core:api
   Clients:
     beaver-backend:
       ClientID: beaver-backend
@@ -54,18 +47,8 @@ S2S:
 
 RocketMQ:
   Addr: 127.0.0.1:9876
-WebSocket:
-  PongWait: 300
-  WriteWait: 10
-  PingPeriod: 240
-  MaxMessageSize: 1048576
-
 # 开发者控制台面（原独立控制台进程已并入本进程，统一 21900）
 Auth:
   AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b
   AccessExpire: 43200
-OAuth:
-  BaseUrl: http://192.168.3.4:5173
 Domain: "http://192.168.3.4:20800"
-PortalOAuth:
-  OAuthId: oauth_2db39e38

@@ -115,7 +115,7 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	}()
 
 	// 5. 启动服务端主动心跳
-	hbManager := heartbeat.NewManager(client, identity.DigitalID, l.pingPeriod(), l.writeWait())
+	hbManager := heartbeat.NewManager(client, identity.DigitalID, wsPingPeriod, wsWriteWait)
 	defer hbManager.Stop()
 	hbManager.Start()
 
@@ -125,36 +125,19 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	return nil, nil
 }
 
+// 长连接调优参数：固定值，不再走 yaml 配置。
+const (
+	wsMaxMessageSize = 1 << 20           // 单帧读上限 1MB
+	wsPongWait       = 300 * time.Second // 读超时，收到 Pong 帧即续期
+	wsPingPeriod     = 30 * time.Second  // 服务端主动 ping 间隔
+	wsWriteWait      = 10 * time.Second  // 单次写超时
+)
+
 // configureConn 设置读限制与读超时；收到 Pong 帧即续期。
 func (l *OpenWsLogic) configureConn(wsConn *websocket.Conn) {
-	cfg := l.svcCtx.Config.WebSocket
-	if cfg.MaxMessageSize > 0 {
-		wsConn.SetReadLimit(int64(cfg.MaxMessageSize))
-	}
-	pongWait := l.pongWait()
-	_ = wsConn.SetReadDeadline(time.Now().Add(pongWait))
+	wsConn.SetReadLimit(wsMaxMessageSize)
+	_ = wsConn.SetReadDeadline(time.Now().Add(wsPongWait))
 	wsConn.SetPongHandler(func(string) error {
-		return wsConn.SetReadDeadline(time.Now().Add(pongWait))
+		return wsConn.SetReadDeadline(time.Now().Add(wsPongWait))
 	})
-}
-
-func (l *OpenWsLogic) pongWait() time.Duration {
-	if v := l.svcCtx.Config.WebSocket.PongWait; v > 0 {
-		return time.Duration(v) * time.Second
-	}
-	return 300 * time.Second
-}
-
-func (l *OpenWsLogic) pingPeriod() time.Duration {
-	if v := l.svcCtx.Config.WebSocket.PingPeriod; v > 0 {
-		return time.Duration(v) * time.Second
-	}
-	return 30 * time.Second
-}
-
-func (l *OpenWsLogic) writeWait() time.Duration {
-	if v := l.svcCtx.Config.WebSocket.WriteWait; v > 0 {
-		return time.Duration(v) * time.Second
-	}
-	return 10 * time.Second
 }

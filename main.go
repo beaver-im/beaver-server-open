@@ -31,11 +31,27 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/beaver-im/beaver-server-open/database"
-	"github.com/beaver-im/beaver-server-open/database/seed"
+	bot_models "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
+	digital_models "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	knowledge_models "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	oauth_models "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
+	"github.com/beaver-im/beaver-server-open/core/coregorm"
+	oauthseed "github.com/beaver-im/beaver-server-open/database/oauth"
+	"gorm.io/gorm"
 )
 
-const openDSN = "root:123456@tcp(127.0.0.1:3306)/beaver_open?charset=utf8mb4&parseTime=True&loc=Local"
+const (
+	// 本地初始化连接凭据：要连别的实例时自己替换这两行
+	mysqlUser = "root:123456"
+	mysqlAddr = "127.0.0.1:3306"
+	// openDBName 本仓独占库（开放平台域）
+	openDBName = "beaver_open"
+)
+
+// dbDSN 按库名拼出完整连接串；dbName 为空时连接实例本身（用于 CREATE DATABASE）
+func dbDSN(dbName string) string {
+	return fmt.Sprintf("%s@tcp(%s)/%s?charset=utf8mb4&parseTime=True&loc=Local", mysqlUser, mysqlAddr, dbName)
+}
 
 type Options struct {
 	DB bool
@@ -51,15 +67,58 @@ func main() {
 		return
 	}
 
-	db, err := database.RunMigrations(openDSN)
-	if err != nil {
-		fmt.Printf("beaver_open 表结构生成失败: %v\n", err)
-		return
-	}
-	fmt.Println("beaver_open 表结构生成成功")
+	// 建库：先连实例本身（不带库名）
+	serverDB := coregorm.InitGorm(dbDSN(""))
 
-	if err := seed.InitQuickLoginApp(db); err != nil {
-		fmt.Printf("beaver_open 默认应用种子失败: %v\n", err)
+	databases := []string{
+		openDBName,
+	}
+	for _, name := range databases {
+		if err := serverDB.Exec("CREATE DATABASE IF NOT EXISTS `" + name + "` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci").Error; err != nil {
+			fmt.Printf("创建数据库 %s 失败: %v\n", name, err)
+			return
+		}
+	}
+
+	migrations := []struct {
+		name string
+		run  func(*gorm.DB) error
+	}{
+		{
+			// 开放平台域：oauth / bot / digital / knowledge 同库
+			name: openDBName,
+			run: func(db *gorm.DB) error {
+				return db.AutoMigrate(
+					&oauth_models.OpenOAuth{},
+					&oauth_models.OpenOAuthToken{},
+					&oauth_models.OpenOAuthCode{},
+					&oauth_models.OpenOAuthQrCode{},
+					&bot_models.OpenBot{},
+					&bot_models.OpenBotMember{},
+					&digital_models.OpenDigital{},
+					&digital_models.OpenDigitalMember{},
+					&digital_models.OpenDigitalToken{},
+					&digital_models.OpenDigitalChannelConfig{},
+					&knowledge_models.OpenKnowledgeSource{},
+				)
+			},
+		},
+	}
+
+	for _, m := range migrations {
+		db := coregorm.InitGorm(dbDSN(m.name))
+		db.Exec("SET FOREIGN_KEY_CHECKS = 0")
+		if err := m.run(db); err != nil {
+			fmt.Printf("%s 表结构生成失败: %v\n", m.name, err)
+			return
+		}
+		db.Exec("SET FOREIGN_KEY_CHECKS = 1")
+		fmt.Printf("%s 表结构生成成功\n", m.name)
+	}
+
+	// 种子：默认「海狸IM」OAuth 应用（凭据 + OAuth 配置同表）
+	if err := oauthseed.InitDefaultApp(coregorm.InitGorm(dbDSN(openDBName))); err != nil {
+		fmt.Printf("默认应用初始化失败: %v\n", err)
 		return
 	}
 	fmt.Println("所有库表结构生成完成")

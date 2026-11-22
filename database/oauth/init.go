@@ -19,7 +19,7 @@
  * beaver-server-header-v1
  */
 
-package seed
+package oauthseed
 
 import (
 	"encoding/json"
@@ -41,8 +41,9 @@ const (
 	defaultDesktopScheme = "beaver://"
 )
 
-// InitQuickLoginApp 初始化开放平台默认「海狸IM」OAuth 应用（凭据 + OAuth 配置同表）
-func InitQuickLoginApp(db *gorm.DB) error {
+// InitDefaultApp 初始化开放平台默认「海狸IM」OAuth 应用（凭据 + OAuth 配置同表）。
+// 由根 main.go -db 在迁移完成后调用；进程启动不跑种子。
+func InitDefaultApp(db *gorm.DB) error {
 	scopes, _ := json.Marshal([]string{
 		string(constants.ScopeUserProfileRead),
 		string(constants.ScopeUserAvatarRead),
