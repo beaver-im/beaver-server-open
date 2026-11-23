@@ -40,7 +40,7 @@ func GetDigitalInfoHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := logic.NewGetDigitalInfoLogic(r.Context(), svcCtx)
-		resp, err := l.GetDigitalInfo(r.Header.Get("Authorization"))
+		resp, err := l.GetDigitalInfo()
 		response.Response(r, w, resp, err)
 	}
 }

@@ -530,25 +530,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// PC 客户端生成 authCode（用于快捷登录）
 					Method:  http.MethodPost,
-					Path:    "/beaver/api/oauth/v1/h5_authcode",
+					Path:    "/beaver-open/api/open/oauth/v1/h5_authcode",
 					Handler: oauth.GetH5AuthCodeHandler(serverCtx),
 				},
 				{
 					// 移动端取消扫码授权
 					Method:  http.MethodPost,
-					Path:    "/beaver/api/oauth/v1/qrcode_cancel",
+					Path:    "/beaver-open/api/open/oauth/v1/qrcode_cancel",
 					Handler: oauth.CancelQrCodeHandler(serverCtx),
 				},
 				{
 					// 移动端确认扫码授权
 					Method:  http.MethodPost,
-					Path:    "/beaver/api/oauth/v1/qrcode_confirm",
+					Path:    "/beaver-open/api/open/oauth/v1/qrcode_confirm",
 					Handler: oauth.ConfirmQrCodeHandler(serverCtx),
 				},
 				{
 					// 移动端标记已扫码
 					Method:  http.MethodPost,
-					Path:    "/beaver/api/oauth/v1/qrcode_scan",
+					Path:    "/beaver-open/api/open/oauth/v1/qrcode_scan",
 					Handler: oauth.ScanQrCodeHandler(serverCtx),
 				},
 			}...,

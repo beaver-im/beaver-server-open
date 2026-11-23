@@ -28,7 +28,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/utils"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
@@ -43,12 +42,9 @@ func NewGetDigitalInfoLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Ge
 	return &GetDigitalInfoLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("get_digital_info", ctx)}
 }
 
-func (l *GetDigitalInfoLogic) GetDigitalInfo(authorization string) (resp *types.GetDigitalInfoRes, err error) {
-	token, err := utils.ValidateDigitalAccessToken(l.svcCtx.DB, authorization)
-	if err != nil {
-		return nil, err
-	}
-	partner, err := utils.ResolveDigitalFromToken(l.svcCtx.DB, token.DigitalID)
+func (l *GetDigitalInfoLogic) GetDigitalInfo() (resp *types.GetDigitalInfoRes, err error) {
+	// 身份来自 JwtS2s 验签后的票据（styp=digital，sub=DigitalID），不再二次查 token 表。
+	partner, err := resolveVerifiedDigital(l.ctx, l.svcCtx)
 	if err != nil {
 		return nil, err
 	}

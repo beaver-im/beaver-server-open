@@ -46,19 +46,30 @@ func NewMachineTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Mach
 	}
 }
 
-// MachineToken 机器面换票：clientId + clientSecret 换 S2S Bearer。
+// MachineToken 机器面换票：clientId + clientSecret 换 open 域 access token。
+// 票据 styp=service、sub=clientId，与数字伙伴票同一种 JWT、同一受众，下游统一验签取身份。
 func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (*types.MachineTokenRes, error) {
 	scopes, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret)
 	if !ok {
 		return nil, errors.New("invalid_client")
 	}
-	signed, err := s2s.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientID, "open:internal", scopes, s2s.S2STTL)
+	ttl := s2s.TokenTTL
+	signed, err := s2s.IssueToken(s2s.IssueArgs{
+		Secret:      l.svcCtx.Config.S2S.Secret,
+		Issuer:      l.svcCtx.Config.Name,
+		ClientID:    req.ClientID,
+		SubjectType: s2s.SubjectTypeService,
+		SubjectID:   req.ClientID,
+		Audience:    s2s.AudienceOpen,
+		Scopes:      scopes,
+		TTL:         ttl,
+	})
 	if err != nil {
 		return nil, err
 	}
 	return &types.MachineTokenRes{
 		AccessToken: signed,
 		TokenType:   "Bearer",
-		ExpiresIn:   int64(s2s.S2STTL.Seconds()),
+		ExpiresIn:   int64(ttl.Seconds()),
 	}, nil
 }

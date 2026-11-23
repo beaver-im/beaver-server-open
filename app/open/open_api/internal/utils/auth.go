@@ -11,7 +11,6 @@ package utils
 
 import (
 	"errors"
-	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"gorm.io/gorm"
 	"strings"
@@ -36,23 +35,6 @@ func ValidateAppAccessToken(db *gorm.DB, authorization string) (*oauthmodels.Ope
 	}
 
 	var record oauthmodels.OpenOAuthToken
-	if err := db.Where("access_token_hash = ? AND revoked_at IS NULL", token).First(&record).Error; err != nil {
-		return nil, errors.New("访问令牌无效")
-	}
-	if time.Now().After(record.ExpiresAt) {
-		return nil, errors.New("访问令牌已过期")
-	}
-	return &record, nil
-}
-
-// ValidateDigitalAccessToken 校验外接数字伙伴短时 access_token。
-func ValidateDigitalAccessToken(db *gorm.DB, authorization string) (*digitalmodels.OpenDigitalToken, error) {
-	token := parseBearerToken(authorization)
-	if token == "" {
-		return nil, errors.New("缺少访问令牌")
-	}
-
-	var record digitalmodels.OpenDigitalToken
 	if err := db.Where("access_token_hash = ? AND revoked_at IS NULL", token).First(&record).Error; err != nil {
 		return nil, errors.New("访问令牌无效")
 	}

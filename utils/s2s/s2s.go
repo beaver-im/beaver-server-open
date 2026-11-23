@@ -1,5 +1,11 @@
-// Package s2s 机器票（OAuth2 client_credentials，HS256）的纯逻辑：签发 / 验签 / 调用方凭据校验 / Principal context。
+// Package s2s OAuth2 access token（HS256 JWT）的纯逻辑：签发 / 验签 / 调用方凭据校验 / Principal context。
 // 不依赖 http.Handler；HTTP 中间件接线在 middleware/jwt/jwtS2s.go。
+//
+// 票据是 open 域唯一凭据：外部数字伙伴（龙虾等）、内部团队服务换票后都拿同一种 JWT，
+// 下游一律验签后从 claims 取身份，不再二次查 token 表。字段对齐 RFC 6749 + RFC 7519：
+//   - iss 签发方（服务名）  sub 资源主体 ID  aud 受众（open:api）
+//   - scope 授权域（空格分隔）  jti 票据唯一 ID  exp/iat 有效期
+//   - cid 调用方 client_id  styp 主体类型（digital / service）
 package s2s
 
 import (
@@ -9,77 +15,121 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	jwtlib "github.com/golang-jwt/jwt/v4"
 )
 
 const (
-	// S2STTL 换发的 S2S access token 默认有效期。
-	S2STTL = 30 * time.Minute
-	// HeaderClientID 验签通过后重建的、不可伪造的调用方标识头（写入下游 context 前剥离外部传入的同名头）。
+	// AudienceOpen open 域唯一票据受众；签发与验签必须一致。
+	AudienceOpen = "open:api"
+	// TokenTTL access token 有效期。
+	TokenTTL = 2 * time.Hour
+
+	// HeaderClientID 验签通过后重建的、不可伪造的调用方标识头。
 	HeaderClientID = "X-Client-Id"
+
+	// SubjectTypeDigital 主体：外接数字伙伴（含龙虾等外部 agent）。
+	SubjectTypeDigital = "digital"
+	// SubjectTypeService 主体：团队内部服务账号。
+	SubjectTypeService = "service"
 )
 
-// S2SClaims 是 S2S access token 的载荷。
-type S2SClaims struct {
-	ClientID string   `json:"cid"` // 调用方 client_id
-	Scopes   []string `json:"scp"` // 授权域（预留，按域授权时启用）
+// Claims 是 access token 的载荷。
+type Claims struct {
+	ClientID    string `json:"cid"`             // 调用方 client_id
+	SubjectType string `json:"styp"`            // 主体类型：digital / service
+	Scope       string `json:"scope,omitempty"` // 空格分隔的授权域
 	jwtlib.StandardClaims
 }
 
-// Issue 用 secret 给 clientID 签发 audience=aud 的 HS256 JWT access token。
-//
-// issuer 标识签发方（一般取本团队服务名）；scopes 暂为空，按域授权时再填。
-func Issue(secret, issuer, clientID, aud string, scopes []string, ttl time.Duration) (string, error) {
-	if ttl <= 0 {
-		ttl = S2STTL
+// IssueArgs 签发票据入参，用具名结构避免长参数列表错位。
+type IssueArgs struct {
+	Secret      string
+	Issuer      string
+	ClientID    string
+	SubjectType string
+	SubjectID   string
+	Audience    string
+	Scopes      []string
+	TTL         time.Duration
+}
+
+// IssueToken 签发 HS256 JWT access token。
+func IssueToken(a IssueArgs) (string, error) {
+	if a.Secret == "" {
+		return "", errors.New("签发密钥未配置")
+	}
+	if a.SubjectID == "" {
+		return "", errors.New("缺少资源主体")
+	}
+	if a.TTL <= 0 {
+		a.TTL = TokenTTL
 	}
 	now := time.Now()
-	claims := S2SClaims{
-		ClientID: clientID,
-		Scopes:   scopes,
+	claims := Claims{
+		ClientID:    a.ClientID,
+		SubjectType: a.SubjectType,
+		Scope:       strings.Join(a.Scopes, " "),
 		StandardClaims: jwtlib.StandardClaims{
-			Issuer:    issuer,
-			Subject:   clientID,
-			Audience:  aud,
-			ExpiresAt: now.Add(ttl).Unix(),
+			Issuer:    a.Issuer,
+			Subject:   a.SubjectID,
+			Audience:  a.Audience,
+			ExpiresAt: now.Add(a.TTL).Unix(),
 			IssuedAt:  now.Unix(),
 			Id:        randomHex(16),
 		},
 	}
-	signed, err := jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, claims).SignedString([]byte(secret))
-	if err != nil {
-		return "", err
-	}
-	return signed, nil
+	return jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, claims).SignedString([]byte(a.Secret))
 }
 
-// Verify 验 HS256 JWT：签名 + 受众 + 过期。返回调用方 clientID 与 scopes。
-func Verify(secret, aud, raw string) (string, []string, error) {
-	parsed, err := jwtlib.ParseWithClaims(raw, &S2SClaims{}, func(t *jwtlib.Token) (interface{}, error) {
+// Verified 验签后的票据内容，全部来自签名保护 claims，不可被请求头伪造。
+type Verified struct {
+	ClientID    string
+	SubjectType string
+	SubjectID   string
+	Scopes      []string
+	Issuer      string
+}
+
+// VerifyToken 验 HS256 JWT：签名 + 受众 + 过期，返回票据中的身份与授权信息。
+func VerifyToken(secret, aud, raw string) (*Verified, error) {
+	if secret == "" {
+		return nil, errors.New("验签密钥未配置")
+	}
+	parsed, err := jwtlib.ParseWithClaims(raw, &Claims{}, func(t *jwtlib.Token) (interface{}, error) {
 		if _, ok := t.Method.(*jwtlib.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("非预期签名算法: %v", t.Header["alg"])
 		}
 		return []byte(secret), nil
 	})
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
-	c, ok := parsed.Claims.(*S2SClaims)
+	c, ok := parsed.Claims.(*Claims)
 	if !ok || !parsed.Valid {
-		return "", nil, errors.New("无效的令牌")
+		return nil, errors.New("无效的令牌")
 	}
 	if !c.VerifyAudience(aud, true) {
-		return "", nil, errors.New("令牌受众不匹配")
+		return nil, errors.New("令牌受众不匹配")
 	}
-	return c.ClientID, c.Scopes, nil
+	if c.Subject == "" {
+		return nil, errors.New("令牌缺少资源主体")
+	}
+	return &Verified{
+		ClientID:    c.ClientID,
+		SubjectType: c.SubjectType,
+		SubjectID:   c.Subject,
+		Scopes:      strings.Fields(c.Scope),
+		Issuer:      c.Issuer,
+	}, nil
 }
 
 type ctxKey struct{}
-type scopesCtxKey struct{}
+type verifiedCtxKey struct{}
 
-// WithPrincipal 把已验签的调用方 clientID 注入 context（不可伪造：外部传入的同名头已被剥离）。
+// WithPrincipal 把已验签的调用方 clientID 注入 context。
 func WithPrincipal(ctx context.Context, clientID string) context.Context {
 	return context.WithValue(ctx, ctxKey{}, clientID)
 }
@@ -92,21 +142,20 @@ func PrincipalFromContext(ctx context.Context) string {
 	return ""
 }
 
-// WithScopes 把验签后票据里携带的授权域注入 context，供按域授权时读取。
-func WithScopes(ctx context.Context, scopes []string) context.Context {
-	return context.WithValue(ctx, scopesCtxKey{}, scopes)
+// WithVerified 把整张验签后的票据注入 context，下游按主体类型 / 资源 ID 做归属校验。
+func WithVerified(ctx context.Context, v *Verified) context.Context {
+	return context.WithValue(ctx, verifiedCtxKey{}, v)
 }
 
-// ScopesFromContext 取已验签票据里的授权域（无则 nil）。
-func ScopesFromContext(ctx context.Context) []string {
-	if v, ok := ctx.Value(scopesCtxKey{}).([]string); ok {
+// VerifiedFromContext 取验签后的票据；未经验票中间件则为 nil（fail-closed）。
+func VerifiedFromContext(ctx context.Context) *Verified {
+	if v, ok := ctx.Value(verifiedCtxKey{}).(*Verified); ok {
 		return v
 	}
 	return nil
 }
 
-// ClientEntry 被调方入站注册表里的一个调用方条目。
-// 注册表 map 的 key 是团队 / 配置段名，ClientID 才是换票请求里的凭据标识，两者不必相同。
+// ClientEntry 入站注册表里的一个服务调用方条目。
 type ClientEntry struct {
 	ClientID     string
 	ClientSecret string
@@ -114,11 +163,8 @@ type ClientEntry struct {
 	Enabled      bool
 }
 
-// AuthenticateClient 校验 /token 端点的调用方：按 ClientID 找到条目、Enabled 为真、
-// client_secret 常量时间比对一致。通过时返回该调用方被授予的 Scopes，供签发写进 S2SClaims。
-//
-// fail-closed：空 clientID / 空 clientSecret / 注册表里空口令一律拒绝，避免 ${VAR} 未注入时
-// 退化成「两个空串比对相等」而放行。
+// AuthenticateClient 校验 client_credentials：按 ClientID 找到条目、Enabled 为真、
+// client_secret 常量时间比对一致。fail-closed：空值一律拒绝。
 func AuthenticateClient(clients map[string]ClientEntry, clientID, clientSecret string) ([]string, bool) {
 	if clientID == "" || clientSecret == "" {
 		return nil, false

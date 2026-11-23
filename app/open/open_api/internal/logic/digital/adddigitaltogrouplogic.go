@@ -30,7 +30,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/utils"
 	"github.com/beaver-im/beaver-server-open/common/openevent"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
@@ -46,16 +45,13 @@ func NewAddDigitalToGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 	return &AddDigitalToGroupLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("add_digital_to_group", ctx)}
 }
 
-func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupReq, authorization string) (resp *types.AddDigitalToGroupRes, err error) {
+func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupReq) (resp *types.AddDigitalToGroupRes, err error) {
 	if req.GroupID == "" {
 		return nil, errors.New("groupId 不能为空")
 	}
 
-	token, err := utils.ValidateDigitalAccessToken(l.svcCtx.DB, authorization)
-	if err != nil {
-		return nil, err
-	}
-	digital, err := utils.ResolveDigitalFromToken(l.svcCtx.DB, token.DigitalID)
+	// 身份来自 JwtS2s 验签后的票据（styp=digital，sub=DigitalID），不再二次查 token 表。
+	digital, err := resolveVerifiedDigital(l.ctx, l.svcCtx)
 	if err != nil {
 		return nil, err
 	}

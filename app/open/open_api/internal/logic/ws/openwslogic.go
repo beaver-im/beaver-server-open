@@ -60,7 +60,7 @@ func NewOpenWsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *OpenWsLogi
 
 func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *http.Request) (resp *types.OpenWsRes, err error) {
 	// 1. 鉴权先于升级执行：校验失败直接以 HTTP 状态码拒绝，不建立连接
-	identity, authErr := ws_auth.VerifyDigitalToken(l.svcCtx.DB, req.DigitalKey, req.Ticket)
+	identity, authErr := ws_auth.VerifyDigitalToken(l.svcCtx.DB, l.svcCtx.Config.S2S.Secret, req.DigitalKey, req.Ticket)
 	if authErr != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "机器人长连接鉴权失败",

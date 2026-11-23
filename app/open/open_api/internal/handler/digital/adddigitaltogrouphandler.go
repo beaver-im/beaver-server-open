@@ -40,7 +40,7 @@ func AddDigitalToGroupHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := logic.NewAddDigitalToGroupLogic(r.Context(), svcCtx)
-		resp, err := l.AddDigitalToGroup(&req, r.Header.Get("Authorization"))
+		resp, err := l.AddDigitalToGroup(&req)
 		response.Response(r, w, resp, err)
 	}
 }

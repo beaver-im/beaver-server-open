@@ -74,16 +74,18 @@ func s2sGate(secret, aud string) func(http.HandlerFunc) http.HandlerFunc {
 				http.Error(w, "缺少 Bearer 令牌", http.StatusUnauthorized)
 				return
 			}
-			clientID, _, err := s2s.Verify(secret, aud, strings.TrimPrefix(raw, bearerPrefix))
+			verified, err := s2s.VerifyToken(secret, aud, strings.TrimPrefix(raw, bearerPrefix))
 			if err != nil {
 				http.Error(w, "调用方令牌校验失败: "+err.Error(), http.StatusUnauthorized)
 				return
 			}
 			// 重建不可伪造的调用方标识：剥离外部传入的同名头，按验签结论写入。
 			r.Header.Del(s2s.HeaderClientID)
-			r.Header.Set(s2s.HeaderClientID, clientID)
-			// 票据里的 Scopes 来自签发时的注册表，验签通过后才可信；注入 context 供按域授权读取。
-			next(w, r.WithContext(s2s.WithPrincipal(r.Context(), clientID)))
+			r.Header.Set(s2s.HeaderClientID, verified.ClientID)
+			// 整张票据（sub/styp/scope）与 Principal 一并注入 context，下游据此做归属与按域授权。
+			ctx := s2s.WithPrincipal(r.Context(), verified.ClientID)
+			ctx = s2s.WithVerified(ctx, verified)
+			next(w, r.WithContext(ctx))
 		}
 	}
 }

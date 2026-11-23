@@ -40,7 +40,7 @@ func RemoveDigitalFromGroupHandler(svcCtx *svc.ServiceContext) http.HandlerFunc 
 		}
 
 		l := logic.NewRemoveDigitalFromGroupLogic(r.Context(), svcCtx)
-		resp, err := l.RemoveDigitalFromGroup(&req, r.Header.Get("Authorization"))
+		resp, err := l.RemoveDigitalFromGroup(&req)
 		response.Response(r, w, resp, err)
 	}
 }

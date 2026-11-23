@@ -40,7 +40,7 @@ func DigitalSendMessageHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := logic.NewDigitalSendMessageLogic(r.Context(), svcCtx)
-		resp, err := l.DigitalSendMessage(&req, r.Header.Get("Authorization"))
+		resp, err := l.DigitalSendMessage(&req)
 		response.Response(r, w, resp, err)
 	}
 }

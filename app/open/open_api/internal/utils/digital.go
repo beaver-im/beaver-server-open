@@ -52,15 +52,3 @@ func RequireDigitalEnabled(partner *digitalmodels.OpenDigital) error {
 	}
 	return nil
 }
-
-// ResolveDigitalFromToken 从 access token 的 DigitalID 解析外接数字伙伴。
-func ResolveDigitalFromToken(db *gorm.DB, digitalID string) (*digitalmodels.OpenDigital, error) {
-	partner, err := LoadDigitalByDigitalID(db, digitalID)
-	if err != nil {
-		return nil, err
-	}
-	if err := RequireDigitalEnabled(partner); err != nil {
-		return nil, err
-	}
-	return partner, nil
-}
