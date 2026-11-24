@@ -3,6 +3,12 @@ syntax = "v1"
 // ==================== 数字伙伴（一级实体）====================
 
 type (
+	AgentConfigDetail {
+		Type     int                    `json:"type"`
+		Prompt   map[string]interface{} `json:"prompt,optional"`
+		Workflow map[string]interface{} `json:"workflow,optional"`
+	}
+
 	CreateDigitalReq {
 		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Name        string `json:"name" validate:"required,min=2,max=50"`
@@ -142,21 +148,21 @@ type (
 		DigitalID string `form:"digitalId"`
 	}
 	GetDigitalConfigRes {
-		DigitalID      string `json:"digitalId"`
-		Runtime        string `json:"runtime"`                       // builtin|external|workflow
-		AgentID        string `json:"agentId"`                       // 所绑 Agent.agent_id,external 可为空
-		ExternalConfig string `json:"externalConfig,optional"`       // 渠道参数 JSON(非大脑),如 callbackUrl
+		DigitalID      string              `json:"digitalId"`
+		Runtime        string              `json:"runtime"`
+		AgentID        string              `json:"agentId"`
+		ConfigDetail   *AgentConfigDetail  `json:"configDetail,optional"`
+		ExternalConfig string              `json:"externalConfig,optional"`
 	}
 )
 
 type (
 	SaveDigitalConfigReq {
-		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
-		DigitalID      string `json:"digitalId"`
-		AgentID        string `json:"agentId,optional"`              // 改绑 Agent(大脑配置在 AI 服务)
-		ExternalConfig string `json:"externalConfig,optional"`       // 仅渠道参数 JSON,不写大脑
-		BuiltinConfig  string `json:"builtinConfig,optional"`        // builtin 编排 JSON(人设/模型/开场/变量/工具/MCP),转写 Agent
-		WorkflowConfig string `json:"workflowConfig,optional"`       // workflow 编排 JSON,转写 Agent
+		UserID         string              `header:"Beaver-User-Id"`
+		DigitalID      string              `json:"digitalId"`
+		AgentID        string              `json:"agentId,optional"`
+		ConfigDetail   *AgentConfigDetail  `json:"configDetail,optional"`
+		ExternalConfig string              `json:"externalConfig,optional"`
 	}
 	SaveDigitalConfigRes {}
 )
@@ -169,7 +175,7 @@ type (
 // 对该文档可见，再用 platform 建立引用（source_type=doc、source_doc_id、sync_mode=direct），
 // platform 自动索引并按源文档更新同步（飞书/钉钉「引用云文档」同款语义）。
 // 删除知识源或移除引用都不会动在线文档本体。
-// 知识绑定已迁到 AI 侧 agent_knowledge_bindings:知识源增删改由控制台调 update_agent
+// 知识归属由 AI 侧 KnowledgeSource.agent_id 维护：知识源增删改由控制台调 AI 接口
 // 维护绑定,open 侧不再回写任何大脑配置 JSON。
 
 type (

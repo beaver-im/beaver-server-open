@@ -47,7 +47,7 @@ type SaveDigitalConfigLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 保存数字伙伴配置：绑定 Agent + 把编排（人设/模型/开场/变量/工具/MCP/工作流）转写进 AI 的 Agent，
+// 保存数字伙伴配置：绑定 Agent + 把编排 config_detail 原样透传给 AI 的 Agent，
 // open 侧只存 agent_id 引用，不落编排副本——编排唯一真相源是 AI 服务 agents 表。
 func NewSaveDigitalConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SaveDigitalConfigLogic {
 	return &SaveDigitalConfigLogic{
@@ -83,24 +83,17 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 		return nil, errors.New("builtin/workflow 模式必须绑定 agentId")
 	}
 
-	// 2) 编排转写 Agent：builtin 编排 JSON 与 workflow 编排 JSON 分别落到 Agent 对应字段。
-	if req.BuiltinConfig != "" {
+	// 2) 编排原样透传 AI：config_detail 唯一真相源在 AI 侧 agents 表，open 不解析字段。
+	if req.ConfigDetail != nil {
 		if effectiveAgentID == "" {
-			return nil, errors.New("builtin 编排需要先绑定 agentId")
+			return nil, errors.New("编排配置需要先绑定 agentId")
 		}
-		if err := l.applyBuiltinConfig(effectiveAgentID, req.BuiltinConfig); err != nil {
-			return nil, err
-		}
-	}
-	if req.WorkflowConfig != "" {
-		if effectiveAgentID == "" {
-			return nil, errors.New("workflow 编排需要先绑定 agentId")
-		}
-		if _, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
-			AgentID:        effectiveAgentID,
-			WorkflowConfig: req.WorkflowConfig,
-		}); err != nil {
-			return nil, errors.New("保存工作流编排失败")
+		_, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+			AgentID:      effectiveAgentID,
+			ConfigDetail: toAIConfigDetail(req.ConfigDetail),
+		})
+		if err != nil {
+			return nil, errors.New("保存编排配置失败")
 		}
 	}
 
@@ -127,46 +120,17 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 	return &types.SaveDigitalConfigRes{}, nil
 }
 
-// builtinConfigPayload 前端 builtin 编排 JSON 的结构（workspace.ts save 的 payload）。
-// 嵌套结构用 RawMessage 原样保留，再以 JSON 字符串交给 AI 侧 update_agent（其对 JSON 字段做 _json_load）。
-type builtinConfigPayload struct {
-	SystemPrompt     string          `json:"systemPrompt"`
-	LlmModelId       string          `json:"llmModelId"`
-	ModelParams      json.RawMessage `json:"modelParams"`
-	OpeningMessage   string          `json:"openingMessage"`
-	OpeningQuestions json.RawMessage `json:"openingQuestions"`
-	Variables        json.RawMessage `json:"variables"`
-	Tools            json.RawMessage `json:"tools"`
-	McpServerIds     json.RawMessage `json:"mcpServerIds"`
-}
-
-// applyBuiltinConfig 把 builtin 编排 JSON 转写进 Agent（人设/模型/开场/变量/工具/MCP）。
-func (l *SaveDigitalConfigLogic) applyBuiltinConfig(agentID, raw string) error {
-	var p builtinConfigPayload
-	if err := json.Unmarshal([]byte(raw), &p); err != nil {
-		return errors.New("builtinConfig JSON 格式错误")
+// toAIConfigDetail 把产品 API 的编排对象转成 AI 侧同构 DTO；块内字段原样透传，不做字段级映射。
+func toAIConfigDetail(d *types.AgentConfigDetail) *aitype.AgentConfigDetail {
+	if d == nil {
+		return nil
 	}
-	_, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
-		AgentID:          agentID,
-		SystemPrompt:     p.SystemPrompt,
-		LlmModelId:       p.LlmModelId,
-		ModelParams:      rawJSON(p.ModelParams),
-		OpeningMessage:   p.OpeningMessage,
-		OpeningQuestions: rawJSON(p.OpeningQuestions),
-		Variables:        rawJSON(p.Variables),
-		Tools:            rawJSON(p.Tools),
-		McpServerIds:     rawJSON(p.McpServerIds),
-	})
-	if err != nil {
-		return errors.New("保存人设编排失败")
+	out := &aitype.AgentConfigDetail{Type: d.Type}
+	if d.Prompt != nil {
+		out.Prompt, _ = json.Marshal(d.Prompt)
 	}
-	return nil
-}
-
-// rawJSON 把 RawMessage 转成 AI 侧要的 JSON 字符串；空/null 返回空串（AI 侧据此跳过该字段）。
-func rawJSON(r json.RawMessage) string {
-	if len(r) == 0 || string(r) == "null" {
-		return ""
+	if d.Workflow != nil {
+		out.Workflow, _ = json.Marshal(d.Workflow)
 	}
-	return string(r)
+	return out
 }

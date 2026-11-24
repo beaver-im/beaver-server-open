@@ -43,7 +43,7 @@ type (
 	}
 )
 
-// 取主站文件预览：GET /beaver/api/asset/preview_public/v1/get?fileKey=
+// 取主站文件预览：GET /beaver/api/asset/file_public/v1/preview?fileKey=
 type (
 	PreviewAssetFileReq struct {
 		FileKey string

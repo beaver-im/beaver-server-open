@@ -495,11 +495,19 @@ type GetDigitalConfigReq struct {
 	DigitalID string `form:"digitalId"`
 }
 
+// AgentConfigDetail 编排详情，与 AI 侧 config_detail 同构，内部键 snake_case 原样透传。
+type AgentConfigDetail struct {
+	Type     int                    `json:"type"`
+	Prompt   map[string]interface{} `json:"prompt,omitempty"`
+	Workflow map[string]interface{} `json:"workflow,omitempty"`
+}
+
 type GetDigitalConfigRes struct {
-	DigitalID      string `json:"digitalId"`
-	Runtime        string `json:"runtime"`                 // builtin|external|workflow
-	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
-	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑),如 callbackUrl
+	DigitalID      string             `json:"digitalId"`
+	Runtime        string             `json:"runtime"`                 // builtin|external|workflow
+	AgentID        string             `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
+	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`   // 编排详情（从 AI 读）
+	ExternalConfig string             `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
 }
 
 type GetDigitalDetailReq struct {
@@ -974,12 +982,11 @@ type S2STokenRes struct {
 }
 
 type SaveDigitalConfigReq struct {
-	UserID         string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
-	DigitalID      string `json:"digitalId"`
-	AgentID        string `json:"agentId,optional"`        // 改绑 Agent(大脑配置在 AI 服务)
-	ExternalConfig string `json:"externalConfig,optional"` // 仅渠道参数 JSON,不写大脑
-	BuiltinConfig  string `json:"builtinConfig,optional"`  // builtin 编排 JSON(人设/模型/开场/变量/工具/MCP),转写 Agent
-	WorkflowConfig string `json:"workflowConfig,optional"` // workflow 编排 JSON,转写 Agent
+	UserID         string             `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	DigitalID      string             `json:"digitalId"`
+	AgentID        string             `json:"agentId,optional"`        // 改绑 Agent
+	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`   // 编排详情，透传 AI
+	ExternalConfig string             `json:"externalConfig,optional"` // 仅渠道参数 JSON,不写大脑
 }
 
 type SaveDigitalConfigRes struct {

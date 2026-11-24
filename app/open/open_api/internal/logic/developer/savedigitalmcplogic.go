@@ -47,22 +47,13 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 	if name == "" {
 		return nil, errors.New("服务名称不能为空")
 	}
-	transport := strings.TrimSpace(req.Transport)
-	if transport == "" {
-		transport = "websocket"
-	}
-	serverName := strings.TrimSpace(req.ServerName)
-
+	// 连接配置随客户端连接器包下发，服务端只存货架条目；不再接收 transport/config/tools。
 	if req.McpServerID == "" {
 		created, err := ai.CreateAgentMcpServerApi(l.ctx, nil, &aitype.CreateAgentMcpServerReq{
-			Name:       name,
-			ServerName: serverName,
-			Transport:  transport,
-			Config:     req.Config,
-			Tools:      req.Tools,
-			Status:     1,
-			Source:     "custom",
-			UserId:     req.UserID,
+			Name:   name,
+			Status: 1,
+			Source: "custom",
+			UserId: req.UserID,
 		})
 		if err != nil {
 			l.logger.Error(model.LogMsg{Text: "新建 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})
@@ -74,10 +65,6 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 	if _, err := ai.UpdateAgentMcpServerApi(l.ctx, nil, &aitype.UpdateAgentMcpServerReq{
 		McpServerId: req.McpServerID,
 		Name:        name,
-		ServerName:  serverName,
-		Transport:   transport,
-		Config:      req.Config,
-		Tools:       req.Tools,
 	}); err != nil {
 		l.logger.Error(model.LogMsg{Text: "更新 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})
 		return nil, errors.New("更新 MCP 服务失败")

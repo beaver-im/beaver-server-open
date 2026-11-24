@@ -77,7 +77,7 @@ func UploadAssetFileApi(ctx context.Context, in *servertype.UploadAssetFileReq) 
 //
 // 默认 client 跟随主站的 302（七牛私有签 URL），最终拿到的是文件字节流。
 func PreviewAssetFileApi(ctx context.Context, in *servertype.PreviewAssetFileReq) (*servertype.PreviewAssetFileRes, error) {
-	endpoint := commonconfig.BeaverUrl + "/beaver/api/asset/preview_public/v1/get?fileKey=" + url.QueryEscape(in.FileKey)
+	endpoint := commonconfig.BeaverUrl + "/beaver/api/asset/file_public/v1/preview?fileKey=" + url.QueryEscape(in.FileKey)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, fmt.Errorf("预览请求构造失败: %w", err)

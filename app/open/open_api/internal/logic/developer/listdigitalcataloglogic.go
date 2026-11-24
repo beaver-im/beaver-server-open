@@ -50,12 +50,10 @@ func (l *ListDigitalCatalogLogic) ListDigitalCatalog(_ *types.ListDigitalCatalog
 	tools := make([]types.DigitalToolItem, 0, len(toolRes.Tools))
 	for _, item := range toolRes.Tools {
 		tools = append(tools, types.DigitalToolItem{
-			ToolID:   item.ToolId,
-			Name:     item.Name,
-			ToolType: item.ToolType,
-			Source:   item.Source,
-			Status:   int(item.Status),
-			Config:   item.Config,
+			ToolID: item.ToolId,
+			Name:   item.Name,
+			Source: item.Source,
+			Status: int(item.Status),
 		})
 	}
 	servers := make([]types.DigitalMcpItem, 0, len(mcpRes.Servers))
@@ -63,12 +61,8 @@ func (l *ListDigitalCatalogLogic) ListDigitalCatalog(_ *types.ListDigitalCatalog
 		servers = append(servers, types.DigitalMcpItem{
 			McpServerID: item.McpServerId,
 			Name:        item.Name,
-			ServerName:  item.ServerName,
-			Transport:   item.Transport,
 			Source:      item.Source,
 			Status:      int(item.Status),
-			Config:      item.Config,
-			Tools:       item.Tools,
 		})
 	}
 	return &types.ListDigitalCatalogRes{Tools: tools, McpServers: servers}, nil

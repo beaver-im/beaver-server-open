@@ -45,9 +45,7 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 			Description: in.Description,
 			OwnerUserId: in.OwnerId,
 			Source:      aitype.AgentSourceCustom, // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
-			Runtime:     in.Runtime,
 			Status:      aitype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
-			CreatedBy:   in.OwnerId,
 		})
 		if err != nil {
 			return nil, errors.New("创建数字伙伴大脑失败")

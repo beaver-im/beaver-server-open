@@ -29,6 +29,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
+	"github.com/beaver-im/beaver-server-open/remote/ai"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
@@ -71,7 +73,17 @@ func (l *GetDigitalConfigLogic) GetDigitalConfig(req *types.GetDigitalConfigReq)
 		AgentID:   digital.AgentID,
 	}
 
-	// 只返回渠道参数(非大脑)。人设/模型/工具等走 AI 服务 agents 表,由 agent_id 引用。
+	// 编排详情从 AI 侧 agents 表读，open 只持有 agent_id 引用。
+	if digital.AgentID != "" && digital.Runtime != digitalmodels.DigitalRuntimeExternal {
+		if agentRes, aErr := ai.GetAgentApi(l.ctx, nil, &aitype.GetAgentReq{AgentID: digital.AgentID}); aErr == nil && agentRes.Agent != nil && agentRes.Agent.ConfigDetail != nil {
+			var detail types.AgentConfigDetail
+			if b, mErr := json.Marshal(agentRes.Agent.ConfigDetail); mErr == nil && json.Unmarshal(b, &detail) == nil {
+				resp.ConfigDetail = &detail
+			}
+		}
+	}
+
+	// 只返回渠道参数(非大脑)。人设/工作流走 AI 服务 agents 表的 config_detail,由 agent_id 引用。
 	var ch digitalmodels.OpenDigitalChannelConfig
 	if err := l.svcCtx.DB.Where("digital_id = ?", req.DigitalID).First(&ch).Error; err == nil && ch.ExternalConfig != nil {
 		if b, mErr := json.Marshal(ch.ExternalConfig); mErr == nil {

@@ -19,11 +19,13 @@
  * beaver-server-header-v1
  */
 
-// beaver-ai（ai_rpc）S2S 出入参类型
+// beaver-ai S2S 出入参类型
 //
-// 手写 JSON DTO：字段名与 json tag 与对端 proto 的 JSON 编码逐字段一致，
+// 手写 JSON DTO：字段名与 json tag 与对端 FastAPI handler 的 JSON 逐字段一致，
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
 package ai
+
+import "encoding/json"
 
 // Agent status：与 AI 侧 agents 表一致（1启用 2停用）。
 const (
@@ -37,32 +39,27 @@ const (
 	AgentSourceCustom   = "custom"
 )
 
-// AgentItem 是渠道无关的 AI 编排定义（agents 表线格式）。
-// 唯一真相源在 beaver-ai；knowledge_ids 由 agent_knowledge_bindings 组装后返回，不回写本表。
+// AgentConfigDetail 对齐 AI 侧 config_detail JSON；type=1 prompt / type=2 workflow。
+type AgentConfigDetail struct {
+	Type     int             `json:"type"`
+	Prompt   json.RawMessage `json:"prompt,omitempty"`
+	Workflow json.RawMessage `json:"workflow,omitempty"`
+}
+
+// AgentItem 是渠道无关的 AI 编排定义（agents 表当前结构）。
+// 唯一真相源在 beaver-ai；knowledge_ids 由 KnowledgeSource.agent_id 归属组装返回。
 type AgentItem struct {
-	Id               uint64 `json:"id,omitempty"`
-	AgentID          string `json:"agent_id,omitempty"`
-	Name             string `json:"name,omitempty"`
-	Description      string `json:"description,omitempty"`
-	OwnerUserId      string `json:"owner_user_id,omitempty"`
-	Source           string `json:"source,omitempty"`
-	Runtime          string `json:"runtime,omitempty"`
-	SystemPrompt     string `json:"system_prompt,omitempty"`
-	LlmModelId       string `json:"llm_model_id,omitempty"`
-	ModelParams      string `json:"model_params,omitempty"`
-	Tools            string `json:"tools,omitempty"`
-	McpServerIds     string `json:"mcp_server_ids,omitempty"`
-	KnowledgeIds     string `json:"knowledge_ids,omitempty"`
-	OpeningMessage   string `json:"opening_message,omitempty"`
-	OpeningQuestions string `json:"opening_questions,omitempty"`
-	Variables        string `json:"variables,omitempty"`
-	WorkflowConfig   string `json:"workflow_config,omitempty"`
-	Status           int32  `json:"status,omitempty"`
-	Sort             int32  `json:"sort,omitempty"`
-	Version          int64  `json:"version,omitempty"`
-	CreatedBy        string `json:"created_by,omitempty"`
-	CreatedAt        string `json:"created_at,omitempty"`
-	UpdatedAt        string `json:"updated_at,omitempty"`
+	Id           uint64             `json:"id,omitempty"`
+	AgentID      string             `json:"agent_id,omitempty"`
+	Name         string             `json:"name,omitempty"`
+	Description  string             `json:"description,omitempty"`
+	OwnerUserId  string             `json:"owner_user_id,omitempty"`
+	Source       string             `json:"source,omitempty"`
+	Config       int                `json:"config,omitempty"`
+	ConfigDetail *AgentConfigDetail `json:"config_detail,omitempty"`
+	KnowledgeIds string             `json:"knowledge_ids,omitempty"`
+	Status       int32              `json:"status,omitempty"`
+	Sort         int32              `json:"sort,omitempty"`
 }
 
 type AgentCredentialItem struct {
@@ -84,10 +81,6 @@ type AgentMcpServerItem struct {
 	Id          uint64 `json:"id,omitempty"`
 	McpServerId string `json:"mcp_server_id,omitempty"`
 	Name        string `json:"name,omitempty"`
-	ServerName  string `json:"server_name,omitempty"`
-	Transport   string `json:"transport,omitempty"`
-	Config      string `json:"config,omitempty"`
-	Tools       string `json:"tools,omitempty"`
 	Status      int32  `json:"status,omitempty"`
 	Source      string `json:"source,omitempty"`
 	UserId      string `json:"user_id,omitempty"`
@@ -128,16 +121,12 @@ type AgentToolItem struct {
 	Id          uint64 `json:"id,omitempty"`
 	ToolId      string `json:"tool_id,omitempty"`
 	Name        string `json:"name,omitempty"`
-	ToolType    string `json:"tool_type,omitempty"`
-	Config      string `json:"config,omitempty"`
 	Status      int32  `json:"status,omitempty"`
 	Sort        int32  `json:"sort,omitempty"`
 	Source      string `json:"source,omitempty"`
 	UserId      string `json:"user_id,omitempty"`
 	Description string `json:"description,omitempty"`
 	Version     string `json:"version,omitempty"`
-	SkillMd     string `json:"skill_md,omitempty"`
-	FileName    string `json:"file_name,omitempty"`
 }
 
 // AiAssistantItem 只是 scene ↔ agent_id 的绑定，编排字段一律去 GetAgent 取。
@@ -152,25 +141,16 @@ type AiAssistantItem struct {
 // CreateAgentApi CreateAgent 接口的 Req + Res。
 type (
 	CreateAgentReq struct {
-		AgentID          string `json:"agent_id,omitempty"`
-		Name             string `json:"name,omitempty"`
-		Description      string `json:"description,omitempty"`
-		OwnerUserId      string `json:"owner_user_id,omitempty"`
-		Source           string `json:"source,omitempty"`
-		Runtime          string `json:"runtime,omitempty"`
-		SystemPrompt     string `json:"system_prompt,omitempty"`
-		LlmModelId       string `json:"llm_model_id,omitempty"`
-		ModelParams      string `json:"model_params,omitempty"`
-		Tools            string `json:"tools,omitempty"`
-		McpServerIds     string `json:"mcp_server_ids,omitempty"`
-		KnowledgeIds     string `json:"knowledge_ids,omitempty"`
-		OpeningMessage   string `json:"opening_message,omitempty"`
-		OpeningQuestions string `json:"opening_questions,omitempty"`
-		Variables        string `json:"variables,omitempty"`
-		WorkflowConfig   string `json:"workflow_config,omitempty"`
-		Status           int32  `json:"status,omitempty"`
-		Sort             int32  `json:"sort,omitempty"`
-		CreatedBy        string `json:"created_by,omitempty"`
+		AgentID      string             `json:"agent_id,omitempty"`
+		Name         string             `json:"name,omitempty"`
+		Description  string             `json:"description,omitempty"`
+		OwnerUserId  string             `json:"owner_user_id,omitempty"`
+		Source       string             `json:"source,omitempty"`
+		KnowledgeIds string             `json:"knowledge_ids,omitempty"`
+		Config       int                `json:"config,omitempty"`
+		ConfigDetail *AgentConfigDetail `json:"config_detail,omitempty"`
+		Status       int32              `json:"status,omitempty"`
+		Sort         int32              `json:"sort,omitempty"`
 	}
 
 	CreateAgentRes struct {
@@ -200,14 +180,10 @@ type (
 // CreateAgentMcpServerApi CreateAgentMcpServer 接口的 Req + Res。
 type (
 	CreateAgentMcpServerReq struct {
-		Name       string `json:"name,omitempty"`
-		ServerName string `json:"server_name,omitempty"`
-		Transport  string `json:"transport,omitempty"`
-		Config     string `json:"config,omitempty"`
-		Tools      string `json:"tools,omitempty"`
-		Status     int32  `json:"status,omitempty"`
-		Source     string `json:"source,omitempty"`
-		UserId     string `json:"user_id,omitempty"`
+		Name   string `json:"name,omitempty"`
+		Status int32  `json:"status,omitempty"`
+		Source string `json:"source,omitempty"`
+		UserId string `json:"user_id,omitempty"`
 	}
 
 	CreateAgentMcpServerRes struct {
@@ -250,16 +226,12 @@ type (
 type (
 	CreateAgentToolReq struct {
 		Name        string `json:"name,omitempty"`
-		ToolType    string `json:"tool_type,omitempty"`
-		Config      string `json:"config,omitempty"`
 		Status      int32  `json:"status,omitempty"`
 		Sort        int32  `json:"sort,omitempty"`
 		Source      string `json:"source,omitempty"`
 		UserId      string `json:"user_id,omitempty"`
 		Description string `json:"description,omitempty"`
 		Version     string `json:"version,omitempty"`
-		SkillMd     string `json:"skill_md,omitempty"`
-		FileName    string `json:"file_name,omitempty"`
 	}
 
 	CreateAgentToolRes struct {
@@ -270,11 +242,7 @@ type (
 // CreateCollectionApi CreateCollection 接口的 Req + Res。
 type (
 	CreateCollectionReq struct {
-		ParentId    string `json:"parent_id,omitempty"`
 		Name        string `json:"name,omitempty"`
-		Kind        string `json:"kind,omitempty"`
-		AclMode     string `json:"acl_mode,omitempty"`
-		IndexConfig string `json:"index_config,omitempty"`
 		Description string `json:"description,omitempty"`
 		Status      int32  `json:"status,omitempty"`
 		Sort        int32  `json:"sort,omitempty"`
@@ -465,25 +433,28 @@ type (
 		DeviceId string `json:"device_id,omitempty"`
 	}
 
+	// WorkspaceItem 是 workspace 列表项与单条结果的扁平结构（AI 的 to_workspace_item）。
+	WorkspaceItem struct {
+		Id          string `json:"id,omitempty"`
+		WorkspaceId string `json:"workspace_id,omitempty"`
+		UserId      string `json:"user_id,omitempty"`
+		DeviceId    string `json:"device_id,omitempty"`
+		Name        string `json:"name,omitempty"`
+		Path        string `json:"path,omitempty"`
+		Version     int64  `json:"version,omitempty"`
+	}
+
+	// GetLatestWorkspaceRes：AI 单条查询外包一层 workspace，列表接口才直接返回扁平项。
 	GetLatestWorkspaceRes struct {
-		Id       string `json:"id,omitempty"`
-		UserId   string `json:"user_id,omitempty"`
-		DeviceId string `json:"device_id,omitempty"`
-		Name     string `json:"name,omitempty"`
-		Path     string `json:"path,omitempty"`
-		Version  int64  `json:"version,omitempty"`
+		Workspace *WorkspaceItem `json:"workspace,omitempty"`
 	}
 )
 
 type KnowledgeCollectionItem struct {
 	Id           uint64 `json:"id,omitempty"`
 	CollectionId string `json:"collection_id,omitempty"`
-	ParentId     string `json:"parent_id,omitempty"`
 	Name         string `json:"name,omitempty"`
-	Kind         string `json:"kind,omitempty"`
 	StorageRef   string `json:"storage_ref,omitempty"`
-	AclMode      string `json:"acl_mode,omitempty"`
-	IndexConfig  string `json:"index_config,omitempty"`
 	Description  string `json:"description,omitempty"`
 	OwnerUserId  string `json:"owner_user_id,omitempty"`
 	Status       int32  `json:"status,omitempty"`
@@ -526,7 +497,7 @@ type KnowledgeHit struct {
 type (
 	ListAgentsReq struct {
 		Source   string `json:"source,omitempty"`
-		Runtime  string `json:"runtime,omitempty"`
+		Config   int    `json:"config,omitempty"`
 		Status   int32  `json:"status,omitempty"`
 		Page     int32  `json:"page,omitempty"`
 		PageSize int32  `json:"page_size,omitempty"`
@@ -628,7 +599,7 @@ type (
 	}
 
 	ListWorkspacesByUserRes struct {
-		Workspaces []*GetLatestWorkspaceRes `json:"workspaces,omitempty"`
+		Workspaces []*WorkspaceItem `json:"workspaces,omitempty"`
 	}
 )
 
@@ -701,24 +672,15 @@ type (
 // UpdateAgentApi UpdateAgent 接口的 Req + Res。
 type (
 	UpdateAgentReq struct {
-		AgentID          string `json:"agent_id,omitempty"`
-		Name             string `json:"name,omitempty"`
-		Description      string `json:"description,omitempty"`
-		Source           string `json:"source,omitempty"`
-		Runtime          string `json:"runtime,omitempty"`
-		SystemPrompt     string `json:"system_prompt,omitempty"`
-		LlmModelId       string `json:"llm_model_id,omitempty"`
-		ModelParams      string `json:"model_params,omitempty"`
-		Tools            string `json:"tools,omitempty"`
-		McpServerIds     string `json:"mcp_server_ids,omitempty"`
-		KnowledgeIds     string `json:"knowledge_ids,omitempty"`
-		OpeningMessage   string `json:"opening_message,omitempty"`
-		OpeningQuestions string `json:"opening_questions,omitempty"`
-		Variables        string `json:"variables,omitempty"`
-		WorkflowConfig   string `json:"workflow_config,omitempty"`
-		Status           int32  `json:"status,omitempty"`
-		Sort             int32  `json:"sort,omitempty"`
-		Version          int64  `json:"version,omitempty"`
+		AgentID      string             `json:"agent_id,omitempty"`
+		Name         string             `json:"name,omitempty"`
+		Description  string             `json:"description,omitempty"`
+		Source       string             `json:"source,omitempty"`
+		KnowledgeIds string             `json:"knowledge_ids,omitempty"`
+		Config       int                `json:"config,omitempty"`
+		ConfigDetail *AgentConfigDetail `json:"config_detail,omitempty"`
+		Status       int32              `json:"status,omitempty"`
+		Sort         int32              `json:"sort,omitempty"`
 	}
 
 	UpdateAgentRes struct {
@@ -747,10 +709,6 @@ type (
 	UpdateAgentMcpServerReq struct {
 		McpServerId string `json:"mcp_server_id,omitempty"`
 		Name        string `json:"name,omitempty"`
-		ServerName  string `json:"server_name,omitempty"`
-		Transport   string `json:"transport,omitempty"`
-		Config      string `json:"config,omitempty"`
-		Tools       string `json:"tools,omitempty"`
 		Status      int32  `json:"status,omitempty"`
 	}
 
@@ -792,14 +750,10 @@ type (
 	UpdateAgentToolReq struct {
 		ToolId      string `json:"tool_id,omitempty"`
 		Name        string `json:"name,omitempty"`
-		ToolType    string `json:"tool_type,omitempty"`
-		Config      string `json:"config,omitempty"`
 		Status      int32  `json:"status,omitempty"`
 		Sort        int32  `json:"sort,omitempty"`
 		Description string `json:"description,omitempty"`
 		Version     string `json:"version,omitempty"`
-		SkillMd     string `json:"skill_md,omitempty"`
-		FileName    string `json:"file_name,omitempty"`
 	}
 
 	UpdateAgentToolRes struct {
@@ -811,9 +765,6 @@ type (
 	UpdateCollectionReq struct {
 		CollectionId string `json:"collection_id,omitempty"`
 		Name         string `json:"name,omitempty"`
-		Kind         string `json:"kind,omitempty"`
-		AclMode      string `json:"acl_mode,omitempty"`
-		IndexConfig  string `json:"index_config,omitempty"`
 		Description  string `json:"description,omitempty"`
 		Status       int32  `json:"status,omitempty"`
 		Sort         int32  `json:"sort,omitempty"`

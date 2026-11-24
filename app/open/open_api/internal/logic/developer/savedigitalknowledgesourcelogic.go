@@ -64,10 +64,7 @@ func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.
 		}
 		// 新建知识源时同步建一个 platform 索引集合，文档引用（在线文档）都挂在这个集合上。
 		collRes, collErr := ai.CreateCollectionApi(l.ctx, nil, &aitype.CreateCollectionReq{
-			Name:        name,
-			Kind:        "open_knowledge_source",
-			AclMode:     "internal",
-			IndexConfig: strings.TrimSpace(req.IndexConfig),
+			Name: name,
 		})
 		if collErr != nil {
 			l.logger.Error(model.LogMsg{Text: "创建知识源索引集合失败", Data: map[string]interface{}{"err": collErr.Error()}})

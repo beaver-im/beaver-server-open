@@ -45,7 +45,7 @@ const MaxKnowledgeSourceTopK = 50
 //   - 删除知识源 / 移除引用都不会动在线文档本体（飞书/钉钉「引用云文档」语义）。
 //
 // KnowledgeIDs 只放 1 个 platform 索引集合 ID，不存任何文档正文。
-// 运行时不关心分组：Agent 的知识绑定由 AI 侧 agent_knowledge_bindings 维护，
+// 运行时不关心分组：Agent 的知识归属由 AI 侧 KnowledgeSource.agent_id 维护，
 // 知识源发生任何增删改都由 portal logic 回写，agent 侧只认那个扁平列表。
 // 控制台的 config/save 会整列覆盖 builtin_config，因此也在那里按本表重算回填。
 type OpenKnowledgeSource struct {
