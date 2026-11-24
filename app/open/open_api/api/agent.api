@@ -1,0 +1,75 @@
+syntax = "v1"
+
+// ==================== Agent 自身 OAPI（数字伙伴用自身票调用）====================
+
+type (
+	GetDigitalInfoReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	}
+
+	GetDigitalInfoRes {
+		DigitalID   string `json:"digitalId"`
+		DigitalName string `json:"digitalName"`
+		Avatar      string `json:"avatar,optional"`
+		DigitalKey   string `json:"digitalKey"`
+	}
+)
+
+type (
+	DigitalSendMessageReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		ConversationID string `json:"conversationId"`
+		MsgType        string `json:"msgType"` // text / markdown
+		Content        string `json:"content"`
+		ReplyMsgID     string `json:"replyMsgId,optional"`
+	}
+
+	DigitalSendMessageRes {
+		MessageID string `json:"messageId"`
+		SendTime  int64  `json:"sendTime"`
+	}
+)
+
+type (
+	AddDigitalToGroupReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		GroupID string `json:"groupId"`
+	}
+
+	AddDigitalToGroupRes {
+		DigitalID string `json:"digitalId"`
+	}
+)
+
+type (
+	RemoveDigitalFromGroupReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		GroupID string `json:"groupId"`
+	}
+
+	RemoveDigitalFromGroupRes {
+		Success bool `json:"success"`
+	}
+)
+
+@server (
+	group: agent
+	middleware: JwtS2s
+)
+service open {
+	@doc "获取 Digital 自身信息"
+	@handler GetDigitalInfo
+	get /beaver-open/api/open/agent/v1/info (GetDigitalInfoReq) returns (GetDigitalInfoRes)
+
+	@doc "Digital 发送消息到 IM 会话"
+	@handler DigitalSendMessage
+	post /beaver-open/api/open/agent/v1/send_message (DigitalSendMessageReq) returns (DigitalSendMessageRes)
+
+	@doc "将 Digital 加入群"
+	@handler AddDigitalToGroup
+	post /beaver-open/api/open/agent/v1/add_to_group (AddDigitalToGroupReq) returns (AddDigitalToGroupRes)
+
+	@doc "将 Digital 从群移除"
+	@handler RemoveDigitalFromGroup
+	post /beaver-open/api/open/agent/v1/remove_from_group (RemoveDigitalFromGroupReq) returns (RemoveDigitalFromGroupRes)
+}

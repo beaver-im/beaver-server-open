@@ -31,14 +31,14 @@ type (
 )
 
 @server (
-	group: developer
+	group: login_public
 )
 service open {
 	@doc "开发者 Portal 登录"
 	@handler Login
-	post /beaver-open/api/open/developer_public/v1/auth_login (LoginReq) returns (LoginRes)
+	post /beaver-open/api/open/login_public/v1/auth_login (LoginReq) returns (LoginRes)
 
 	@doc "OAuth 授权码登录"
 	@handler OAuthLogin
-	post /beaver-open/api/open/developer_public/v1/auth_oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
+	post /beaver-open/api/open/login_public/v1/auth_oauth_login (OAuthLoginReq) returns (OAuthLoginRes)
 }

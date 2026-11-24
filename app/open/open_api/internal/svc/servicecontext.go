@@ -47,8 +47,6 @@ type ServiceContext struct {
 	// JwtS2s open 域统一验票闸门（受众 open:api）：服务票与数字伙伴票都是同一种 JWT，
 	// 验签后把 sub/styp/scope 注入 context，下游据此做归属校验。转发到仓根 jwt.NewJwtS2s。
 	JwtS2s rest.Middleware
-	// OauthSecretAuth /beaver-open/api/open/oauth_secret_public/v1/* 应用级凭据闸门（Oauth-Id / Oauth-Secret）。
-	OauthSecretAuth rest.Middleware
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -80,6 +78,5 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		OAuth:           oauthmiddle.NewQrcode(mysqlDb),
 		RocketMQ:        mqClient,
 		JwtS2s:          middleware.NewJwtS2sMiddleware(c).Handle,
-		OauthSecretAuth: middleware.NewOauthSecretAuthMiddleware().Handle,
 	}
 }

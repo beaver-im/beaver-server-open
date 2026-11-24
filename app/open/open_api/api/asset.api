@@ -1,0 +1,29 @@
+syntax = "v1"
+
+// ==================== Portal 文件上传（透传主站 asset）====================
+// 浏览器只打 /beaver-open/...，由本服务内部透传到主站 beaver 网关：
+//   file_upload  -> /beaver/api/asset/file/v1/upload     (multipart 透传 + 用户令牌)
+
+type (
+	// 文件上传走 multipart：前端字段名固定 file，其余信息走 query/header，
+	// 该结构仅承接 goctl 生成的空壳；实际字节流由 FileUploadHandler 原样转发。
+	FileUploadReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		FileKey string `form:"fileKey,optional"`
+	}
+	FileUploadRes {
+		FileKey      string `json:"fileKey"`
+		FileUrl      string `json:"fileUrl,optional"`
+		OriginalName string `json:"originalName"`
+	}
+)
+
+@server (
+	group: asset
+	middleware: JwtS2s
+)
+service open {
+	@doc "Portal 文件上传（透传主站 asset）"
+	@handler FileUpload
+	post /beaver-open/api/open/asset/v1/file_upload (FileUploadReq) returns (FileUploadRes)
+}

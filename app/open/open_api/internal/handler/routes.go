@@ -25,15 +25,21 @@ package handler
 import (
 	"net/http"
 
+	agent "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/agent"
+	asset "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/asset"
+	asset_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/asset_public"
+	auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/auth"
 	auth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/auth_public"
+	bot "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/bot"
 	bot_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/bot_public"
-	developer "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/developer"
 	digital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/digital"
-	machine "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/machine"
+	im "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/im"
+	internal "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/internal"
+	login_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/login_public"
 	oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth"
 	oauth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_public"
-	oauth_secret "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_secret"
-	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/ws"
+	secret_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/secret_public"
+	ws_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/ws_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -41,14 +47,201 @@ import (
 
 func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 将 Digital 加入群
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/agent/v1/add_to_group",
+					Handler: agent.AddDigitalToGroupHandler(serverCtx),
+				},
+				{
+					// 获取 Digital 自身信息
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/agent/v1/info",
+					Handler: agent.GetDigitalInfoHandler(serverCtx),
+				},
+				{
+					// 将 Digital 从群移除
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/agent/v1/remove_from_group",
+					Handler: agent.RemoveDigitalFromGroupHandler(serverCtx),
+				},
+				{
+					// Digital 发送消息到 IM 会话
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/agent/v1/send_message",
+					Handler: agent.DigitalSendMessageHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// Portal 文件上传（透传主站 asset）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/asset/v1/file_upload",
+					Handler: asset.FileUploadHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
 		[]rest.Route{
 			{
-				// 获取访问令牌（DigitalKey + DigitalSecret 换短时 access_token）
+				// Portal 文件预览（透传主站 asset）
+				Method:  http.MethodGet,
+				Path:    "/beaver-open/api/open/asset_public/v1/file_preview",
+				Handler: asset_public.FilePreviewHandler(serverCtx),
+			},
+		},
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 创建 OAuth 应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/auth/v1/app_create",
+					Handler: auth.CreateAppHandler(serverCtx),
+				},
+				{
+					// 删除应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/auth/v1/app_delete",
+					Handler: auth.DeleteAppHandler(serverCtx),
+				},
+				{
+					// 获取应用详情
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/auth/v1/app_detail",
+					Handler: auth.GetAppDetailHandler(serverCtx),
+				},
+				{
+					// 获取应用列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/auth/v1/app_list",
+					Handler: auth.GetAppListHandler(serverCtx),
+				},
+				{
+					// 获取应用权限列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/auth/v1/app_scopes",
+					Handler: auth.GetAppScopesHandler(serverCtx),
+				},
+				{
+					// 更新应用
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/auth/v1/app_update",
+					Handler: auth.UpdateAppHandler(serverCtx),
+				},
+				{
+					// 更新应用权限
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/auth/v1/app_update_scopes",
+					Handler: auth.UpdateAppScopesHandler(serverCtx),
+				},
+				{
+					// 重置应用密钥
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/auth/v1/oauth_reset_secret",
+					Handler: auth.ResetOauthSecretHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 内部服务换票（clientId + clientSecret 换 S2S Bearer）
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/auth_public/v1/s2s_token",
+				Handler: auth_public.S2STokenHandler(serverCtx),
+			},
+			{
+				// 统一换票（client_credentials，数字伙伴与服务共用）
 				Method:  http.MethodPost,
 				Path:    "/beaver-open/api/open/auth_public/v1/token",
 				Handler: auth_public.GetTokenHandler(serverCtx),
 			},
 		},
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 创建群通知机器人
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_create",
+					Handler: bot.CreateBotHandler(serverCtx),
+				},
+				{
+					// 删除机器人
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_delete",
+					Handler: bot.DeleteBotHandler(serverCtx),
+				},
+				{
+					// 机器人详情
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/bot/v1/bot_detail",
+					Handler: bot.GetBotDetailHandler(serverCtx),
+				},
+				{
+					// 机器人列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/bot/v1/bot_list",
+					Handler: bot.ListBotHandler(serverCtx),
+				},
+				{
+					// 重置加签密钥
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_reset_secret",
+					Handler: bot.ResetBotSecretHandler(serverCtx),
+				},
+				{
+					// 设置机器人管理员
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_set_admins",
+					Handler: bot.SetBotAdminsHandler(serverCtx),
+				},
+				{
+					// 发布 / 取消发布
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_set_status",
+					Handler: bot.SetBotStatusHandler(serverCtx),
+				},
+				{
+					// 设置机器人可见用户（partial）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_set_viewers",
+					Handler: bot.SetBotViewersHandler(serverCtx),
+				},
+				{
+					// 更新机器人
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_update",
+					Handler: bot.UpdateBotHandler(serverCtx),
+				},
+				{
+					// 申请工号（创建 IM 用户，幂等）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/bot/v1/bot_work_id_apply",
+					Handler: bot.ApplyBotWorkIdHandler(serverCtx),
+				},
+			}...,
+		),
 	)
 
 	server.AddRoutes(
@@ -67,298 +260,154 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.JwtS2s},
 			[]rest.Route{
 				{
-					// 创建群通知机器人
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_create",
-					Handler: developer.CreateBotHandler(serverCtx),
-				},
-				{
-					// 删除机器人
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_delete",
-					Handler: developer.DeleteBotHandler(serverCtx),
-				},
-				{
-					// 机器人详情
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/bot_detail",
-					Handler: developer.GetBotDetailHandler(serverCtx),
-				},
-				{
-					// 申请工号（创建 IM 用户，幂等）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_work_id_apply",
-					Handler: developer.ApplyBotWorkIdHandler(serverCtx),
-				},
-				{
-					// 发布 / 取消发布
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_set_status",
-					Handler: developer.SetBotStatusHandler(serverCtx),
-				},
-				{
-					// 机器人列表
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/bot_list",
-					Handler: developer.ListBotHandler(serverCtx),
-				},
-				{
-					// 重置加签密钥
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_reset_secret",
-					Handler: developer.ResetBotSecretHandler(serverCtx),
-				},
-				{
-					// 设置机器人管理员
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_set_admins",
-					Handler: developer.SetBotAdminsHandler(serverCtx),
-				},
-				{
-					// 设置机器人可见用户（partial）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_set_viewers",
-					Handler: developer.SetBotViewersHandler(serverCtx),
-				},
-				{
-					// 更新机器人
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/bot_update",
-					Handler: developer.UpdateBotHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
-					// 获取 OAuth 配置
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/oauth_config_get",
-					Handler: developer.GetOAuthConfigHandler(serverCtx),
-				},
-				{
-					// 更新 OAuth 配置
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/oauth_config_update",
-					Handler: developer.UpdateOAuthConfigHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
-					// 创建 OAuth 应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_create",
-					Handler: developer.CreateAppHandler(serverCtx),
-				},
-				{
-					// 删除应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_delete",
-					Handler: developer.DeleteAppHandler(serverCtx),
-				},
-				{
-					// 获取应用详情
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_detail",
-					Handler: developer.GetAppDetailHandler(serverCtx),
-				},
-				{
-					// 获取应用列表
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_list",
-					Handler: developer.GetAppListHandler(serverCtx),
-				},
-				{
-					// 获取应用权限列表
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/app_scopes",
-					Handler: developer.GetAppScopesHandler(serverCtx),
-				},
-				{
-					// 更新应用
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_update",
-					Handler: developer.UpdateAppHandler(serverCtx),
-				},
-				{
-					// 更新应用权限
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/app_update_scopes",
-					Handler: developer.UpdateAppScopesHandler(serverCtx),
-				},
-				{
-					// 重置应用密钥
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/oauth_reset_secret",
-					Handler: developer.ResetOauthSecretHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
 					// 工具与 MCP 目录
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/digital_catalog",
-					Handler: developer.ListDigitalCatalogHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_catalog",
+					Handler: digital.ListDigitalCatalogHandler(serverCtx),
 				},
 				{
 					// 获取数字伙伴编排配置
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/digital_config_get",
-					Handler: developer.GetDigitalConfigHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_config_get",
+					Handler: digital.GetDigitalConfigHandler(serverCtx),
 				},
 				{
 					// 保存数字伙伴编排配置
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_config_save",
-					Handler: developer.SaveDigitalConfigHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_config_save",
+					Handler: digital.SaveDigitalConfigHandler(serverCtx),
 				},
 				{
 					// 创建数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_create",
-					Handler: developer.CreateDigitalHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_create",
+					Handler: digital.CreateDigitalHandler(serverCtx),
 				},
 				{
 					// 删除数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_delete",
-					Handler: developer.DeleteDigitalHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_delete",
+					Handler: digital.DeleteDigitalHandler(serverCtx),
 				},
 				{
 					// 数字伙伴详情
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/digital_detail",
-					Handler: developer.GetDigitalDetailHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_detail",
+					Handler: digital.GetDigitalDetailHandler(serverCtx),
 				},
 				{
 					// 数字伙伴列表
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/digital_list",
-					Handler: developer.ListDigitalHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_list",
+					Handler: digital.ListDigitalHandler(serverCtx),
 				},
 				{
 					// 删除 MCP 服务
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_mcp_delete",
-					Handler: developer.DeleteDigitalMcpHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_mcp_delete",
+					Handler: digital.DeleteDigitalMcpHandler(serverCtx),
 				},
 				{
 					// 新建/更新 MCP 服务
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_mcp_save",
-					Handler: developer.SaveDigitalMcpHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_mcp_save",
+					Handler: digital.SaveDigitalMcpHandler(serverCtx),
 				},
 				{
 					// 重置外接凭据密钥
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_reset_secret",
-					Handler: developer.ResetDigitalSecretHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_reset_secret",
+					Handler: digital.ResetDigitalSecretHandler(serverCtx),
 				},
 				{
 					// 设置数字伙伴管理员
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_set_admins",
-					Handler: developer.SetDigitalAdminsHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_set_admins",
+					Handler: digital.SetDigitalAdminsHandler(serverCtx),
 				},
 				{
 					// 发布 / 取消发布数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_set_status",
-					Handler: developer.SetDigitalStatusHandler(serverCtx),
-				},
-				{
-					// 申请工号（创建 IM 用户，幂等）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_work_id_apply",
-					Handler: developer.ApplyWorkIdHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_set_status",
+					Handler: digital.SetDigitalStatusHandler(serverCtx),
 				},
 				{
 					// 设置数字伙伴可见用户（partial）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_set_viewers",
-					Handler: developer.SetDigitalViewersHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_set_viewers",
+					Handler: digital.SetDigitalViewersHandler(serverCtx),
 				},
 				{
 					// 更新数字伙伴
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/digital_update",
-					Handler: developer.UpdateDigitalHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/digital_update",
+					Handler: digital.UpdateDigitalHandler(serverCtx),
+				},
+				{
+					// 申请工号（创建 IM 用户，幂等）
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/digital/v1/digital_work_id_apply",
+					Handler: digital.ApplyWorkIdHandler(serverCtx),
 				},
 				{
 					// 删除知识源
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_delete",
-					Handler: developer.DeleteDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_delete",
+					Handler: digital.DeleteDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 单个知识源详情
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_detail",
-					Handler: developer.DetailDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_detail",
+					Handler: digital.DetailDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 检查在线文档链接：解析 + 鉴权，只校验不建引用
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_doc_check",
-					Handler: developer.CheckDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_doc_check",
+					Handler: digital.CheckDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 删除知识源里的在线文档引用
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_doc_delete",
-					Handler: developer.DeleteDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_doc_delete",
+					Handler: digital.DeleteDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 导入在线文档到知识源（粘贴海狸内部地址）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_doc_import",
-					Handler: developer.ImportDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_doc_import",
+					Handler: digital.ImportDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 知识源文档列表
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_doc_list",
-					Handler: developer.ListDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_doc_list",
+					Handler: digital.ListDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 本地文件上传到知识源（docx/xlsx 解析正文后建 file 文档）
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_doc_upload",
-					Handler: developer.UploadDigitalKnowledgeSourceDocHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_doc_upload",
+					Handler: digital.UploadDigitalKnowledgeSourceDocHandler(serverCtx),
 				},
 				{
 					// 知识源列表（后端实体）
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_list",
-					Handler: developer.ListDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_list",
+					Handler: digital.ListDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 知识源召回测试
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_retrieve",
-					Handler: developer.RetrieveDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_retrieve",
+					Handler: digital.RetrieveDigitalKnowledgeSourceHandler(serverCtx),
 				},
 				{
 					// 新建 / 更新知识源
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/knowledge_source_save",
-					Handler: developer.SaveDigitalKnowledgeSourceHandler(serverCtx),
+					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_save",
+					Handler: digital.SaveDigitalKnowledgeSourceHandler(serverCtx),
 				},
 			}...,
 		),
@@ -369,30 +418,81 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.JwtS2s},
 			[]rest.Route{
 				{
-					// Portal 文件上传（透传主站 asset）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/developer/v1/file_upload",
-					Handler: developer.FileUploadHandler(serverCtx),
-				},
-				{
 					// Portal 用户搜索（MemberPicker）
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/developer/v1/user_search",
-					Handler: developer.UserSearchHandler(serverCtx),
+					Path:    "/beaver-open/api/open/im/v1/user_search",
+					Handler: im.UserSearchHandler(serverCtx),
 				},
 			}...,
 		),
 	)
 
 	server.AddRoutes(
-		[]rest.Route{
-			{
-				// Portal 文件预览（透传主站 asset）
-				Method:  http.MethodGet,
-				Path:    "/beaver-open/api/open/developer_public/v1/file_preview",
-				Handler: developer.FilePreviewHandler(serverCtx),
-			},
-		},
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 创建数字伙伴
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/create_digital",
+					Handler: internal.InternalCreateDigitalHandler(serverCtx),
+				},
+				{
+					// 用授权码换取用户 Token
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/exchange_token",
+					Handler: internal.InternalExchangeTokenHandler(serverCtx),
+				},
+				{
+					// 按数字伙伴用户 ID 查询 Digital
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/get_digital_by_user_id",
+					Handler: internal.InternalGetDigitalByUserIDHandler(serverCtx),
+				},
+				{
+					// 查询数字伙伴编排配置
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/get_digital_config",
+					Handler: internal.InternalGetDigitalConfigHandler(serverCtx),
+				},
+				{
+					// 机器人列表
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/list_bots",
+					Handler: internal.InternalListBotsHandler(serverCtx),
+				},
+				{
+					// 数字伙伴列表
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/list_digitals",
+					Handler: internal.InternalListDigitalsHandler(serverCtx),
+				},
+				{
+					// OAuth 应用列表
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/list_open_oauth",
+					Handler: internal.InternalListOpenOAuthHandler(serverCtx),
+				},
+				{
+					// 更新机器人
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/update_bot",
+					Handler: internal.InternalUpdateBotHandler(serverCtx),
+				},
+				{
+					// 更新数字伙伴
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/update_digital",
+					Handler: internal.InternalUpdateDigitalHandler(serverCtx),
+				},
+				{
+					// 批量更新 OAuth 应用状态
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/internal/v1/update_open_oauth",
+					Handler: internal.InternalUpdateOpenOAuthHandler(serverCtx),
+				},
+			}...,
+		),
 	)
 
 	server.AddRoutes(
@@ -400,127 +500,16 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 开发者 Portal 登录
 				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer_public/v1/auth_login",
-				Handler: developer.LoginHandler(serverCtx),
+				Path:    "/beaver-open/api/open/login_public/v1/auth_login",
+				Handler: login_public.LoginHandler(serverCtx),
 			},
 			{
 				// OAuth 授权码登录
 				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/developer_public/v1/auth_oauth_login",
-				Handler: developer.OAuthLoginHandler(serverCtx),
+				Path:    "/beaver-open/api/open/login_public/v1/auth_oauth_login",
+				Handler: login_public.OAuthLoginHandler(serverCtx),
 			},
 		},
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
-					// 将 Digital 加入群
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/digital/v1/add_to_group",
-					Handler: digital.AddDigitalToGroupHandler(serverCtx),
-				},
-				{
-					// 获取 Digital 自身信息
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/digital/v1/info",
-					Handler: digital.GetDigitalInfoHandler(serverCtx),
-				},
-				{
-					// 将 Digital 从群移除
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/digital/v1/remove_from_group",
-					Handler: digital.RemoveDigitalFromGroupHandler(serverCtx),
-				},
-				{
-					// Digital 发送消息到 IM 会话
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/digital/v1/send_message",
-					Handler: digital.DigitalSendMessageHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 机器面换票（clientId + clientSecret 换 S2S Bearer）
-				Method:  http.MethodPost,
-				Path:    "/beaver-open/api/open/machine/v1/token",
-				Handler: machine.MachineTokenHandler(serverCtx),
-			},
-		},
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
-					// 创建数字伙伴
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/create_digital",
-					Handler: machine.MachineCreateDigitalHandler(serverCtx),
-				},
-				{
-					// 用授权码换取用户 Token
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/exchange_token",
-					Handler: machine.MachineExchangeTokenHandler(serverCtx),
-				},
-				{
-					// 按数字伙伴用户 ID 查询 Digital
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/get_digital_by_user_id",
-					Handler: machine.MachineGetDigitalByUserIDHandler(serverCtx),
-				},
-				{
-					// 查询数字伙伴编排配置
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/get_digital_config",
-					Handler: machine.MachineGetDigitalConfigHandler(serverCtx),
-				},
-				{
-					// 机器人列表
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/list_bots",
-					Handler: machine.MachineListBotsHandler(serverCtx),
-				},
-				{
-					// 数字伙伴列表
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/list_digitals",
-					Handler: machine.MachineListDigitalsHandler(serverCtx),
-				},
-				{
-					// OAuth 应用列表
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/list_open_oauth",
-					Handler: machine.MachineListOpenOAuthHandler(serverCtx),
-				},
-				{
-					// 更新机器人
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/update_bot",
-					Handler: machine.MachineUpdateBotHandler(serverCtx),
-				},
-				{
-					// 更新数字伙伴
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/update_digital",
-					Handler: machine.MachineUpdateDigitalHandler(serverCtx),
-				},
-				{
-					// 批量更新 OAuth 应用状态
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/machine/v1/update_open_oauth",
-					Handler: machine.MachineUpdateOpenOAuthHandler(serverCtx),
-				},
-			}...,
-		),
 	)
 
 	server.AddRoutes(
@@ -532,6 +521,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/oauth/v1/h5_authcode",
 					Handler: oauth.GetH5AuthCodeHandler(serverCtx),
+				},
+				{
+					// 获取 OAuth 配置
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/oauth/v1/oauth_config_get",
+					Handler: oauth.GetOAuthConfigHandler(serverCtx),
+				},
+				{
+					// 更新 OAuth 配置
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/oauth/v1/oauth_config_update",
+					Handler: oauth.UpdateOAuthConfigHandler(serverCtx),
 				},
 				{
 					// 移动端取消扫码授权
@@ -585,35 +586,32 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.OauthSecretAuth},
-			[]rest.Route{
-				{
-					// 用 H5 authCode 换取用户信息
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret_public/v1/h5_userinfo",
-					Handler: oauth_secret.GetUserInfoByH5CodeHandler(serverCtx),
-				},
-				{
-					// PC 端快捷登录（用 authCode 换取用户信息）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret_public/v1/quick_login",
-					Handler: oauth_secret.GetUserInfoByQuickLoginHandler(serverCtx),
-				},
-				{
-					// 撤销 Token（登出 / 解除授权）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret_public/v1/revoke",
-					Handler: oauth_secret.RevokeTokenHandler(serverCtx),
-				},
-				{
-					// 用授权码换取 Token（支持 PKCE）
-					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/oauth_secret_public/v1/token",
-					Handler: oauth_secret.GetTokenByCodeHandler(serverCtx),
-				},
-			}...,
-		),
+		[]rest.Route{
+			{
+				// 用 H5 authCode 换取用户信息
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/secret_public/v1/h5_userinfo",
+				Handler: secret_public.GetUserInfoByH5CodeHandler(serverCtx),
+			},
+			{
+				// PC 端快捷登录（用 authCode 换取用户信息）
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/secret_public/v1/quick_login",
+				Handler: secret_public.GetUserInfoByQuickLoginHandler(serverCtx),
+			},
+			{
+				// 撤销 Token（登出 / 解除授权）
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/secret_public/v1/revoke",
+				Handler: secret_public.RevokeTokenHandler(serverCtx),
+			},
+			{
+				// 用授权码换取 Token（支持 PKCE）
+				Method:  http.MethodPost,
+				Path:    "/beaver-open/api/open/secret_public/v1/token",
+				Handler: secret_public.GetTokenByCodeHandler(serverCtx),
+			},
+		},
 	)
 
 	server.AddRoutes(
@@ -622,7 +620,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				// 建立长连接（WebSocket 升级）
 				Method:  http.MethodGet,
 				Path:    "/beaver-open/api/open/ws_public/v1/connect",
-				Handler: ws.OpenWsHandler(serverCtx),
+				Handler: ws_public.OpenWsHandler(serverCtx),
 			},
 		},
 	)

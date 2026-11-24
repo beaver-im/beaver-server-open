@@ -3,7 +3,7 @@ syntax = "v1"
 // ==================== open 域唯一换票端点（OAuth2 client_credentials）====================
 // 数字伙伴与外部团队用 dig_xxx/密钥、内部服务用 clientId/密钥，都打这一个端点。
 // 出参同构 JWT：数字伙伴票 styp=digital/sub=DigitalID，服务票 styp=service/sub=clientId，
-// aud 统一 open:api。下游 /digital/v1/*、/machine/v1/* 与 WS 握手都验这一张票。
+// aud 统一 open:api。下游 /digital/v1/*、/internal/v1/* 与 WS 握手都验这一张票。
 
 type (
 	GetTokenReq {
@@ -18,6 +18,18 @@ type (
 	}
 )
 
+type (
+	S2STokenReq {
+		ClientID     string `json:"clientId"`
+		ClientSecret string `json:"clientSecret"`
+	}
+	S2STokenRes {
+		AccessToken string `json:"accessToken"`
+		TokenType   string `json:"tokenType"`
+		ExpiresIn   int64  `json:"expiresIn"`
+	}
+)
+
 @server (
 	group: auth_public
 )
@@ -25,4 +37,8 @@ service open {
 	@doc "统一换票（client_credentials，数字伙伴与服务共用）"
 	@handler GetToken
 	post /beaver-open/api/open/auth_public/v1/token (GetTokenReq) returns (GetTokenRes)
+
+	@doc "内部服务换票（clientId + clientSecret 换 S2S Bearer）"
+	@handler S2SToken
+	post /beaver-open/api/open/auth_public/v1/s2s_token (S2STokenReq) returns (S2STokenRes)
 }

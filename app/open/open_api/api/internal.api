@@ -1,0 +1,231 @@
+syntax = "v1"
+
+// ==================== 内部服务面（S2S Bearer，供 A 主体核心服务与 beaver-backend 调用）====================
+//
+// 换票端点已迁至 /beaver-open/api/open/auth_public/v1/s2s_token（clientId + clientSecret 鉴权）；
+// 本文件全部能力挂 JwtS2s，只认 client_credentials 换来的 HS256 Bearer。
+// 入参 / 出参与本进程 internal/domain 的机器能力字段一一对应，JSON 统一 lowerCamel。
+
+// ---------- OAuth 换票 / 应用 ----------
+
+type (
+	InternalExchangeTokenReq {
+		OauthID string `json:"oauthId"`
+		Code    string `json:"code"`
+	}
+	InternalExchangeTokenRes {
+		AccessToken  string `json:"accessToken"`
+		RefreshToken string `json:"refreshToken"`
+		ExpiresIn    int64  `json:"expiresIn"`
+		TokenType    string `json:"tokenType"`
+		UserID       string `json:"userId"`
+	}
+)
+
+type (
+	InternalListOpenOAuthReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"`
+		OwnerUserID string `json:"ownerUserId,optional"`
+		Status      int32  `json:"status,optional"`
+		OauthID     string `json:"oauthId,optional"`
+	}
+	InternalOpenOAuthItem {
+		OauthID     string `json:"oauthId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Icon        string `json:"icon"`
+		OwnerUserID string `json:"ownerUserId"`
+		Status      int32  `json:"status"`
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	InternalListOpenOAuthRes {
+		Total int64                    `json:"total"`
+		List  []InternalOpenOAuthItem `json:"list"`
+	}
+)
+
+type (
+	InternalUpdateOpenOAuthReq {
+		OauthIDs   []string `json:"oauthIds"`
+		Status     int32    `json:"status"`
+		OperatorID string   `json:"operatorId,optional"`
+	}
+	InternalUpdateOpenOAuthRes {
+		AffectedCount int64 `json:"affectedCount"`
+	}
+)
+
+// ---------- 数字伙伴 ----------
+
+type (
+	InternalGetDigitalByUserIDReq {
+		DigitalUserID string `json:"digitalUserId"`
+	}
+	InternalGetDigitalByUserIDRes {
+		Found         bool   `json:"found"`
+		DigitalID     string `json:"digitalId"` // 平台主键（UUID），下游 GetDigitalConfig 按它查
+		DigitalKey     string `json:"digitalKey"`
+		DigitalUserID string `json:"digitalUserId"` // IM 工号（user_id 列）
+		Runtime       string `json:"runtime"`       // builtin|external|workflow
+	}
+)
+
+type (
+	InternalGetDigitalConfigReq {
+		DigitalID string `json:"digitalId"`
+	}
+	InternalGetDigitalConfigRes {
+		DigitalID      string `json:"digitalId"`
+		DigitalUserID  string `json:"digitalUserId"` // IM 工号；编排层拼历史时据此识别数字伙伴自己发的消息
+		Runtime        string `json:"runtime"` // builtin|external|workflow
+		AgentID        string `json:"agentId"` // 所绑 Agent.agent_id,external 可为空
+		ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
+	}
+)
+
+type (
+	InternalDigitalItem {
+		DigitalID   string `json:"digitalId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Avatar      string `json:"avatar"`
+		OwnerID     string `json:"ownerId"`
+		AgentID     string `json:"agentId"` // 所绑 Agent,渠道只存引用
+		Runtime     string `json:"runtime"`
+		Visibility  string `json:"visibility"`
+		Status      int32  `json:"status"` // 1启用 2停用
+		Source      string `json:"source"` // system|open
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	InternalListDigitalsReq {
+		Source   string `json:"source,optional"` // system|open，空表示全部
+		Status   int32  `json:"status,optional"` // -1全部 1启用 2停用
+		Page     int32  `json:"page,optional"`
+		PageSize int32  `json:"pageSize,optional"`
+	}
+	InternalListDigitalsRes {
+		Total int64                `json:"total"`
+		List  []InternalDigitalItem `json:"list"`
+	}
+)
+
+type (
+	InternalCreateDigitalReq {
+		Name       string `json:"name"`
+		Description string `json:"description,optional"`
+		Avatar     string `json:"avatar,optional"`
+		Runtime    string `json:"runtime,optional"` // builtin|external|workflow
+		Visibility string `json:"visibility,optional"`
+		Source     string `json:"source,optional"` // system|open
+		OwnerID    string `json:"ownerId,optional"`
+		AgentID    string `json:"agentId,optional"` // 所绑 Agent;builtin/workflow 必填
+	}
+	InternalCreateDigitalRes {
+		DigitalID string `json:"digitalId"`
+		DigitalKey  string `json:"digitalKey,optional"`
+		DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
+	}
+)
+
+type (
+	InternalUpdateDigitalReq {
+		DigitalID  string `json:"digitalId"`
+		Name       string `json:"name,optional"`
+		Visibility string `json:"visibility,optional"`
+		Status     int32  `json:"status,optional"` // 1启用 2停用
+		AgentID    string `json:"agentId,optional"` // 改绑 Agent
+	}
+	InternalUpdateDigitalRes {
+	}
+)
+
+// ---------- 群通知机器人 ----------
+
+type (
+	InternalBotSecurity {
+		KeywordsEnabled    bool     `json:"keywordsEnabled"`
+		Keywords           []string `json:"keywords"`
+		IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+		IPWhitelist        []string `json:"ipWhitelist"`
+	}
+	InternalBotItem {
+		ID               uint32 `json:"id"`
+		BotID            string `json:"botId"`
+		OwnerID          string `json:"ownerId"`
+		Visibility       string `json:"visibility"`
+		Status           int32  `json:"status"`
+		SignatureEnabled int32  `json:"signatureEnabled"`
+		CreatedAt        int64  `json:"createdAt"`
+	}
+	InternalListBotsReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+		Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
+		OwnerUserID string `json:"ownerUserId,optional"`
+	}
+	InternalListBotsRes {
+		Total int64             `json:"total"`
+		List  []InternalBotItem `json:"list"`
+	}
+)
+
+type (
+	InternalUpdateBotReq {
+		BotID            string               `json:"botId"`
+		Visibility       string               `json:"visibility,optional"`
+		SignatureEnabled int32                `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
+		Security         *InternalBotSecurity `json:"security,optional"`
+		Status           int32                `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+	}
+	InternalUpdateBotRes {
+	}
+)
+
+@server (
+	group: internal
+	middleware: JwtS2s
+)
+service open {
+	@doc "用授权码换取用户 Token"
+	@handler InternalExchangeToken
+	post /beaver-open/api/open/internal/v1/exchange_token (InternalExchangeTokenReq) returns (InternalExchangeTokenRes)
+
+	@doc "按数字伙伴用户 ID 查询 Digital"
+	@handler InternalGetDigitalByUserID
+	post /beaver-open/api/open/internal/v1/get_digital_by_user_id (InternalGetDigitalByUserIDReq) returns (InternalGetDigitalByUserIDRes)
+
+	@doc "查询数字伙伴编排配置"
+	@handler InternalGetDigitalConfig
+	post /beaver-open/api/open/internal/v1/get_digital_config (InternalGetDigitalConfigReq) returns (InternalGetDigitalConfigRes)
+
+	@doc "机器人列表"
+	@handler InternalListBots
+	post /beaver-open/api/open/internal/v1/list_bots (InternalListBotsReq) returns (InternalListBotsRes)
+
+	@doc "更新机器人"
+	@handler InternalUpdateBot
+	post /beaver-open/api/open/internal/v1/update_bot (InternalUpdateBotReq) returns (InternalUpdateBotRes)
+
+	@doc "数字伙伴列表"
+	@handler InternalListDigitals
+	post /beaver-open/api/open/internal/v1/list_digitals (InternalListDigitalsReq) returns (InternalListDigitalsRes)
+
+	@doc "创建数字伙伴"
+	@handler InternalCreateDigital
+	post /beaver-open/api/open/internal/v1/create_digital (InternalCreateDigitalReq) returns (InternalCreateDigitalRes)
+
+	@doc "更新数字伙伴"
+	@handler InternalUpdateDigital
+	post /beaver-open/api/open/internal/v1/update_digital (InternalUpdateDigitalReq) returns (InternalUpdateDigitalRes)
+
+	@doc "OAuth 应用列表"
+	@handler InternalListOpenOAuth
+	post /beaver-open/api/open/internal/v1/list_open_oauth (InternalListOpenOAuthReq) returns (InternalListOpenOAuthRes)
+
+	@doc "批量更新 OAuth 应用状态"
+	@handler InternalUpdateOpenOAuth
+	post /beaver-open/api/open/internal/v1/update_open_oauth (InternalUpdateOpenOAuthReq) returns (InternalUpdateOpenOAuthRes)
+}
