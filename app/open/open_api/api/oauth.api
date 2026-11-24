@@ -85,6 +85,22 @@ type (
 	}
 )
 
+// ---------- 授权码换票（供核心服务/客户端交换用户 Token）----------
+
+type (
+	ExchangeTokenReq {
+		OauthID string `json:"oauthId"`
+		Code    string `json:"code"`
+	}
+	ExchangeTokenRes {
+		AccessToken  string `json:"accessToken"`
+		RefreshToken string `json:"refreshToken"`
+		ExpiresIn    int64  `json:"expiresIn"`
+		TokenType    string `json:"tokenType"`
+		UserID       string `json:"userId"`
+	}
+)
+
 @server (
 	group: oauth
 	middleware: JwtS2s
@@ -113,4 +129,8 @@ service open {
 	@doc "更新 OAuth 配置"
 	@handler UpdateOAuthConfig
 	post /beaver-open/api/open/oauth/v1/oauth_config_update (UpdateOAuthConfigReq) returns (UpdateOAuthConfigRes)
+
+	@doc "用授权码换取用户 Token"
+	@handler ExchangeToken
+	post /beaver-open/api/open/oauth/v1/token_exchange (ExchangeTokenReq) returns (ExchangeTokenRes)
 }

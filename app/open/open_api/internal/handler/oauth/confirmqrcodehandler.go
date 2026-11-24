@@ -22,7 +22,7 @@
 package handler
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/oauth"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -39,7 +39,7 @@ func ConfirmQrCodeHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewConfirmQrCodeLogic(r.Context(), svcCtx)
+		l := oauth.NewConfirmQrCodeLogic(r.Context(), svcCtx)
 		resp, err := l.ConfirmQrCode(&req)
 		response.Response(r, w, resp, err)
 	}

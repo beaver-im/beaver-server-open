@@ -22,7 +22,7 @@
 package handler
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/oauth_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/oauth_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -39,7 +39,7 @@ func GenerateQrCodeHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewGenerateQrCodeLogic(r.Context(), svcCtx)
+		l := oauth_public.NewGenerateQrCodeLogic(r.Context(), svcCtx)
 		resp, err := l.GenerateQrCode(&req)
 		response.Response(r, w, resp, err)
 	}

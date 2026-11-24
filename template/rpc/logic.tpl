@@ -5,7 +5,7 @@ import (
 
 	{{.imports}}
 
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 )
 
 type {{.logicName}} struct {

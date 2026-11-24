@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"beaver/common/response"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/digital"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/common/response"
 	"net/http"
 
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,7 +18,7 @@ func ListDigitalKnowledgeSourceDocHandler(svcCtx *svc.ServiceContext) http.Handl
 			return
 		}
 
-		l := logic.NewListDigitalKnowledgeSourceDocLogic(r.Context(), svcCtx)
+		l := digital.NewListDigitalKnowledgeSourceDocLogic(r.Context(), svcCtx)
 		resp, err := l.ListDigitalKnowledgeSourceDoc(&req)
 		response.Response(r, w, resp, err)
 	}

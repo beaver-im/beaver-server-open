@@ -22,7 +22,7 @@
 package handler
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/auth_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/auth_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -39,7 +39,7 @@ func GetTokenHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewGetTokenLogic(r.Context(), svcCtx)
+		l := auth_public.NewGetTokenLogic(r.Context(), svcCtx)
 		resp, err := l.GetToken(&req)
 		response.Response(r, w, resp, err)
 	}

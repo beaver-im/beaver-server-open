@@ -31,6 +31,12 @@ type AddDigitalToGroupRes struct {
 	DigitalID string `json:"digitalId"`
 }
 
+type AgentConfigDetail struct {
+	Type     int                    `json:"type"`
+	Prompt   map[string]interface{} `json:"prompt,optional"`
+	Workflow map[string]interface{} `json:"workflow,optional"`
+}
+
 type AppInfo struct {
 	OAuthID     string `json:"oauthId"`
 	Name        string `json:"name"`
@@ -424,6 +430,19 @@ type DigitalToolItem struct {
 	Config   string `json:"config,optional"`
 }
 
+type ExchangeTokenReq struct {
+	OauthID string `json:"oauthId"`
+	Code    string `json:"code"`
+}
+
+type ExchangeTokenRes struct {
+	AccessToken  string `json:"accessToken"`
+	RefreshToken string `json:"refreshToken"`
+	ExpiresIn    int64  `json:"expiresIn"`
+	TokenType    string `json:"tokenType"`
+	UserID       string `json:"userId"`
+}
+
 type FilePreviewReq struct {
 	FileKey string `form:"fileKey"`
 }
@@ -495,19 +514,12 @@ type GetDigitalConfigReq struct {
 	DigitalID string `form:"digitalId"`
 }
 
-// AgentConfigDetail 编排详情，与 AI 侧 config_detail 同构，内部键 snake_case 原样透传。
-type AgentConfigDetail struct {
-	Type     int                    `json:"type"`
-	Prompt   map[string]interface{} `json:"prompt,omitempty"`
-	Workflow map[string]interface{} `json:"workflow,omitempty"`
-}
-
 type GetDigitalConfigRes struct {
 	DigitalID      string             `json:"digitalId"`
-	Runtime        string             `json:"runtime"`                 // builtin|external|workflow
-	AgentID        string             `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
-	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`   // 编排详情（从 AI 读）
-	ExternalConfig string             `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
+	Runtime        string             `json:"runtime"`
+	AgentID        string             `json:"agentId"`
+	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`
+	ExternalConfig string             `json:"externalConfig,optional"`
 }
 
 type GetDigitalDetailReq struct {
@@ -641,172 +653,6 @@ type ImportDigitalKnowledgeSourceDocRes struct {
 	Notice   string   `json:"notice,optional"`
 }
 
-type InternalBotItem struct {
-	ID               uint32 `json:"id"`
-	BotID            string `json:"botId"`
-	OwnerID          string `json:"ownerId"`
-	Visibility       string `json:"visibility"`
-	Status           int32  `json:"status"`
-	SignatureEnabled int32  `json:"signatureEnabled"`
-	CreatedAt        int64  `json:"createdAt"`
-}
-
-type InternalBotSecurity struct {
-	KeywordsEnabled    bool     `json:"keywordsEnabled"`
-	Keywords           []string `json:"keywords"`
-	IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
-	IPWhitelist        []string `json:"ipWhitelist"`
-}
-
-type InternalCreateDigitalReq struct {
-	Name        string `json:"name"`
-	Description string `json:"description,optional"`
-	Avatar      string `json:"avatar,optional"`
-	Runtime     string `json:"runtime,optional"` // builtin|external|workflow
-	Visibility  string `json:"visibility,optional"`
-	Source      string `json:"source,optional"` // system|open
-	OwnerID     string `json:"ownerId,optional"`
-	AgentID     string `json:"agentId,optional"` // 所绑 Agent;builtin/workflow 必填
-}
-
-type InternalCreateDigitalRes struct {
-	DigitalID     string `json:"digitalId"`
-	DigitalKey    string `json:"digitalKey,optional"`
-	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
-}
-
-type InternalDigitalItem struct {
-	DigitalID   string `json:"digitalId"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Avatar      string `json:"avatar"`
-	OwnerID     string `json:"ownerId"`
-	AgentID     string `json:"agentId"` // 所绑 Agent,渠道只存引用
-	Runtime     string `json:"runtime"`
-	Visibility  string `json:"visibility"`
-	Status      int32  `json:"status"` // 1启用 2停用
-	Source      string `json:"source"` // system|open
-	CreatedAt   int64  `json:"createdAt"`
-}
-
-type InternalExchangeTokenReq struct {
-	OauthID string `json:"oauthId"`
-	Code    string `json:"code"`
-}
-
-type InternalExchangeTokenRes struct {
-	AccessToken  string `json:"accessToken"`
-	RefreshToken string `json:"refreshToken"`
-	ExpiresIn    int64  `json:"expiresIn"`
-	TokenType    string `json:"tokenType"`
-	UserID       string `json:"userId"`
-}
-
-type InternalGetDigitalByUserIDReq struct {
-	DigitalUserID string `json:"digitalUserId"`
-}
-
-type InternalGetDigitalByUserIDRes struct {
-	Found         bool   `json:"found"`
-	DigitalID     string `json:"digitalId"` // 平台主键（UUID），下游 GetDigitalConfig 按它查
-	DigitalKey    string `json:"digitalKey"`
-	DigitalUserID string `json:"digitalUserId"` // IM 工号（user_id 列）
-	Runtime       string `json:"runtime"`       // builtin|external|workflow
-}
-
-type InternalGetDigitalConfigReq struct {
-	DigitalID string `json:"digitalId"`
-}
-
-type InternalGetDigitalConfigRes struct {
-	DigitalID      string `json:"digitalId"`
-	DigitalUserID  string `json:"digitalUserId"`           // IM 工号；编排层拼历史时据此识别数字伙伴自己发的消息
-	Runtime        string `json:"runtime"`                 // builtin|external|workflow
-	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
-	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
-}
-
-type InternalListBotsReq struct {
-	Page        int32  `json:"page,optional"`
-	PageSize    int32  `json:"pageSize,optional"`
-	Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
-	Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
-	OwnerUserID string `json:"ownerUserId,optional"`
-}
-
-type InternalListBotsRes struct {
-	Total int64             `json:"total"`
-	List  []InternalBotItem `json:"list"`
-}
-
-type InternalListDigitalsReq struct {
-	Source   string `json:"source,optional"` // system|open，空表示全部
-	Status   int32  `json:"status,optional"` // -1全部 1启用 2停用
-	Page     int32  `json:"page,optional"`
-	PageSize int32  `json:"pageSize,optional"`
-}
-
-type InternalListDigitalsRes struct {
-	Total int64                 `json:"total"`
-	List  []InternalDigitalItem `json:"list"`
-}
-
-type InternalListOpenOAuthReq struct {
-	Page        int32  `json:"page,optional"`
-	PageSize    int32  `json:"pageSize,optional"`
-	Keyword     string `json:"keyword,optional"`
-	OwnerUserID string `json:"ownerUserId,optional"`
-	Status      int32  `json:"status,optional"`
-	OauthID     string `json:"oauthId,optional"`
-}
-
-type InternalListOpenOAuthRes struct {
-	Total int64                   `json:"total"`
-	List  []InternalOpenOAuthItem `json:"list"`
-}
-
-type InternalOpenOAuthItem struct {
-	OauthID     string `json:"oauthId"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Icon        string `json:"icon"`
-	OwnerUserID string `json:"ownerUserId"`
-	Status      int32  `json:"status"`
-	CreatedAt   int64  `json:"createdAt"`
-}
-
-type InternalUpdateBotReq struct {
-	BotID            string               `json:"botId"`
-	Visibility       string               `json:"visibility,optional"`
-	SignatureEnabled int32                `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
-	Security         *InternalBotSecurity `json:"security,optional"`
-	Status           int32                `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
-}
-
-type InternalUpdateBotRes struct {
-}
-
-type InternalUpdateDigitalReq struct {
-	DigitalID  string `json:"digitalId"`
-	Name       string `json:"name,optional"`
-	Visibility string `json:"visibility,optional"`
-	Status     int32  `json:"status,optional"`  // 1启用 2停用
-	AgentID    string `json:"agentId,optional"` // 改绑 Agent
-}
-
-type InternalUpdateDigitalRes struct {
-}
-
-type InternalUpdateOpenOAuthReq struct {
-	OauthIDs   []string `json:"oauthIds"`
-	Status     int32    `json:"status"`
-	OperatorID string   `json:"operatorId,optional"`
-}
-
-type InternalUpdateOpenOAuthRes struct {
-	AffectedCount int64 `json:"affectedCount"`
-}
-
 type ListBotReq struct {
 	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	Page     int    `form:"page,default=1"`
@@ -912,6 +758,159 @@ type PasswordLoginRes struct {
 	ExpireIn int64  `json:"expireIn"`
 }
 
+type PlatformAppItem struct {
+	OauthID     string `json:"oauthId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Icon        string `json:"icon"`
+	OwnerUserID string `json:"ownerUserId"`
+	Status      int32  `json:"status"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type PlatformBotItem struct {
+	ID               uint32 `json:"id"`
+	BotID            string `json:"botId"`
+	OwnerID          string `json:"ownerId"`
+	Visibility       string `json:"visibility"`
+	Status           int32  `json:"status"`
+	SignatureEnabled int32  `json:"signatureEnabled"`
+	CreatedAt        int64  `json:"createdAt"`
+}
+
+type PlatformBotSecurity struct {
+	KeywordsEnabled    bool     `json:"keywordsEnabled"`
+	Keywords           []string `json:"keywords"`
+	IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+	IPWhitelist        []string `json:"ipWhitelist"`
+}
+
+type PlatformCreateDigitalReq struct {
+	Name        string `json:"name"`
+	Description string `json:"description,optional"`
+	Avatar      string `json:"avatar,optional"`
+	Runtime     string `json:"runtime,optional"` // builtin|external|workflow
+	Visibility  string `json:"visibility,optional"`
+	Source      string `json:"source,optional"` // system|open
+	OwnerID     string `json:"ownerId,optional"`
+	AgentID     string `json:"agentId,optional"` // 所绑 Agent;builtin/workflow 必填
+}
+
+type PlatformCreateDigitalRes struct {
+	DigitalID     string `json:"digitalId"`
+	DigitalKey    string `json:"digitalKey,optional"`
+	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
+}
+
+type PlatformDigitalItem struct {
+	DigitalID   string `json:"digitalId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Avatar      string `json:"avatar"`
+	OwnerID     string `json:"ownerId"`
+	AgentID     string `json:"agentId"` // 所绑 Agent,渠道只存引用
+	Runtime     string `json:"runtime"`
+	Visibility  string `json:"visibility"`
+	Status      int32  `json:"status"` // 1启用 2停用
+	Source      string `json:"source"` // system|open
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type PlatformGetDigitalByUserIDReq struct {
+	DigitalUserID string `json:"digitalUserId"`
+}
+
+type PlatformGetDigitalByUserIDRes struct {
+	Found         bool   `json:"found"`
+	DigitalID     string `json:"digitalId"` // 平台主键（UUID），下游 GetDigitalConfig 按它查
+	DigitalKey    string `json:"digitalKey"`
+	DigitalUserID string `json:"digitalUserId"` // IM 工号（user_id 列）
+	Runtime       string `json:"runtime"`       // builtin|external|workflow
+}
+
+type PlatformGetDigitalConfigReq struct {
+	DigitalID string `json:"digitalId"`
+}
+
+type PlatformGetDigitalConfigRes struct {
+	DigitalID      string `json:"digitalId"`
+	DigitalUserID  string `json:"digitalUserId"`           // IM 工号；编排层拼历史时据此识别数字伙伴自己发的消息
+	Runtime        string `json:"runtime"`                 // builtin|external|workflow
+	AgentID        string `json:"agentId"`                 // 所绑 Agent.agent_id,external 可为空
+	ExternalConfig string `json:"externalConfig,optional"` // 渠道参数 JSON(非大脑)
+}
+
+type PlatformListAppReq struct {
+	Page        int32  `json:"page,optional"`
+	PageSize    int32  `json:"pageSize,optional"`
+	Keyword     string `json:"keyword,optional"`
+	OwnerUserID string `json:"ownerUserId,optional"`
+	Status      int32  `json:"status,optional"`
+	OauthID     string `json:"oauthId,optional"`
+}
+
+type PlatformListAppRes struct {
+	Total int64             `json:"total"`
+	List  []PlatformAppItem `json:"list"`
+}
+
+type PlatformListBotReq struct {
+	Page        int32  `json:"page,optional"`
+	PageSize    int32  `json:"pageSize,optional"`
+	Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+	Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
+	OwnerUserID string `json:"ownerUserId,optional"`
+}
+
+type PlatformListBotRes struct {
+	Total int64             `json:"total"`
+	List  []PlatformBotItem `json:"list"`
+}
+
+type PlatformListDigitalReq struct {
+	Source   string `json:"source,optional"` // system|open，空表示全部
+	Status   int32  `json:"status,optional"` // -1全部 1启用 2停用
+	Page     int32  `json:"page,optional"`
+	PageSize int32  `json:"pageSize,optional"`
+}
+
+type PlatformListDigitalRes struct {
+	Total int64                 `json:"total"`
+	List  []PlatformDigitalItem `json:"list"`
+}
+
+type PlatformUpdateAppStatusReq struct {
+	OauthIDs   []string `json:"oauthIds"`
+	Status     int32    `json:"status"`
+	OperatorID string   `json:"operatorId,optional"`
+}
+
+type PlatformUpdateAppStatusRes struct {
+	AffectedCount int64 `json:"affectedCount"`
+}
+
+type PlatformUpdateBotReq struct {
+	BotID            string               `json:"botId"`
+	Visibility       string               `json:"visibility,optional"`
+	SignatureEnabled int32                `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
+	Security         *PlatformBotSecurity `json:"security,optional"`
+	Status           int32                `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+}
+
+type PlatformUpdateBotRes struct {
+}
+
+type PlatformUpdateDigitalReq struct {
+	DigitalID  string `json:"digitalId"`
+	Name       string `json:"name,optional"`
+	Visibility string `json:"visibility,optional"`
+	Status     int32  `json:"status,optional"`  // 1启用 2停用
+	AgentID    string `json:"agentId,optional"` // 改绑 Agent
+}
+
+type PlatformUpdateDigitalRes struct {
+}
+
 type RemoveDigitalFromGroupReq struct {
 	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 	GroupID string `json:"groupId"`
@@ -982,11 +981,11 @@ type S2STokenRes struct {
 }
 
 type SaveDigitalConfigReq struct {
-	UserID         string             `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	UserID         string             `header:"Beaver-User-Id"`
 	DigitalID      string             `json:"digitalId"`
-	AgentID        string             `json:"agentId,optional"`        // 改绑 Agent
-	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`   // 编排详情，透传 AI
-	ExternalConfig string             `json:"externalConfig,optional"` // 仅渠道参数 JSON,不写大脑
+	AgentID        string             `json:"agentId,optional"`
+	ConfigDetail   *AgentConfigDetail `json:"configDetail,optional"`
+	ExternalConfig string             `json:"externalConfig,optional"`
 }
 
 type SaveDigitalConfigRes struct {

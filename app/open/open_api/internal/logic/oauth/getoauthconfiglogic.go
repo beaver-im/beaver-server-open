@@ -1,18 +1,36 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
+ *
+ * beaver-server-header-v1
+ */
+
 package oauth
 
 import (
 	"context"
+	"errors"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type GetOAuthConfigLogic struct {
 	ctx    context.Context
@@ -20,17 +38,48 @@ type GetOAuthConfigLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 获取 OAuth 配置
 func NewGetOAuthConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetOAuthConfigLogic {
 	return &GetOAuthConfigLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,
-		logger: beaverlog.New("GetOAuthConfig", ctx),
+		logger: beaverlog.New("get_oauth_config", ctx),
 	}
 }
 
 func (l *GetOAuthConfigLogic) GetOAuthConfig(req *types.GetOAuthConfigReq) (resp *types.GetOAuthConfigRes, err error) {
-	// todo: add your logic here and delete this line
+	var app oauthmodels.OpenOAuth
+	if err := l.svcCtx.DB.Where("oauth_id = ?", req.OAuthID).First(&app).Error; err != nil {
+		return nil, err
+	}
+	if app.OwnerID != req.UserID {
+		return nil, errors.New("无权查看此应用")
+	}
 
-	return
+	resp = &types.GetOAuthConfigRes{}
+	enablePKCE := app.RequirePKCE == 1
+	if app.H5 != nil {
+		resp.H5Config = &types.H5OAuthConfigInfo{
+			Enabled:      app.H5.Enabled,
+			RedirectURIs: app.H5.RedirectURIs,
+			EnablePKCE:   enablePKCE,
+		}
+	}
+	if app.Desktop != nil && app.Desktop.Enabled {
+		// 授权页 URL 由客户端自己拼（客户端才知道自己的域名与路由），服务端只下发协议参数。
+		resp.DesktopConfig = &types.DesktopOAuthConfigInfo{
+			Enabled:      app.Desktop.Enabled,
+			CustomScheme: app.Desktop.CustomScheme,
+		}
+	}
+	if app.Mobile != nil {
+		resp.MobileConfig = &types.MobileOAuthConfigInfo{
+			Enabled:            app.Mobile.Enabled,
+			IOSBundleID:        app.Mobile.IOSBundleID,
+			AndroidPackageName: app.Mobile.AndroidPackageName,
+			UniversalLink:      app.Mobile.UniversalLink,
+			CustomScheme:       app.Mobile.CustomScheme,
+			EnablePKCE:         enablePKCE,
+		}
+	}
+	return resp, nil
 }

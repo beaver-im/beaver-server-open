@@ -1,18 +1,24 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * beaver-server-header-v1
+ */
+
 package digital
 
 import (
 	"context"
+	"errors"
+
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type DeleteDigitalKnowledgeSourceLogic struct {
 	ctx    context.Context
@@ -20,17 +26,24 @@ type DeleteDigitalKnowledgeSourceLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 删除知识源
 func NewDeleteDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteDigitalKnowledgeSourceLogic {
-	return &DeleteDigitalKnowledgeSourceLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("DeleteDigitalKnowledgeSource", ctx),
-	}
+	return &DeleteDigitalKnowledgeSourceLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("delete_digital_knowledge_source", ctx)}
 }
 
+// DeleteDigitalKnowledgeSource 只删知识源这一行和它派生的运行时引用，
+// 知识源自己的索引集合本体（以及里面的在线文档引用）由平台侧保管，这里不级联删除，
+// 避免误删与其它引用共享的集合。
 func (l *DeleteDigitalKnowledgeSourceLogic) DeleteDigitalKnowledgeSource(req *types.DeleteDigitalKnowledgeSourceReq) (resp *types.DeleteDigitalKnowledgeSourceRes, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if req.UserID == "" {
+		return nil, errors.New("未登录")
+	}
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	if err != nil {
+		return nil, err
+	}
+	if err := l.svcCtx.DB.Delete(row).Error; err != nil {
+		l.logger.Error(model.LogMsg{Text: "删除知识源失败", Data: map[string]interface{}{"err": err.Error()}})
+		return nil, errors.New("删除知识源失败")
+	}
+	return &types.DeleteDigitalKnowledgeSourceRes{}, nil
 }

@@ -127,6 +127,48 @@ type (
 	SetBotViewersRes {}
 )
 
+// ---------- 平台侧群通知机器人（跨主体查询/改状态，供核心服务与运营后台调用）----------
+
+type (
+	PlatformBotSecurity {
+		KeywordsEnabled    bool     `json:"keywordsEnabled"`
+		Keywords           []string `json:"keywords"`
+		IPWhitelistEnabled bool     `json:"ipWhitelistEnabled"`
+		IPWhitelist        []string `json:"ipWhitelist"`
+	}
+	PlatformBotItem {
+		ID               uint32 `json:"id"`
+		BotID            string `json:"botId"`
+		OwnerID          string `json:"ownerId"`
+		Visibility       string `json:"visibility"`
+		Status           int32  `json:"status"`
+		SignatureEnabled int32  `json:"signatureEnabled"`
+		CreatedAt        int64  `json:"createdAt"`
+	}
+	PlatformListBotReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"` // BotID 模糊匹配
+		Status      int32  `json:"status,optional"`  // -1 全部 0 禁用 1 启用
+		OwnerUserID string `json:"ownerUserId,optional"`
+	}
+	PlatformListBotRes {
+		Total int64             `json:"total"`
+		List  []PlatformBotItem `json:"list"`
+	}
+)
+
+type (
+	PlatformUpdateBotReq {
+		BotID            string               `json:"botId"`
+		Visibility       string               `json:"visibility,optional"`
+		SignatureEnabled int32                `json:"signatureEnabled,optional"` // -1 表示不改；0/1 设置
+		Security         *PlatformBotSecurity `json:"security,optional"`
+		Status           int32                `json:"status,optional"` // -1 表示不改；0 禁用 1 启用
+	}
+	PlatformUpdateBotRes {}
+)
+
 @server (
 	group: bot
 	middleware: JwtS2s
@@ -171,4 +213,14 @@ service open {
 	@doc "设置机器人可见用户（partial）"
 	@handler SetBotViewers
 	post /beaver-open/api/open/bot/v1/bot_set_viewers (SetBotViewersReq) returns (SetBotViewersRes)
+
+	// ---------- 平台侧 ----------
+
+	@doc "平台侧：机器人列表（跨主体）"
+	@handler PlatformListBot
+	post /beaver-open/api/open/bot/v1/bot_platform_list (PlatformListBotReq) returns (PlatformListBotRes)
+
+	@doc "平台侧：更新机器人状态/签名/安全配置"
+	@handler PlatformUpdateBot
+	post /beaver-open/api/open/bot/v1/bot_platform_update (PlatformUpdateBotReq) returns (PlatformUpdateBotRes)
 }

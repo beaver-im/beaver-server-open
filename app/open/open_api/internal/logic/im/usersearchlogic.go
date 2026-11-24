@@ -6,13 +6,12 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 
-	"github.com/zeromicro/go-zero/core/logx"
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
-	beaverlog "beaver/utils/beaverlog"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type UserSearchLogic struct {
 	ctx    context.Context
@@ -30,7 +29,31 @@ func NewUserSearchLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UserSe
 }
 
 func (l *UserSearchLogic) UserSearch(req *types.UserSearchReq) (resp *types.UserSearchRes, err error) {
-	// todo: add your logic here and delete this line
+	// type 与前端一致：userId / email（account_rpc 也支持 phone）。
+	searchType := req.Type
+	if searchType == "" {
+		searchType = "email"
+	}
 
-	return
+	res, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
+		Keyword: req.Keyword,
+		Type:    searchType,
+	})
+	if err != nil {
+		l.logger.Error(model.LogMsg{Text: "Portal 搜索用户失败", Data: map[string]interface{}{"keyword": req.Keyword, "type": searchType, "err": err.Error()}})
+		return nil, err
+	}
+	if res == nil || res.UserInfo == nil {
+		// 未找到用户：返回空对象，前端按空结果提示。
+		return &types.UserSearchRes{}, nil
+	}
+
+	u := res.UserInfo
+	return &types.UserSearchRes{
+		UserId:   u.UserID,
+		NickName: u.NickName,
+		Avatar:   u.Avatar,
+		Email:    u.Email,
+		Abstract: u.Abstract,
+	}, nil
 }

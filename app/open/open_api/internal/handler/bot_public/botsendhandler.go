@@ -22,7 +22,7 @@
 package bot_public
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/bot_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/bot_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -41,7 +41,7 @@ func BotSendHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewBotSendLogic(r.Context(), svcCtx)
+		l := bot_public.NewBotSendLogic(r.Context(), svcCtx)
 		resp, err := l.BotSend(&req, botSendClientIP(r))
 		response.Response(r, w, resp, err)
 	}

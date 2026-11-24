@@ -1,7 +1,7 @@
 package handler
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/secret_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/secret_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -18,7 +18,7 @@ func GetTokenByCodeHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewGetTokenByCodeLogic(r.Context(), svcCtx)
+		l := secret_public.NewGetTokenByCodeLogic(r.Context(), svcCtx)
 		resp, err := l.GetTokenByCode(&req)
 		response.Response(r, w, resp, err)
 	}

@@ -1,18 +1,25 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * beaver-server-header-v1
+ */
+
 package bot
 
 import (
 	"context"
+	"errors"
+
+	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
+
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type ListBotLogic struct {
 	ctx    context.Context
@@ -20,17 +27,39 @@ type ListBotLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 机器人列表
 func NewListBotLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListBotLogic {
-	return &ListBotLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("ListBot", ctx),
-	}
+	return &ListBotLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("portal_list_bot", ctx)}
 }
 
-func (l *ListBotLogic) ListBot(req *types.ListBotReq) (resp *types.ListBotRes, err error) {
-	// todo: add your logic here and delete this line
+func (l *ListBotLogic) ListBot(req *types.ListBotReq) (*types.ListBotRes, error) {
+	if req.UserID == "" {
+		return nil, errors.New("未登录")
+	}
+	page := req.Page
+	if page <= 0 {
+		page = 1
+	}
+	pageSize := req.PageSize
+	if pageSize <= 0 {
+		pageSize = 10
+	}
 
-	return
+	query := l.svcCtx.DB.Model(&botmodels.OpenBot{}).Where("owner_id = ?", req.UserID)
+
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		return nil, errors.New("查询失败")
+	}
+
+	var rows []botmodels.OpenBot
+	offset := (page - 1) * pageSize
+	if err := query.Order("created_at DESC").Offset(offset).Limit(pageSize).Find(&rows).Error; err != nil {
+		return nil, errors.New("查询失败")
+	}
+
+	list := make([]types.BotInfo, 0, len(rows))
+	for i := range rows {
+		list = append(list, fillBotInfo(l.svcCtx, &rows[i]))
+	}
+	return &types.ListBotRes{Total: total, List: list}, nil
 }

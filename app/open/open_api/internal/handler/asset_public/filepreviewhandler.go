@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"beaver/common/response"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/asset_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/common/response"
 	"net/http"
 
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,8 +18,9 @@ func FilePreviewHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewFilePreviewLogic(r.Context(), svcCtx)
-		resp, err := l.FilePreview(&req)
-		response.Response(r, w, resp, err)
+		l := asset_public.NewFilePreviewLogic(r.Context(), svcCtx)
+		if _, err := l.FilePreview(&req, w, r); err != nil {
+			response.Response(r, w, nil, err)
+		}
 	}
 }

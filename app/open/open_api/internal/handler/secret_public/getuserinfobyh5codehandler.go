@@ -1,7 +1,7 @@
 package handler
 
 import (
-	logic "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/secret_public"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/secret_public"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -18,7 +18,7 @@ func GetUserInfoByH5CodeHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewGetUserInfoByH5CodeLogic(r.Context(), svcCtx)
+		l := secret_public.NewGetUserInfoByH5CodeLogic(r.Context(), svcCtx)
 		resp, err := l.GetUserInfoByH5Code(&req)
 		response.Response(r, w, resp, err)
 	}

@@ -1,18 +1,36 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
+ *
+ * beaver-server-header-v1
+ */
+
 package agent
 
 import (
 	"context"
 
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
+	server "github.com/beaver-im/beaver-server-open/remote/server"
+	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type GetDigitalInfoLogic struct {
 	ctx    context.Context
@@ -20,17 +38,29 @@ type GetDigitalInfoLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 获取 Digital 自身信息
 func NewGetDigitalInfoLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDigitalInfoLogic {
-	return &GetDigitalInfoLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("GetDigitalInfo", ctx),
-	}
+	return &GetDigitalInfoLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("get_digital_info", ctx)}
 }
 
 func (l *GetDigitalInfoLogic) GetDigitalInfo(req *types.GetDigitalInfoReq) (resp *types.GetDigitalInfoRes, err error) {
-	// todo: add your logic here and delete this line
+	// 身份来自 JwtS2s 验签后的票据（styp=digital，sub=DigitalID），不再二次查 token 表。
+	partner, err := resolveVerifiedDigital(l.ctx, l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	resp = &types.GetDigitalInfoRes{
+		DigitalID:  partner.DigitalID,
+		DigitalKey: partner.DigitalKey,
+	}
+	// 展示信息优先读本地（创建时无 IM 用户）；已申请工号则从 IM 侧取权威值。
+	resp.DigitalName = partner.Name
+	resp.Avatar = partner.Avatar
+	if partner.UserID != "" {
+		if userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
+			resp.DigitalName = userRes.UserInfo.NickName
+			resp.Avatar = userRes.UserInfo.Avatar
+		}
+	}
+	return resp, nil
 }

@@ -104,6 +104,43 @@ type (
 	UpdateAppScopesRes {}
 )
 
+// ---------- 平台侧应用（跨主体查询/批量改状态，供核心服务与运营后台调用）----------
+
+type (
+	PlatformAppItem {
+		OauthID     string `json:"oauthId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Icon        string `json:"icon"`
+		OwnerUserID string `json:"ownerUserId"`
+		Status      int32  `json:"status"`
+		CreatedAt   int64  `json:"createdAt"`
+	}
+	PlatformListAppReq {
+		Page        int32  `json:"page,optional"`
+		PageSize    int32  `json:"pageSize,optional"`
+		Keyword     string `json:"keyword,optional"`
+		OwnerUserID string `json:"ownerUserId,optional"`
+		Status      int32  `json:"status,optional"`
+		OauthID     string `json:"oauthId,optional"`
+	}
+	PlatformListAppRes {
+		Total int64             `json:"total"`
+		List  []PlatformAppItem `json:"list"`
+	}
+)
+
+type (
+	PlatformUpdateAppStatusReq {
+		OauthIDs   []string `json:"oauthIds"`
+		Status     int32    `json:"status"`
+		OperatorID string   `json:"operatorId,optional"`
+	}
+	PlatformUpdateAppStatusRes {
+		AffectedCount int64 `json:"affectedCount"`
+	}
+)
+
 @server (
 	group: auth
 	middleware: JwtS2s
@@ -140,4 +177,14 @@ service open {
 	@doc "更新应用权限"
 	@handler UpdateAppScopes
 	post /beaver-open/api/open/auth/v1/app_update_scopes (UpdateAppScopesReq) returns (UpdateAppScopesRes)
+
+	// ---------- 平台侧 ----------
+
+	@doc "平台侧：应用列表（跨主体）"
+	@handler PlatformListApp
+	post /beaver-open/api/open/auth/v1/app_platform_list (PlatformListAppReq) returns (PlatformListAppRes)
+
+	@doc "平台侧：批量更新应用状态"
+	@handler PlatformUpdateAppStatus
+	post /beaver-open/api/open/auth/v1/app_platform_status_update (PlatformUpdateAppStatusReq) returns (PlatformUpdateAppStatusRes)
 }

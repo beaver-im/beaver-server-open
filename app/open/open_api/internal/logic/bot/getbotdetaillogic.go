@@ -1,18 +1,23 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * beaver-server-header-v1
+ */
+
 package bot
 
 import (
 	"context"
+	"errors"
+
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type GetBotDetailLogic struct {
 	ctx    context.Context
@@ -20,17 +25,18 @@ type GetBotDetailLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 机器人详情
 func NewGetBotDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetBotDetailLogic {
-	return &GetBotDetailLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("GetBotDetail", ctx),
-	}
+	return &GetBotDetailLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("portal_bot_detail", ctx)}
 }
 
-func (l *GetBotDetailLogic) GetBotDetail(req *types.GetBotDetailReq) (resp *types.GetBotDetailRes, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+func (l *GetBotDetailLogic) GetBotDetail(req *types.GetBotDetailReq) (*types.GetBotDetailRes, error) {
+	if req.UserID == "" {
+		return nil, errors.New("未登录")
+	}
+	row, err := loadOwnedBot(l.svcCtx.DB, req.UserID, req.BotID)
+	if err != nil {
+		return nil, err
+	}
+	info := fillBotInfo(l.svcCtx, row)
+	return &types.GetBotDetailRes{Bot: info}, nil
 }

@@ -1,18 +1,29 @@
+/*
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-server
+ * https://github.com/wsrh8888/beaver-server
+ *
+ * beaver-server-header-v1
+ */
+
 package digital
 
 import (
 	"context"
+	"errors"
+	"strings"
+
+	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
+	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+
+	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
+	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
-
-	beaverlog "beaver/utils/beaverlog"
+	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
 )
-
-// goctl 会把 logx 写进 imports，占位避免未使用导入。
-var _ = logx.WithContext
 
 type RetrieveDigitalKnowledgeSourceLogic struct {
 	ctx    context.Context
@@ -20,17 +31,58 @@ type RetrieveDigitalKnowledgeSourceLogic struct {
 	logger *beaverlog.Logger
 }
 
-// 知识源召回测试
 func NewRetrieveDigitalKnowledgeSourceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RetrieveDigitalKnowledgeSourceLogic {
-	return &RetrieveDigitalKnowledgeSourceLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		logger: beaverlog.New("RetrieveDigitalKnowledgeSource", ctx),
-	}
+	return &RetrieveDigitalKnowledgeSourceLogic{ctx: ctx, svcCtx: svcCtx, logger: beaverlog.New("retrieve_digital_knowledge_source", ctx)}
 }
 
+// RetrieveDigitalKnowledgeSource 对该知识源索引集合做一次召回测试。
+// 用户添加的在线文档引用都挂在这个集合上，检索口径与运行时一致。
 func (l *RetrieveDigitalKnowledgeSourceLogic) RetrieveDigitalKnowledgeSource(req *types.RetrieveDigitalKnowledgeSourceReq) (resp *types.RetrieveDigitalKnowledgeSourceRes, err error) {
-	// todo: add your logic here and delete this line
+	if req.UserID == "" {
+		return nil, errors.New("未登录")
+	}
+	row, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID)
+	if err != nil {
+		return nil, err
+	}
+	collectionID := sourceCollectionID(row.KnowledgeIDs)
+	if collectionID == "" {
+		return &types.RetrieveDigitalKnowledgeSourceRes{Hits: []types.DigitalKnowledgeSourceHit{}, Notice: "请先为这个知识源添加在线文档"}, nil
+	}
+	query := strings.TrimSpace(req.Query)
+	if query == "" {
+		return &types.RetrieveDigitalKnowledgeSourceRes{Hits: []types.DigitalKnowledgeSourceHit{}, Notice: "请输入测试问题"}, nil
+	}
+	topK := req.TopK
+	if topK <= 0 {
+		topK = row.RetrievalTopK
+	}
+	if topK <= 0 || topK > knowledgemodels.MaxKnowledgeSourceTopK {
+		topK = knowledgemodels.DefaultKnowledgeSourceTopK
+	}
 
-	return
+	res, rpcErr := ai.RetrieveCollectionApi(l.ctx, nil, &aitype.RetrieveCollectionReq{
+		CollectionId: collectionID,
+		Query:        query,
+		TopK:         int32(topK),
+	})
+	if rpcErr != nil {
+		l.logger.Error(model.LogMsg{Text: "知识源召回测试失败", Data: map[string]interface{}{"err": rpcErr.Error(), "collectionId": collectionID}})
+		return nil, errors.New("召回测试失败")
+	}
+	hits := make([]types.DigitalKnowledgeSourceHit, 0, len(res.Hits))
+	for _, hit := range res.Hits {
+		hits = append(hits, types.DigitalKnowledgeSourceHit{
+			DocumentID: hit.DocumentId,
+			Title:      hit.Title,
+			ChunkIndex: int(hit.ChunkIndex),
+			Content:    hit.Content,
+			Score:      hit.Score,
+		})
+	}
+	notice := res.Notice
+	if len(hits) == 0 && notice == "" {
+		notice = "未召回相关内容"
+	}
+	return &types.RetrieveDigitalKnowledgeSourceRes{Hits: hits, Notice: notice}, nil
 }

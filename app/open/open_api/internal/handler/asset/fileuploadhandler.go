@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"beaver/common/response"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/asset"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
+	"github.com/beaver-im/beaver-server-open/common/response"
 	"net/http"
 
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,8 +18,9 @@ func FileUploadHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := logic.NewFileUploadLogic(r.Context(), svcCtx)
-		resp, err := l.FileUpload(&req)
-		response.Response(r, w, resp, err)
+		l := asset.NewFileUploadLogic(r.Context(), svcCtx)
+		if _, err := l.FileUpload(&req, w, r); err != nil {
+			response.Response(r, w, nil, err)
+		}
 	}
 }

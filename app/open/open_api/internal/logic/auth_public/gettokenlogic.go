@@ -15,6 +15,8 @@ import (
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
 
+	"github.com/beaver-im/beaver-server-open/commonconfig"
+
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 	"github.com/beaver-im/beaver-server-open/utils/s2s"
