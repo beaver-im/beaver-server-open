@@ -61,22 +61,32 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	if len(c.S2S.Clients) == 0 {
 		panic("open_api S2S.Clients 未配置")
 	}
-	if c.RemoteProxy.Beaver.BaseURL == "" {
-		panic("open_api RemoteProxy.Beaver.BaseURL 未配置（A 主体 gateway_api 唯一入口）")
+	// 出站直连 A 主体各域 api，不过网关：用到的域地址缺一不可（换票也走 account 域）。
+	beaverAddrs := []struct{ name, addr string }{
+		{"Account", c.RemoteProxy.Beaver.Account},
+		{"Relation", c.RemoteProxy.Beaver.Relation},
+		{"Message", c.RemoteProxy.Beaver.Message},
+		{"Asset", c.RemoteProxy.Beaver.Asset},
+		{"Notification", c.RemoteProxy.Beaver.Notification},
+	}
+	for _, it := range beaverAddrs {
+		if it.addr == "" {
+			panic("open_api RemoteProxy.Beaver." + it.name + " 未配置（A 主体该域 api 的内网直连地址）")
+		}
 	}
 
-	// 出站 S2S：Load 灌域名，各 remote 包 Init 只灌凭据。
+	// 出站 S2S：Load 灌各域地址，各 remote 包 Init 只灌凭据。
 	commonconfig.Load(c.RemoteProxy)
 	server.Init(c.RemoteProxy.Beaver.ClientID, c.RemoteProxy.Beaver.ClientSecret)
 	aicli.Init(c.RemoteProxy.Ai.ClientID, c.RemoteProxy.Ai.ClientSecret)
 	doccli.Init(c.RemoteProxy.Doc.ClientID, c.RemoteProxy.Doc.ClientSecret)
 
 	return &ServiceContext{
-		Config:          c,
-		DB:              mysqlDb,
-		Redis:           client,
-		OAuth:           oauthmiddle.NewQrcode(mysqlDb),
-		RocketMQ:        mqClient,
-		JwtS2s:          middleware.NewJwtS2sMiddleware(c).Handle,
+		Config:   c,
+		DB:       mysqlDb,
+		Redis:    client,
+		OAuth:    oauthmiddle.NewQrcode(mysqlDb),
+		RocketMQ: mqClient,
+		JwtS2s:   middleware.NewJwtS2sMiddleware(c).Handle,
 	}
 }

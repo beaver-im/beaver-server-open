@@ -43,7 +43,7 @@ import (
 var client *Client
 
 // Init 装配出站凭据（RemoteProxy.Beaver 里本团队的一套 client_credentials）。
-// 只在该服务装配依赖时调用一次；对端域名由 commonconfig.Load 从 RemoteProxy.Beaver 灌进 BeaverUrl。
+// 只在该服务装配依赖时调用一次；各域地址由 commonconfig.Load 从 RemoteProxy.Beaver 灌进 BeaverXxxUrl（内网直连，不过网关）。
 func Init(clientID, clientSecret string) {
 	client = &Client{clientID: clientID, clientSecret: clientSecret}
 }

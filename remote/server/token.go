@@ -33,9 +33,9 @@ import (
 
 // GetToken 用 client_credentials 换一次出站机器票，返回 access_token 与有效期（秒，0 表示对端没给）。
 //
-// auth 秘钥签发走 Beaver 网关六段路由 POST /beaver/api/account/auth_public/v1/issue（account_api 声明），
-// 拿到的票受众是 core:api —— A 主体六个业务面（account/message/relation/asset/
-// notification/platform）共用，换一次打全部，所以票缓存挂在 remote/server 的 Client 上即可。
+// 签发直连 account 域 api：POST /beaver/api/account/auth_public/v1/issue（auth_public 是公开面，
+// 换票本身不需要票）。拿到的票受众是 core:api —— A 主体六个业务面（account/message/relation/
+// asset/notification/platform）共用，换一次打全部，所以票缓存挂在 remote/server 的 Client 上即可。
 func GetTokenApi(ctx context.Context, clientID, clientSecret string) (string, int, error) {
 	body := map[string]string{
 		"grant_type":    commonconfig.AuthClientCredentials,
@@ -43,7 +43,7 @@ func GetTokenApi(ctx context.Context, clientID, clientSecret string) (string, in
 		"client_secret": clientSecret,
 	}
 
-	out, err := ajax.Post[remotetype.TokenResponse](ctx, commonconfig.BeaverUrl, "/beaver/api/account/auth_public/v1/issue", nil, body)
+	out, err := ajax.Post[remotetype.TokenResponse](ctx, commonconfig.BeaverAccountUrl, "/beaver/api/account/auth_public/v1/issue", nil, body)
 	if err != nil {
 		return "", 0, fmt.Errorf("秘钥签发失败: %w", err)
 	}

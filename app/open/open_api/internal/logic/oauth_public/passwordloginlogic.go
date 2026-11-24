@@ -74,47 +74,36 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		return nil, fmt.Errorf("应用未启用")
 	}
 
-	userRes, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
-		Keyword: req.Account,
-		Type:    "email",
+	// 账号解析 + 密码校验由主站一次完成：调用方的 account 可能是邮箱/手机号/userId，
+	// 「账号不存在」与「密码错误」在主站内部归一成 valid=false，这里不需要也不该先查用户。
+	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
+		Account:  req.Account,
+		Password: req.Password,
 	})
 	if err != nil {
-		userRes, err = server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
-			Keyword: req.Account,
-			Type:    "userId",
+		l.logger.Error(model.LogMsg{
+			Text: "账号密码校验调用失败",
+			Data: map[string]any{"oauthId": req.OAuthID, "account": req.Account, "err": err.Error()},
 		})
+		return nil, fmt.Errorf("服务内部异常")
 	}
-	if err != nil {
+	if !verifyRes.Valid || verifyRes.UserID == "" {
 		l.logger.Warn(model.LogMsg{
-			Text: "账号不存在",
+			Text: "账号或密码错误",
 			Data: map[string]any{"oauthId": req.OAuthID, "account": req.Account},
 		})
 		return nil, errors.New("账号或密码错误")
 	}
 
-	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
-		UserID:   userRes.UserInfo.UserID,
-		Password: req.Password,
-	})
-	if err != nil || !verifyRes.Valid {
-		l.logger.Warn(model.LogMsg{
-			Text: "密码校验失败",
-			Data: map[string]any{
-				"oauthId": req.OAuthID,
-				"account": req.Account,
-				"userId":  userRes.UserInfo.UserID,
-			},
-		})
-		return nil, errors.New("账号或密码错误")
-	}
+	userID := verifyRes.UserID
 
-	code, expireIn, err := createOAuthCode(l.svcCtx.DB, req.OAuthID, userRes.UserInfo.UserID, "password", "")
+	code, expireIn, err := createOAuthCode(l.svcCtx.DB, req.OAuthID, userID, "password", "")
 	if err != nil {
 		l.logger.Error(model.LogMsg{
 			Text: "生成授权码失败",
 			Data: map[string]any{
 				"oauthId": req.OAuthID,
-				"userId":  userRes.UserInfo.UserID,
+				"userId":  userID,
 				"err":     err.Error(),
 			},
 		})
@@ -126,7 +115,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 		Data: map[string]any{
 			"oauthId": req.OAuthID,
 			"account": req.Account,
-			"userId":  userRes.UserInfo.UserID,
+			"userId":  userID,
 		},
 	})
 

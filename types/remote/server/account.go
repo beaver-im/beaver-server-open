@@ -164,13 +164,20 @@ type (
 )
 
 // VerifyPasswordApi VerifyPassword 接口的 Req + Res。
+//
+// 二选一传参：UserID（已知用户，只验密码）或 Account + Type（账号 + 密码，
+// 由主站解析账号并返回 UserID）。Res.UserID 仅在 Valid 时有值。
 type (
 	VerifyPasswordReq struct {
 		UserID   string `json:"userId,omitempty"`
+		Account  string `json:"account,omitempty"`
+		Type     string `json:"type,omitempty"`
 		Password string `json:"password,omitempty"`
 	}
 
 	VerifyPasswordRes struct {
-		Valid bool `json:"valid,omitempty"`
+		Valid    bool   `json:"valid,omitempty"`
+		UserID   string `json:"userId,omitempty"`
+		NickName string `json:"nickName,omitempty"`
 	}
 )

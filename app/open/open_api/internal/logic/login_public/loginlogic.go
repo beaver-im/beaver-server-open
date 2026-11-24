@@ -52,27 +52,17 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 }
 
 func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error) {
-	userRes, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
-		Keyword: req.Username,
-		Type:    "phone",
-	})
-	if err != nil {
-		userRes, err = server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
-			Keyword: req.Username,
-			Type:    "email",
-		})
-	}
-	if err != nil {
-		l.logger.Error(model.LogMsg{Text: "用户不存在", Data: map[string]interface{}{"username": req.Username, "err": err}})
-		return nil, errors.New("用户名或密码错误")
-	}
-
+	// 账号解析（手机号/邮箱/userId）+ 密码校验由主站一次完成，不在本地拼「先查用户再验密码」。
 	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
-		UserID:   userRes.UserInfo.UserID,
+		Account:  req.Username,
 		Password: req.Password,
 	})
-	if err != nil || !verifyRes.Valid {
-		l.logger.Error(model.LogMsg{Text: "密码错误", Data: map[string]interface{}{"user_id": userRes.UserInfo.UserID}})
+	if err != nil {
+		l.logger.Error(model.LogMsg{Text: "账号密码校验调用失败", Data: map[string]interface{}{"username": req.Username, "err": err.Error()}})
+		return nil, errors.New("服务内部异常")
+	}
+	if !verifyRes.Valid || verifyRes.UserID == "" {
+		l.logger.Warn(model.LogMsg{Text: "用户名或密码错误", Data: map[string]interface{}{"username": req.Username}})
 		return nil, errors.New("用户名或密码错误")
 	}
 
@@ -83,8 +73,8 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 	}
 
 	token, err := jwts.GenToken(jwts.JwtPayLoad{
-		UserID:   userRes.UserInfo.UserID,
-		NickName: userRes.UserInfo.NickName,
+		UserID:   verifyRes.UserID,
+		NickName: verifyRes.NickName,
 	}, secretKey, int(expireHours), jwts.AudienceDeveloper)
 	if err != nil {
 		l.logger.Error(model.LogMsg{Text: "生成 token 失败", Data: map[string]interface{}{"err": err.Error()}})
@@ -93,12 +83,12 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 
 	expireAt := time.Now().Add(time.Duration(expireHours) * time.Hour).UnixMilli()
 
-	l.logger.Info(model.LogMsg{Text: "开放平台登录成功", Data: map[string]interface{}{"user_id": userRes.UserInfo.UserID, "nick_name": userRes.UserInfo.NickName}})
+	l.logger.Info(model.LogMsg{Text: "开放平台登录成功", Data: map[string]interface{}{"user_id": verifyRes.UserID, "nick_name": verifyRes.NickName}})
 
 	return &types.LoginRes{
 		Token:    token,
-		UserID:   userRes.UserInfo.UserID,
-		NickName: userRes.UserInfo.NickName,
+		UserID:   verifyRes.UserID,
+		NickName: verifyRes.NickName,
 		ExpireAt: expireAt,
 	}, nil
 }
