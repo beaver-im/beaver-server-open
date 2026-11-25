@@ -54,14 +54,12 @@ func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenRe
 	var (
 		subjectType string
 		subjectID   string
-		scopes      []string
 	)
 
 	// 1) 内部服务：S2S.Clients 注册表（clientId 精确匹配 + 常量时间口令比对）。
-	if s, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret); ok {
+	if s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret) {
 		subjectType = s2s.SubjectTypeService
 		subjectID = req.ClientID
-		scopes = s
 	} else {
 		// 2) 数字伙伴：dig_xxx + 密钥查 open_digital，仅 external runtime 且已发布。
 		var partner digitalmodels.OpenDigital
@@ -90,7 +88,6 @@ func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenRe
 		SubjectType: subjectType,
 		SubjectID:   subjectID,
 		Audience:    s2s.AudienceOpen,
-		Scopes:      scopes,
 		TTL:         ttl,
 	})
 	if err != nil {

@@ -15,7 +15,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	jwtlib "github.com/golang-jwt/jwt/v4"
@@ -38,9 +37,8 @@ const (
 
 // Claims 是 access token 的载荷。
 type Claims struct {
-	ClientID    string `json:"cid"`             // 调用方 client_id
-	SubjectType string `json:"styp"`            // 主体类型：digital / service
-	Scope       string `json:"scope,omitempty"` // 空格分隔的授权域
+	ClientID    string `json:"cid"`  // 调用方 client_id
+	SubjectType string `json:"styp"` // 主体类型：digital / service
 	jwtlib.StandardClaims
 }
 
@@ -52,7 +50,6 @@ type IssueArgs struct {
 	SubjectType string
 	SubjectID   string
 	Audience    string
-	Scopes      []string
 	TTL         time.Duration
 }
 
@@ -71,7 +68,6 @@ func IssueToken(a IssueArgs) (string, error) {
 	claims := Claims{
 		ClientID:    a.ClientID,
 		SubjectType: a.SubjectType,
-		Scope:       strings.Join(a.Scopes, " "),
 		StandardClaims: jwtlib.StandardClaims{
 			Issuer:    a.Issuer,
 			Subject:   a.SubjectID,
@@ -89,7 +85,6 @@ type Verified struct {
 	ClientID    string
 	SubjectType string
 	SubjectID   string
-	Scopes      []string
 	Issuer      string
 }
 
@@ -121,7 +116,6 @@ func VerifyToken(secret, aud, raw string) (*Verified, error) {
 		ClientID:    c.ClientID,
 		SubjectType: c.SubjectType,
 		SubjectID:   c.Subject,
-		Scopes:      strings.Fields(c.Scope),
 		Issuer:      c.Issuer,
 	}, nil
 }
@@ -156,26 +150,23 @@ func VerifiedFromContext(ctx context.Context) *Verified {
 }
 
 // ClientEntry 入站注册表里的一个服务调用方条目。
+// 注册表的 key 就是调用方 client_id（= 其 yaml 的 Name），条目不重复记身份；
+// 条目即授权：存在即可用，删除条目即下线该调用方，不设开关位。
 type ClientEntry struct {
-	ClientID     string
 	ClientSecret string
-	Scopes       []string
-	Enabled      bool
 }
 
-// AuthenticateClient 校验 client_credentials：按 ClientID 找到条目、Enabled 为真、
-// client_secret 常量时间比对一致。fail-closed：空值一律拒绝。
-func AuthenticateClient(clients map[string]ClientEntry, clientID, clientSecret string) ([]string, bool) {
+// AuthenticateClient 校验 client_credentials：以 clientID 查注册表、client_secret
+// 常量时间比对一致。fail-closed：空值一律拒绝。
+func AuthenticateClient(clients map[string]ClientEntry, clientID, clientSecret string) bool {
 	if clientID == "" || clientSecret == "" {
-		return nil, false
+		return false
 	}
-	for _, c := range clients {
-		if c.ClientID != clientID || !c.Enabled || c.ClientSecret == "" {
-			continue
-		}
-		return c.Scopes, subtle.ConstantTimeCompare([]byte(clientSecret), []byte(c.ClientSecret)) == 1
+	c, ok := clients[clientID]
+	if !ok || c.ClientSecret == "" {
+		return false
 	}
-	return nil, false
+	return subtle.ConstantTimeCompare([]byte(clientSecret), []byte(c.ClientSecret)) == 1
 }
 
 func randomHex(n int) string {

@@ -26,8 +26,8 @@
 // 网关只服务外部客户端（用户票），内网绕一圈只会多一跳并引入网关侧配置耦合。
 // 其它团队作为并列 peer 各登记一个入口。
 //
-// 业务能力只有一套正常 /api/... 契约；一个调用方团队一套 ClientID/ClientSecret，
-// 变的只是地址与路径，而不是身份。
+// 业务能力只有一套正常 /api/... 契约；出站身份一律取本服务名（c.Name），
+// yaml 只配地址与凭据，身份不在配置里重复声明。
 //
 // 只存原值：不去空白、不削末尾斜杠，拼地址的规则由调用方自己保证（多一个斜杠就是 404）。
 package commonconfig
@@ -44,7 +44,6 @@ const (
 type Endpoint struct {
 	BaseURL      string `json:",optional"`
 	Auth         string `json:",optional"`
-	ClientID     string `json:",optional"`
 	ClientSecret string `json:",optional"`
 }
 
@@ -54,7 +53,6 @@ type Endpoint struct {
 // message=20300、asset=20600、notification=21000、platform=21600），所以分域登记地址；
 // 凭据只有一套，换一次票（受众 core:api）即可打全部域。
 type BeaverProxy struct {
-	ClientID     string `json:",optional"`
 	ClientSecret string `json:",optional"`
 
 	// Account 账号/认证域 api，也是机器票的签发方（auth_public/v1/issue）。

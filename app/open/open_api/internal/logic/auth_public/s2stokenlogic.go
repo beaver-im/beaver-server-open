@@ -30,8 +30,7 @@ func NewS2STokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *S2SToken
 // 票据 styp=service、sub=clientId，与数字伙伴票同一种 JWT、同一受众（open:api），下游统一验签取身份。
 // 数字伙伴（open_digital 表里的凭据）走 GetToken，两个端点不复用，避免主体串味。
 func (l *S2STokenLogic) S2SToken(req *types.S2STokenReq) (resp *types.S2STokenRes, err error) {
-	scopes, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret)
-	if !ok {
+	if !s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientID, req.ClientSecret) {
 		return nil, errors.New("invalid_client")
 	}
 
@@ -43,7 +42,6 @@ func (l *S2STokenLogic) S2SToken(req *types.S2STokenReq) (resp *types.S2STokenRe
 		SubjectType: s2s.SubjectTypeService,
 		SubjectID:   req.ClientID,
 		Audience:    s2s.AudienceOpen,
-		Scopes:      scopes,
 		TTL:         ttl,
 	})
 	if err != nil {

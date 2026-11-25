@@ -77,9 +77,9 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	// 出站 S2S：Load 灌各域地址，各 remote 包 Init 只灌凭据。
 	commonconfig.Load(c.RemoteProxy)
-	server.Init(c.RemoteProxy.Beaver.ClientID, c.RemoteProxy.Beaver.ClientSecret)
-	aicli.Init(c.RemoteProxy.Ai.ClientID, c.RemoteProxy.Ai.ClientSecret)
-	doccli.Init(c.RemoteProxy.Doc.ClientID, c.RemoteProxy.Doc.ClientSecret)
+	server.Init(c.Name, c.RemoteProxy.Beaver.ClientSecret)
+	aicli.Init(c.Name, c.RemoteProxy.Ai.ClientSecret)
+	doccli.Init(c.Name, c.RemoteProxy.Doc.ClientSecret)
 
 	return &ServiceContext{
 		Config:   c,

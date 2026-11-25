@@ -19,7 +19,6 @@ Etcd: 127.0.0.1:2379
 # 其它团队各是独立的产品整体、并列登记。
 RemoteProxy:
   Beaver:
-    ClientID: beaver-open
     ClientSecret: beaver-s2s-core-open-d20742355d8840ba925d26e055246d96
     # beaver-server 各域 api 端口：account=20100 relation=20200 message=20300
     # asset=20600 notification=21000 platform=21600
@@ -31,12 +30,10 @@ RemoteProxy:
     Platform: http://127.0.0.1:21600
   Ai:
     BaseURL: http://127.0.0.1:22300
-    ClientID: beaver-open
     ClientSecret: beaver-s2s-ai-open-5f2c8a1d9e6b4073c5f2a8d1e9b60374
   # 在线文档服务（beaver-server-online 独立仓）：doc_api=22400。
   Doc:
     BaseURL: http://127.0.0.1:22400
-    ClientID: beaver-open
     ClientSecret: beaver-s2s-doc-open-9d2c5f8a1e6b4073c5d9f2a8b1e60374
 
 # 北向：JWKS 验网关 ES256 断言（公钥材料，可公开；轮换时 JWKS 可挂多 kid）。
@@ -47,17 +44,14 @@ Assertion:
 S2S:
   Secret: beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402
   Clients:
-    beaver-backend:
-      ClientID: beaver-backend
+    backend_admin:
       ClientSecret: beaver-s2s-open-backend-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
-      Scopes: []
-      Enabled: true
-    beaver-server:
-      ClientID: beaver-server
+    account:
       ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
-      Scopes: []
-      Enabled: true
-
+    relation:
+      ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
+    message_rpc:
+      ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
 RocketMQ:
   Addr: 127.0.0.1:9876
 # 开发者控制台面（原独立控制台进程已并入本进程，统一 21900）

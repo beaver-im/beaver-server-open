@@ -12,17 +12,15 @@ func TestIssueVerifyToken(t *testing.T) {
 		args     IssueArgs
 		wantSub  string
 		wantStyp string
-		wantScp  []string
 	}{
 		{
 			name: "digital partner",
 			args: IssueArgs{
 				Secret: testSecret, Issuer: "open", ClientID: "dig_abc",
 				SubjectType: SubjectTypeDigital, SubjectID: "digital-uuid-001",
-				Audience: AudienceOpen, Scopes: []string{"digital:send", "digital:group"},
+				Audience: AudienceOpen,
 			},
 			wantSub: "digital-uuid-001", wantStyp: SubjectTypeDigital,
-			wantScp: []string{"digital:send", "digital:group"},
 		},
 		{
 			name: "service account",
@@ -47,14 +45,6 @@ func TestIssueVerifyToken(t *testing.T) {
 			}
 			if got.SubjectID != tc.wantSub || got.SubjectType != tc.wantStyp {
 				t.Fatalf("sub/styp = %s/%s, want %s/%s", got.SubjectID, got.SubjectType, tc.wantSub, tc.wantStyp)
-			}
-			if len(got.Scopes) != len(tc.wantScp) {
-				t.Fatalf("scopes = %v, want %v", got.Scopes, tc.wantScp)
-			}
-			for i := range tc.wantScp {
-				if got.Scopes[i] != tc.wantScp[i] {
-					t.Fatalf("scopes = %v, want %v", got.Scopes, tc.wantScp)
-				}
 			}
 			if got.ClientID != tc.args.ClientID || got.Issuer != "open" {
 				t.Fatalf("cid/iss = %s/%s", got.ClientID, got.Issuer)
@@ -104,16 +94,15 @@ func TestIssueTokenRequiresSubject(t *testing.T) {
 
 func TestAuthenticateClientFailClosed(t *testing.T) {
 	clients := map[string]ClientEntry{
-		"beaver-server": {ClientID: "beaver-server", ClientSecret: "s1", Enabled: true, Scopes: []string{"a"}},
-		"disabled":      {ClientID: "disabled", ClientSecret: "s2", Enabled: false},
+		"beaver-server": {ClientSecret: "s1"},
 	}
-	if scopes, ok := AuthenticateClient(clients, "beaver-server", "s1"); !ok || len(scopes) != 1 {
-		t.Fatalf("valid client rejected: ok=%v scopes=%v", ok, scopes)
+	if ok := AuthenticateClient(clients, "beaver-server", "s1"); !ok {
+		t.Fatal("valid client rejected")
 	}
 	for _, tc := range [][2]string{
 		{"beaver-server", "wrong"}, {"disabled", "s2"}, {"", ""}, {"nope", "x"},
 	} {
-		if _, ok := AuthenticateClient(clients, tc[0], tc[1]); ok {
+		if ok := AuthenticateClient(clients, tc[0], tc[1]); ok {
 			t.Fatalf("invalid client accepted: %v", tc)
 		}
 	}
