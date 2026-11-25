@@ -1,0 +1,16 @@
+{
+  "description": "beaver-server-open 开放平台工程手册只读校验登记。",
+  "validationBoundary": "只校验登记、链接、章节顺序和源码路径；不证明语义、编译、OAuth、WS 或安全正确。",
+  "documents": [
+    "docs/README.md", "docs/directory.md", "docs/glossary.md",
+    "docs/01-architecture/README.md", "docs/01-architecture/01-单进程模型与启动链路.md", "docs/01-architecture/02-团队边界与机器人事件.md",
+    "docs/02-layout/README.md", "docs/02-layout/01-仓根分层.md", "docs/02-layout/02-改动落点与命名.md",
+    "docs/03-contracts/README.md", "docs/03-contracts/01-HTTP-契约与生成.md", "docs/03-contracts/02-OAuth统一票与WebSocket.md", "docs/03-contracts/03-保护面与S2S出站.md",
+    "docs/04-data/README.md", "docs/04-data/01-开放域模型.md", "docs/04-data/02-迁移种子与凭据.md",
+    "docs/05-build/README.md", "docs/05-build/01-配置与部署.md", "docs/05-build/02-验证与诊断.md",
+    "docs/06-decisions/README.md", "docs/06-decisions/0001-单进程与统一票据.md", "docs/06-decisions/template.md"
+  ],
+  "chapters": ["01-architecture", "02-layout", "03-contracts", "04-data", "05-build", "06-decisions"],
+  "tocExempt": [],
+  "requiredPaths": ["AGENTS.md", "go.mod", "main.go", "app/open/open_api/open.go", "app/open/open_api/open_api.api", "app/open/open_api/api/auth_public.api", "app/open/open_api/api/ws_public.api", "app/open/open_api/internal/svc/servicecontext.go", "app/open/open_api/etc/open.yaml", "app/open/open_models", "database/oauth", "remote", "types/remote", "commonconfig", "template", "deploy/open/docker-compose.yaml", "scripts/check-knowledge.mjs"]
+}
