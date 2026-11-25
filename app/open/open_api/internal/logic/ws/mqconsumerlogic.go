@@ -41,7 +41,7 @@ import (
 
 // MqConsumerLogic 消费 IM 事件并推送给在线机器人连接。
 //
-// 事件由 chat_rpc 在消息落库后投递到 MqTopicWsBot，payload 形如：
+// 事件由 chat_rpc 在消息落库后投递到 TopicRealtimeBot，payload 形如：
 //
 //	{
 //	  "targetId":       "<digitalId>",              // 路由键：机器人的 IM 用户 ID
@@ -145,9 +145,9 @@ func (l *MqConsumerLogic) StartConsumer() error {
 	}
 
 	err := mqClient.RegisterConsumer(
-		mqwsconst.MqGroupWsBot,
+		mqwsconst.GroupRealtimeBot,
 		l.svcCtx.Config.RocketMQ.Addr,
-		mqwsconst.MqTopicWsBot,
+		mqwsconst.TopicRealtimeBot,
 		true, // 广播模式：每个实例都消费，才能推送到本机持有的连接
 		handler,
 	)

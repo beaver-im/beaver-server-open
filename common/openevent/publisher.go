@@ -55,7 +55,7 @@ func Push(ctx context.Context, mq *corerocketmq.Client, digitalID, eventType, co
 		return errors.New("缺少 eventType")
 	}
 
-	return mq.SendMessage(ctx, mqwsconst.MqTopicWsBot, map[string]interface{}{
+	return mq.SendMessage(ctx, mqwsconst.TopicRealtimeBot, map[string]interface{}{
 		"targetId":       digitalID,
 		"command":        string(wsCommandConst.CHAT_MESSAGE),
 		"type":           eventType,

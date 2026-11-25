@@ -110,7 +110,7 @@ func HandleStreamSend(ctx context.Context, svcCtx *svc.ServiceContext, userID st
 			"body":           outBody,
 			"conversationId": conversationID,
 		}
-		if err := svcCtx.RocketMQ.SendMessage(ctx, mqwsconst.MqTopicWs, payload); err != nil {
+		if err := svcCtx.RocketMQ.SendMessage(ctx, mqwsconst.TopicRealtimeSync, payload); err != nil {
 			logger.Error(model.LogMsg{
 				Text: "流式帧投递失败",
 				Data: map[string]any{
