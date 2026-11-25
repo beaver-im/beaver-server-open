@@ -43,6 +43,8 @@ type Config struct {
 	Etcd string
 	// RemoteProxy 唯一出站注册表：Beaver 是 A 主体 gateway_api 唯一入口，其余为其它团队。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
+	// Assertion 北向：用 JWKS 验网关 ES256 断言（iss + kid）。
+	Assertion commonconfig.AssertionVerify `json:",optional"`
 	// S2S 入站凭据：本服务的机器面（/beaver-open/api/open/machine/v1/*）是给其它团队调用的入站面，fail-closed。
 	S2S struct {
 		Secret  string                     `json:",optional"`
