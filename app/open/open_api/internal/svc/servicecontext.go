@@ -52,7 +52,11 @@ type ServiceContext struct {
 func NewServiceContext(c config.Config) *ServiceContext {
 	mysqlDb := coregorm.InitGorm(c.Mysql.DataSource)
 	client := coreredis.InitRedis(c.Redis.Addr, c.Redis.Password, c.Redis.Db)
-	mqClient := corerocketmq.InitRocketMQ(c.RocketMQ.Addr)
+	mqClient := corerocketmq.InitRocketMQ(corerocketmq.Options{
+		Addr:      c.RocketMQ.Addr,
+		AccessKey: c.RocketMQ.AccessKey,
+		SecretKey: c.RocketMQ.SecretKey,
+	})
 
 	// 构造期 fail-closed：S2S 密钥没配 / 注册表缺项，内部面整体不可用。
 	if c.S2S.Secret == "" {

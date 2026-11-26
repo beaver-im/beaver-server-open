@@ -51,7 +51,9 @@ type Config struct {
 		Clients map[string]s2s.ClientEntry `json:",optional"`
 	}
 	RocketMQ struct {
-		Addr string
+		Addr      string
+		AccessKey string `json:",optional"`
+		SecretKey string `json:",optional"`
 	}
 
 	// 以下为开发者控制台面配置。
