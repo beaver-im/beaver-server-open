@@ -65,25 +65,27 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	if len(c.S2S.Clients) == 0 {
 		panic("open_api S2S.Clients 未配置")
 	}
-	// 出站直连 A 主体各域 api，不过网关：用到的域地址缺一不可（换票也走 account 域）。
+	// 出站 S2S：Load 解析层级注册表并灌各域地址，remote 包 Init 只灌密钥。
+	commonconfig.Load(c.RemoteProxy)
+
+	// fail-closed：open 用到 A 主体五个域，解析后地址缺一就别启动（换票也走 account 域）。
+	// 在 Load 之后校验：出站地址由 Load 从 RemoteProxy 显式配置灌入。
 	beaverAddrs := []struct{ name, addr string }{
-		{"Account", c.RemoteProxy.Beaver.Account},
-		{"Relation", c.RemoteProxy.Beaver.Relation},
-		{"Message", c.RemoteProxy.Beaver.Message},
-		{"Asset", c.RemoteProxy.Beaver.Asset},
-		{"Notification", c.RemoteProxy.Beaver.Notification},
+		{"Account", commonconfig.BeaverAccountUrl},
+		{"Relation", commonconfig.BeaverRelationUrl},
+		{"Message", commonconfig.BeaverMessageUrl},
+		{"Asset", commonconfig.BeaverAssetUrl},
+		{"Notification", commonconfig.BeaverNotificationUrl},
 	}
 	for _, it := range beaverAddrs {
 		if it.addr == "" {
-			panic("open_api RemoteProxy.Beaver." + it.name + " 未配置（A 主体该域 api 的内网直连地址）")
+			panic("open_api RemoteProxy.Beaver.Services." + it.name + " 未配置或未发现（A 主体该域 api 地址）")
 		}
 	}
 
-	// 出站 S2S：Load 灌各域地址，各 remote 包 Init 只灌凭据。
-	commonconfig.Load(c.RemoteProxy)
-	server.Init(c.Name, c.RemoteProxy.Beaver.ClientSecret)
-	aicli.Init(c.Name, c.RemoteProxy.Ai.ClientSecret)
-	doccli.Init(c.Name, c.RemoteProxy.Doc.ClientSecret)
+	server.Init(c.Name, commonconfig.TeamSecret("beaver"))
+	aicli.Init(c.Name, commonconfig.TeamSecret("ai"))
+	doccli.Init(c.Name, commonconfig.TeamSecret("doc"))
 
 	return &ServiceContext{
 		Config:   c,
