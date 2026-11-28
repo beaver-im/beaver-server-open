@@ -61,6 +61,11 @@ type Config struct {
 		AccessSecret string
 		AccessExpire int
 	}
-	// Domain 对外可访问的主站地址，用于拼机器人 webhook URL。
+	// Domain 对外可访问的主站网关地址（换上传票、拼 webhook 等北向入口）。
 	Domain string
+	// Upload 第三平面：asset 发给本平台的产品凭据（beaver-asset-{本服务}，内网直连换票）。
+	Upload struct {
+		ClientID     string `json:",optional"`
+		ClientSecret string `json:",optional"`
+	}
 }

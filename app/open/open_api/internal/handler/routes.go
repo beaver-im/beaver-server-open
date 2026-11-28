@@ -26,6 +26,7 @@ import (
 	"net/http"
 
 	agent "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/agent"
+	asset "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/asset"
 	asset_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/asset_public"
 	auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/auth"
 	auth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/auth_public"
@@ -71,6 +72,20 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/agent/v1/send_message",
 					Handler: agent.DigitalSendMessageHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// Portal：领取 asset 文件上传票
+					Method:  http.MethodPost,
+					Path:    "/beaver-open/api/open/asset/v1/upload_token",
+					Handler: asset.GetUploadTokenHandler(serverCtx),
 				},
 			}...,
 		),

@@ -10,6 +10,7 @@ import "api/login_public.api"
 import "api/auth.api"
 import "api/bot.api"
 import "api/im.api"
+import "api/asset.api"
 import "api/asset_public.api"
 
 // goctl api go -api open_api.api -dir . --home ../../../template

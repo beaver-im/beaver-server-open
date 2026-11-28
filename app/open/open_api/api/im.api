@@ -3,7 +3,7 @@ syntax = "v1"
 // ==================== Portal 复用的 IM 能力（开发者面）====================
 // 浏览器只打 /beaver-open/...，由本服务内部透传到主站 beaver 网关：
 //   user_search  -> /beaver/api/account/user/v1/search  (S2S)
-// 文件上传/预览属 asset 域，见 asset.api / asset_public.api。
+// 文件上传见 asset.api（BFF 代领票）+ asset file_public（经网关直传）；预览见 asset_public.api。
 
 type (
 	UserSearchReq {

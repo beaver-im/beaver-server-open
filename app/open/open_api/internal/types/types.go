@@ -594,6 +594,15 @@ type GetTokenRes struct {
 	TokenType   string `json:"tokenType"`
 }
 
+type GetUploadTokenReq struct {
+	UserID string `header:"Beaver-User-Id"` // 当前开发者ID（网关注入的可信身份头）
+}
+
+type GetUploadTokenRes struct {
+	UploadToken string `json:"uploadToken"` // asset 签发的网关用户面上传票
+	ExpiresIn   int64  `json:"expiresIn"`   // 有效期（秒）
+}
+
 type GetUserInfoByH5CodeReq struct {
 	OAuthID     string `json:"oauthId"`
 	OAuthSecret string `json:"oauthSecret"`
