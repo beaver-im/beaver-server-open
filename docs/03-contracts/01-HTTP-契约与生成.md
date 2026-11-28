@@ -20,7 +20,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 /beaver-open/api/open/<group>/v1/<action>
 ```
 
-保护 group 包括 `oauth`、`im`、`asset`、`bot`、`auth`、`digital`、`agent`；公开 group 包括 `ws_public`、`asset_public`、`secret_public`、`oauth_public`、`login_public`、`auth_public`、`bot_public`。
+保护 group 包括 `oauth`、`im`、`bot`、`auth`、`digital`、`agent`；公开 group 包括 `ws_public`、`asset_public`、`secret_public`、`oauth_public`、`login_public`、`auth_public`、`bot_public`。
 
 新增 group 时同步总入口 import、生成物、网关公开/保护配置、调用方与文档。`_public` 文件名不是放行事实，URL group 与网关配置才是。
 

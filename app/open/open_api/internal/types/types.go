@@ -450,17 +450,6 @@ type FilePreviewReq struct {
 type FilePreviewRes struct {
 }
 
-type FileUploadReq struct {
-	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
-	FileKey string `form:"fileKey,optional"`
-}
-
-type FileUploadRes struct {
-	FileKey      string `json:"fileKey"`
-	FileUrl      string `json:"fileUrl,optional"`
-	OriginalName string `json:"originalName"`
-}
-
 type GenerateQrCodeReq struct {
 	OAuthID string `json:"oauthId"`
 }

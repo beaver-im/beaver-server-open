@@ -21,8 +21,8 @@
 
 // A 主体（beaver-server / asset 域）文件类出站接口。
 //
-// 与 Post/Get 的 JSON 通道不同，这两个接口是字节流透传，不能被 ajax 解成信封，
-// 所以只用本 peer 的带票工具（AuthHeader）取票，再发原始 HTTP 请求把 Body 交给调用方。
+// 预览是字节流透传，不能被 ajax 解成信封，所以只用本 peer 的带票工具（AuthHeader）取票，
+// 再发原始 HTTP 请求把 Body 交给调用方。
 package server
 
 import (
@@ -37,41 +37,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/utils/ajax"
 )
 
-const (
-	// 上传走 120s：大文件 multipart 传输耗时长
-	uploadAssetFileTimeout = 120 * time.Second
-	// 预览走 30s：正常只回图片字节或一次 302
-	previewAssetFileTimeout = 30 * time.Second
-)
-
-// UploadAssetFileApi 透传 multipart 上传到主站通用上传接口。
-//
-// 前端开发者票到此为止：主站该路由只挂 JwtS2s，认机器票不认开发者票。
-// 出站票由本 peer 通道按 RemoteProxy.Beaver 的 client_credentials 换取，调用方不碰凭据。
-func UploadAssetFileApi(ctx context.Context, in *servertype.UploadAssetFileReq) (*servertype.UploadAssetFileRes, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		commonconfig.BeaverAssetUrl+"/beaver/api/asset/file/v1/upload", in.Body)
-	if err != nil {
-		return nil, fmt.Errorf("上传请求构造失败: %w", err)
-	}
-	// multipart 的 boundary 在 Content-Type 里，必须原样带上。
-	if in.ContentType != "" {
-		req.Header.Set("Content-Type", in.ContentType)
-	}
-
-	resp, err := doFileTransfer(req, uploadAssetFileTimeout)
-	if err != nil {
-		return nil, err
-	}
-	return &servertype.UploadAssetFileRes{
-		StatusCode:         resp.StatusCode,
-		ContentType:        resp.Header.Get("Content-Type"),
-		ContentLength:      resp.ContentLength,
-		ContentDisposition: resp.Header.Get("Content-Disposition"),
-		CacheControl:       resp.Header.Get("Cache-Control"),
-		Body:               resp.Body,
-	}, nil
-}
+const previewAssetFileTimeout = 30 * time.Second
 
 // PreviewAssetFileApi 按 fileKey 取主站文件预览。
 //

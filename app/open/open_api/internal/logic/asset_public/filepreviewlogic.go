@@ -66,7 +66,6 @@ func (l *FilePreviewLogic) FilePreview(req *types.FilePreviewReq, w http.Respons
 }
 
 // relayUpstreamResponse 回写上游响应的状态码、透传头与字节流。
-// 与 logic/asset 的同名函数各自持有：两个包分属不同鉴权面，不为一处 10 行公共代码引入共享层。
 func relayUpstreamResponse(w http.ResponseWriter, statusCode int, contentType, contentDisposition, cacheControl string, contentLength int64, body io.Reader) {
 	if contentType != "" {
 		w.Header().Set("Content-Type", contentType)
