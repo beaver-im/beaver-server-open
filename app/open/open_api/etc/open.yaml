@@ -56,8 +56,8 @@ S2S:
       ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
 RocketMQ:
   Addr: 127.0.0.1:9876
-  AccessKey: root
-  SecretKey: '123456'
+  AccessKey: rootuser
+  SecretKey: '123456a'
 # 开发者控制台面（原独立控制台进程已并入本进程，统一 21900）
 Auth:
   AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b
