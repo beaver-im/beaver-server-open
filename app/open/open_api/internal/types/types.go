@@ -262,6 +262,7 @@ type CreateBotReq struct {
 
 type CreateBotRes struct {
 	BotID      string `json:"botId"`
+	Avatar     string `json:"avatar"`
 	WebhookURL string `json:"webhookUrl"`
 	Token      string `json:"token"`
 	Secret     string `json:"secret"`
@@ -278,6 +279,7 @@ type CreateDigitalReq struct {
 
 type CreateDigitalRes struct {
 	DigitalID     string `json:"digitalId"`
+	Avatar        string `json:"avatar"`
 	DigitalKey    string `json:"digitalKey,optional"`
 	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 }
@@ -798,6 +800,7 @@ type PlatformCreateDigitalReq struct {
 
 type PlatformCreateDigitalRes struct {
 	DigitalID     string `json:"digitalId"`
+	Avatar        string `json:"avatar"`
 	DigitalKey    string `json:"digitalKey,optional"`
 	DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 }

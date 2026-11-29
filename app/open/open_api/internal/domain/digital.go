@@ -71,6 +71,12 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 	// 数字伙伴创建时不建 IM 用户：digitalId 是平台 UUID，工号（IM user_id）留空，
 	// 等用户手动调「申请工号」接口才生成。未申请前不进 IM，只在开放平台内可配置。
 	digitalID := uuid.New().String()
+	// 未传头像用默认数字伙伴头像；显式兜底，不依赖 AutoMigrate 是否同步了列默认值。
+	avatar := in.Avatar
+	if avatar == "" {
+		avatar = digitalmodels.DefaultDigitalAvatar
+	}
+
 	partner := digitalmodels.OpenDigital{
 		DigitalID:   digitalID,
 		OwnerID:     in.OwnerId,
@@ -80,11 +86,11 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		Source:      in.Source,
 		Name:        in.Name,
 		Description: in.Description,
-		Avatar:      in.Avatar,
+		Avatar:      avatar,
 		Status:      digitalmodels.DigitalStatusUnpublished,
 		Version:     1,
 	}
-	res := &CreateDigitalRes{DigitalId: partner.DigitalID}
+	res := &CreateDigitalRes{DigitalId: partner.DigitalID, Avatar: avatar}
 	if in.Runtime == digitalmodels.DigitalRuntimeExternal {
 		digitalKey, digitalSecret := newExternalCredentials()
 		partner.DigitalKey = digitalKey

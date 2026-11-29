@@ -53,6 +53,7 @@ type CreateBotReq struct {
 type CreateBotRes struct {
 	Id              uint32 `json:"id"`
 	BotId           string `json:"botId"`
+	Avatar          string `json:"avatar"`
 	Token           string `json:"token"`
 	WebhookUrl      string `json:"webhookUrl"`
 	SignatureSecret string `json:"signatureSecret"` // 仅创建时返回明文
@@ -71,6 +72,7 @@ type CreateDigitalReq struct {
 
 type CreateDigitalRes struct {
 	DigitalId     string `json:"digitalId"`
+	Avatar        string `json:"avatar"`
 	DigitalKey    string `json:"digitalKey"`
 	DigitalSecret string `json:"digitalSecret"` // 仅 external 创建时返回一次
 }

@@ -64,6 +64,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 
 	return &types.CreateBotRes{
 		BotID:      rpcRes.BotId,
+		Avatar:     rpcRes.Avatar,
 		WebhookURL: buildBotWebhookURL(l.svcCtx.Config.Domain, rpcRes.Token),
 		Token:      rpcRes.Token,
 		Secret:     rpcRes.SignatureSecret,

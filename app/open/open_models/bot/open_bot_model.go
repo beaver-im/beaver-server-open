@@ -35,6 +35,10 @@ const (
 	BotVisibilityPublic  = "public"  // 全 IM 用户可搜到
 )
 
+// DefaultBotAvatar 群通知机器人默认头像。走 asset preview 签名跳转（七牛私有空间不能直链），
+// 对应 database/file/init.go 里 fileKey=db59c5d14716bb85b02f5c443bbd03bc.png 的默认文件种子。
+const DefaultBotAvatar = "https://server.wsrh8888.com/beaver/api/asset/file_public/v1/preview?fileKey=db59c5d14716bb85b02f5c443bbd03bc.png"
+
 const (
 	// 发布状态：未发布是草稿，只有创建者（及其管理员）看得见，IM 侧不可用（不能入群/推送）；
 	// 发布后才对 IM 侧生效。全库统一 1 已发布 / 2 未发布，禁止用 0。
@@ -92,7 +96,7 @@ type OpenBot struct {
 
 	// 展示信息落本地，创建时无 IM 用户可读。
 	Name        string `gorm:"column:name;type:varchar(64);not null;default:'';comment:名称"`
-	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:'';comment:头像URL"`
+	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:https://server.wsrh8888.com/beaver/api/asset/file_public/v1/preview?fileKey=db59c5d14716bb85b02f5c443bbd03bc.png;comment:头像URL"`
 	Description string `gorm:"column:description;type:varchar(512);not null;default:'';comment:简介"`
 
 	Token      string `gorm:"column:token_hash;type:varchar(128);uniqueIndex;not null;comment:Webhook Token 哈希"`

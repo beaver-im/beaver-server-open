@@ -62,6 +62,7 @@ func (l *PlatformCreateDigitalLogic) PlatformCreateDigital(req *types.PlatformCr
 	}
 	return &types.PlatformCreateDigitalRes{
 		DigitalID:     out.DigitalId,
+		Avatar:        out.Avatar,
 		DigitalKey:    out.DigitalKey,
 		DigitalSecret: out.DigitalSecret,
 	}, nil

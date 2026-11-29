@@ -74,6 +74,12 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 		agentID = agentRes.AgentID
 	}
 
+	// 未传头像用默认数字伙伴头像；显式兜底，不依赖 AutoMigrate 是否同步了列默认值。
+	avatar := req.Avatar
+	if avatar == "" {
+		avatar = digitalmodels.DefaultDigitalAvatar
+	}
+
 	// 创建时不建 IM 用户：digitalId 是平台 UUID，工号留空，等用户手动申请才生成。
 	partner := digitalmodels.OpenDigital{
 		DigitalID:   uuid.New().String(),
@@ -84,13 +90,13 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 		Source:      digitalmodels.DigitalSourceOpen,
 		Name:        req.Name,
 		Description: req.Description,
-		Avatar:      req.Avatar,
+		Avatar:      avatar,
 		// 新建即草稿：未申请工号、编排没配完之前不该对外生效，发布走 digital_set_status。
 		Status:  digitalmodels.DigitalStatusUnpublished,
 		Version: 1,
 	}
 
-	res := &types.CreateDigitalRes{DigitalID: partner.DigitalID}
+	res := &types.CreateDigitalRes{DigitalID: partner.DigitalID, Avatar: avatar}
 	if runtime == digitalmodels.DigitalRuntimeExternal {
 		digitalKey, digitalSecret := generateExternalCredentials()
 		partner.DigitalKey = digitalKey

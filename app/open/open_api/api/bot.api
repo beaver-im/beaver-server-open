@@ -12,6 +12,7 @@ type (
 	}
 	CreateBotRes {
 		BotID      string `json:"botId"`
+		Avatar     string `json:"avatar"`
 		WebhookURL string `json:"webhookUrl"`
 		Token      string `json:"token"`
 		Secret     string `json:"secret"`

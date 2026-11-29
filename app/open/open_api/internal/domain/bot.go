@@ -41,11 +41,18 @@ func CreateBot(ctx context.Context, db *gorm.DB, in *CreateBotReq) (*CreateBotRe
 	webhookToken := uuidUtil.NewV4().String()
 	signatureSecret := uuidUtil.NewV4().String()
 
+	// 未传头像用默认机器人头像；GORM 对带 default 标签的字段会跳过零值，
+	// 这里显式兜底，保证不依赖 AutoMigrate 是否同步了列默认值。
+	avatar := in.Avatar
+	if avatar == "" {
+		avatar = botmodels.DefaultBotAvatar
+	}
+
 	bot := &botmodels.OpenBot{
 		OwnerID:          in.OwnerId,
 		BotID:            in.BotId,
 		Name:             in.Name,
-		Avatar:           in.Avatar,
+		Avatar:           avatar,
 		Description:      in.Description,
 		Token:            webhookToken,
 		Visibility:       visibility,
@@ -66,6 +73,7 @@ func CreateBot(ctx context.Context, db *gorm.DB, in *CreateBotReq) (*CreateBotRe
 	return &CreateBotRes{
 		Id:              uint32(bot.ID),
 		BotId:           in.BotId,
+		Avatar:          avatar,
 		WebhookUrl:      botPublicWebhookPath,
 		Token:           webhookToken,
 		SignatureSecret: signatureSecret,

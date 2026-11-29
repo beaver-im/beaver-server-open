@@ -47,6 +47,10 @@ const (
 	DigitalSourceOpen   = "open"   // 开放平台创建
 )
 
+// DefaultDigitalAvatar 数字伙伴（智能体）默认头像。走 asset preview 签名跳转（七牛私有空间不能直链），
+// 对应 database/file/init.go 里 fileKey=99d26519637f0ecc61ff079b9e70a179.png 的默认文件种子。
+const DefaultDigitalAvatar = "https://server.wsrh8888.com/beaver/api/asset/file_public/v1/preview?fileKey=99d26519637f0ecc61ff079b9e70a179.png"
+
 // OpenDigital 数字伙伴渠道身份（只存身份/ACL/凭证/引用,不存任何 AI 大脑编排字段）。
 //
 // DigitalID 是平台主键（UUID），与 IM 身份解耦：创建数字伙伴时不建 IM 用户。
@@ -70,7 +74,7 @@ type OpenDigital struct {
 
 	// 展示信息落本地，创建时无 IM 用户可读。
 	Name        string `gorm:"column:name;type:varchar(64);not null;default:'';comment:名称"`
-	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:'';comment:头像URL"`
+	Avatar      string `gorm:"column:avatar;type:varchar(512);not null;default:https://server.wsrh8888.com/beaver/api/asset/file_public/v1/preview?fileKey=99d26519637f0ecc61ff079b9e70a179.png;comment:头像URL"`
 	Description string `gorm:"column:description;type:varchar(512);not null;default:'';comment:简介"`
 
 	AgentID string `gorm:"column:agent_id;type:varchar(64);not null;default:'';comment:所绑 Agent.agent_id;external 可为空"`
