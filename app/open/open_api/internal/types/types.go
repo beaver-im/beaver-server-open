@@ -599,7 +599,7 @@ type GetUploadTokenReq struct {
 }
 
 type GetUploadTokenRes struct {
-	UploadToken string `json:"uploadToken"` // asset 签发的网关用户面上传票
+	UploadToken string `json:"uploadToken"` // asset 签发的短时上传能力票
 	ExpiresIn   int64  `json:"expiresIn"`   // 有效期（秒）
 }
 
@@ -713,6 +713,7 @@ type LoginRes struct {
 	Token    string `json:"token"`    // string Portal 访问 JWT
 	UserID   string `json:"userId"`   // string 开发者用户 ID
 	NickName string `json:"nickName"` // string 开发者昵称
+	Avatar   string `json:"avatar"`   // string 开发者头像 URL
 	ExpireAt int64  `json:"expireAt"` // int64 Token 过期时间 Unix 秒
 }
 
@@ -734,6 +735,7 @@ type OAuthLoginRes struct {
 	Token    string `json:"token"`    // string Portal 访问 JWT
 	UserID   string `json:"userId"`   // string 开发者用户 ID
 	NickName string `json:"nickName"` // string 开发者昵称
+	Avatar   string `json:"avatar"`   // string 开发者头像 URL
 	ExpireAt int64  `json:"expireAt"` // int64 Token 过期时间 Unix 秒
 }
 
@@ -1162,6 +1164,16 @@ type UploadDigitalKnowledgeSourceDocRes struct {
 	Title      string `json:"title,optional"`
 	ByteSize   int64  `json:"byteSize"`
 	Msg        string `json:"msg,optional"`
+}
+
+type UserInfoReq struct {
+	UserID string `header:"Beaver-User-Id"`
+}
+
+type UserInfoRes struct {
+	UserID   string `json:"userId"`
+	NickName string `json:"nickName"`
+	Avatar   string `json:"avatar"`
 }
 
 type UserSearchItem struct {

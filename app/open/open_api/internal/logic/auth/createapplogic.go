@@ -52,6 +52,7 @@ func (l *CreateAppLogic) CreateApp(req *types.CreateAppReq) (resp *types.CreateA
 		OwnerID:         req.UserID,
 		Status:          1,
 		Icon:            req.Icon,
+		SupportedScopes: oauthmodels.DefaultScopes(),
 		AccessTokenTTL:  7200,
 		RefreshTokenTTL: 2592000,
 	}

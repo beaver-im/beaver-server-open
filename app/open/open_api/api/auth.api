@@ -1,6 +1,7 @@
 syntax = "v1"
 
-// ==================== OAuth 应用管理（开发者门户，对应 OpenOAuth）====================
+// ==================== 账号认证域（开发者门户）====================
+// 开发者身份与用户资料：当前登录用户资料、用户搜索；以及 OAuth 应用管理。
 
 type (
 	CreateAppReq {
@@ -141,6 +142,38 @@ type (
 	}
 )
 
+type (
+	// 当前登录用户资料：刷新时验票 + 拉取最新昵称/头像。
+	// 身份来自网关注入的可信头，网关已验开发者票；token/expireAt 仍由前端本地登录态持有。
+	UserInfoReq {
+		UserID string `header:"Beaver-User-Id"`
+	}
+	UserInfoRes {
+		UserID   string `json:"userId"`
+		NickName string `json:"nickName"`
+		Avatar   string `json:"avatar"`
+	}
+	UserSearchReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+		Keyword string `form:"keyword"`
+		Type    string `form:"type,optional"`
+	}
+	UserSearchItem {
+		UserId   string `json:"userId"`
+		NickName string `json:"nickName"`
+		Avatar   string `json:"avatar"`
+		Email    string `json:"email,optional"`
+		Abstract string `json:"abstract,optional"`
+	}
+	UserSearchRes {
+		UserId   string `json:"userId"`
+		NickName string `json:"nickName"`
+		Avatar   string `json:"avatar"`
+		Email    string `json:"email,optional"`
+		Abstract string `json:"abstract,optional"`
+	}
+)
+
 @server (
 	group: auth
 	middleware: JwtS2s
@@ -187,4 +220,14 @@ service open {
 	@doc "平台侧：批量更新应用状态"
 	@handler PlatformUpdateAppStatus
 	post /beaver-open/api/open/auth/v1/app_platform_status_update (PlatformUpdateAppStatusReq) returns (PlatformUpdateAppStatusRes)
+
+	// ---------- 当前用户与用户查询 ----------
+
+	@doc "当前登录用户资料（刷新验票 + 拉取最新昵称头像）"
+	@handler UserInfo
+	get /beaver-open/api/open/auth/v1/userInfo (UserInfoReq) returns (UserInfoRes)
+
+	@doc "Portal 用户搜索（MemberPicker）"
+	@handler UserSearch
+	get /beaver-open/api/open/auth/v1/user_search (UserSearchReq) returns (UserSearchRes)
 }

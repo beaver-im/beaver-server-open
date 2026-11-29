@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/im"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/auth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/response"
@@ -18,7 +18,7 @@ func UserSearchHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := im.NewUserSearchLogic(r.Context(), svcCtx)
+		l := auth.NewUserSearchLogic(r.Context(), svcCtx)
 		resp, err := l.UserSearch(&req)
 		response.Response(r, w, resp, err)
 	}

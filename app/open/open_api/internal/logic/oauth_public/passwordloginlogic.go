@@ -23,7 +23,6 @@ package oauth_public
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -36,7 +35,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/common/constants"
 	server "github.com/beaver-im/beaver-server-open/remote/server"
 	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
@@ -135,15 +133,7 @@ func createOAuthCode(db *gorm.DB, oauthID, userID, scene, sceneRef string) (stri
 		return "", 0, errors.New("应用不存在或未启用")
 	}
 
-	scope := app.SupportedScopes
-	if scope == "" {
-		scopes := []string{
-			string(constants.ScopeUserProfileRead),
-			string(constants.ScopeUserAvatarRead),
-		}
-		data, _ := json.Marshal(scopes)
-		scope = string(data)
-	}
+	scope := app.SupportedScopes.OrDefault().JSONString()
 
 	const ttl = 5 * time.Minute
 	code := util.NewV4().String()

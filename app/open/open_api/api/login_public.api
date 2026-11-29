@@ -12,6 +12,7 @@ type (
 		Token    string `json:"token"` // string Portal 访问 JWT
 		UserID   string `json:"userId"` // string 开发者用户 ID
 		NickName string `json:"nickName"` // string 开发者昵称
+		Avatar   string `json:"avatar"` // string 开发者头像 URL
 		ExpireAt int64  `json:"expireAt"` // int64 Token 过期时间 Unix 秒
 	}
 )
@@ -26,6 +27,7 @@ type (
 		Token    string `json:"token"` // string Portal 访问 JWT
 		UserID   string `json:"userId"` // string 开发者用户 ID
 		NickName string `json:"nickName"` // string 开发者昵称
+		Avatar   string `json:"avatar"` // string 开发者头像 URL
 		ExpireAt int64  `json:"expireAt"` // int64 Token 过期时间 Unix 秒
 	}
 )

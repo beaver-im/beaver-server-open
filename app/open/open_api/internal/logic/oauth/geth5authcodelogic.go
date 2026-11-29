@@ -23,7 +23,6 @@ package oauth
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"time"
 
@@ -35,7 +34,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/common/constants"
 )
 
 type GetH5AuthCodeLogic struct {
@@ -65,15 +63,7 @@ func (l *GetH5AuthCodeLogic) GetH5AuthCode(req *types.GetH5AuthCodeReq) (resp *t
 		return nil, errors.New("应用不存在或未启用")
 	}
 
-	scope := app.SupportedScopes
-	if scope == "" {
-		scopes := []string{
-			string(constants.ScopeUserProfileRead),
-			string(constants.ScopeUserAvatarRead),
-		}
-		data, _ := json.Marshal(scopes)
-		scope = string(data)
-	}
+	scope := app.SupportedScopes.OrDefault().JSONString()
 
 	const ttl = 5 * time.Minute
 	authCode := util.NewV4().String()

@@ -23,7 +23,6 @@ package auth
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
@@ -86,9 +85,8 @@ func (l *UpdateAppScopesLogic) UpdateAppScopes(req *types.UpdateAppScopesReq) (r
 		}
 	}
 
-	// 5. 序列化并保存
-	scopesJSON, _ := json.Marshal(req.Scopes)
-	if err := l.svcCtx.DB.Model(&app).Update("scopes", string(scopesJSON)).Error; err != nil {
+	// 5. 保存（列名对应 OpenOAuth.SupportedScopes，由 Scopes.Value 序列化为 JSON 数组）
+	if err := l.svcCtx.DB.Model(&app).Update("supported_scopes", oauthmodels.Scopes(req.Scopes)).Error; err != nil {
 		l.logger.Error(model.LogMsg{Text: "更新权限失败", Data: map[string]interface{}{"err": err}})
 		return nil, errors.New("更新权限失败")
 	}

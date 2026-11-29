@@ -33,7 +33,6 @@ import (
 	bot "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/bot"
 	bot_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/bot_public"
 	digital "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/digital"
-	im "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/im"
 	login_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/login_public"
 	oauth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth"
 	oauth_public "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler/oauth_public"
@@ -82,7 +81,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.JwtS2s},
 			[]rest.Route{
 				{
-					// Portal：领取 asset 文件上传票
+					// Portal：代领 asset 上传能力票
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/asset/v1/upload_token",
 					Handler: asset.GetUploadTokenHandler(serverCtx),
@@ -165,6 +164,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/auth/v1/oauth_reset_secret",
 					Handler: auth.ResetOauthSecretHandler(serverCtx),
+				},
+				{
+					// 当前登录用户资料（刷新验票 + 拉取最新昵称头像）
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/auth/v1/userInfo",
+					Handler: auth.UserInfoHandler(serverCtx),
+				},
+				{
+					// Portal 用户搜索（MemberPicker）
+					Method:  http.MethodGet,
+					Path:    "/beaver-open/api/open/auth/v1/user_search",
+					Handler: auth.UserSearchHandler(serverCtx),
 				},
 			}...,
 		),
@@ -461,20 +472,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodPost,
 					Path:    "/beaver-open/api/open/digital/v1/knowledge_source_save",
 					Handler: digital.SaveDigitalKnowledgeSourceHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.JwtS2s},
-			[]rest.Route{
-				{
-					// Portal 用户搜索（MemberPicker）
-					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/im/v1/user_search",
-					Handler: im.UserSearchHandler(serverCtx),
 				},
 			}...,
 		),

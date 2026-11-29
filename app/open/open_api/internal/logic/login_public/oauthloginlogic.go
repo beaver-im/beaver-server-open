@@ -118,6 +118,7 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		Token:    token,
 		UserID:   userRes.UserInfo.UserID,
 		NickName: userRes.UserInfo.NickName,
+		Avatar:   userRes.UserInfo.Avatar,
 		ExpireAt: expireAt,
 	}, nil
 }

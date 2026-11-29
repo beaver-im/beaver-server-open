@@ -23,8 +23,6 @@ package oauth_public
 
 import (
 	"context"
-	"encoding/json"
-	"strings"
 	"time"
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
@@ -34,7 +32,6 @@ import (
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/common/constants"
 )
 
 type GetQrCodeSceneLogic struct {
@@ -67,16 +64,6 @@ func (l *GetQrCodeSceneLogic) GetQrCodeScene(req *types.GetQrCodeSceneReq) (resp
 		expireIn = 0
 	}
 
-	scopeStr := app.SupportedScopes
-	if scopeStr == "" {
-		scopes := []string{
-			string(constants.ScopeUserProfileRead),
-			string(constants.ScopeUserAvatarRead),
-		}
-		data, _ := json.Marshal(scopes)
-		scopeStr = string(data)
-	}
-
 	return &types.GetQrCodeSceneRes{
 		SceneID:  qrCode.SceneID,
 		OAuthID:  qrCode.OAuthID,
@@ -84,22 +71,6 @@ func (l *GetQrCodeSceneLogic) GetQrCodeScene(req *types.GetQrCodeSceneReq) (resp
 		AppIcon:  app.Icon,
 		Status:   oauthmiddle.QrStatusText(qrCode.Status),
 		ExpireIn: expireIn,
-		Scopes:   parseScopeList(scopeStr),
+		Scopes:   []string(app.SupportedScopes.OrDefault()),
 	}, nil
-}
-
-func parseScopeList(scopeStr string) []string {
-	scopeStr = strings.TrimSpace(scopeStr)
-	if scopeStr == "" {
-		return nil
-	}
-	if strings.HasPrefix(scopeStr, "[") {
-		var scopes []string
-		if err := json.Unmarshal([]byte(scopeStr), &scopes); err == nil {
-			return scopes
-		}
-	}
-	return strings.FieldsFunc(scopeStr, func(r rune) bool {
-		return r == ' ' || r == ','
-	})
 }

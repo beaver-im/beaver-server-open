@@ -24,6 +24,7 @@ package login_public
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
@@ -83,12 +84,22 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 
 	expireAt := time.Now().Add(time.Duration(expireHours) * time.Hour).UnixMilli()
 
+	// 头像不在密码校验结果里，补查一次用户资料；取不到不阻断登录，前端回退到默认头像
+	avatar := ""
+	userRes, userErr := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: verifyRes.UserID})
+	if userErr == nil && userRes != nil && userRes.UserInfo != nil {
+		avatar = userRes.UserInfo.Avatar
+	} else {
+		l.logger.Warn(model.LogMsg{Text: "查询登录用户头像失败", Data: map[string]interface{}{"user_id": verifyRes.UserID, "err": fmt.Sprint(userErr)}})
+	}
+
 	l.logger.Info(model.LogMsg{Text: "开放平台登录成功", Data: map[string]interface{}{"user_id": verifyRes.UserID, "nick_name": verifyRes.NickName}})
 
 	return &types.LoginRes{
 		Token:    token,
 		UserID:   verifyRes.UserID,
 		NickName: verifyRes.NickName,
+		Avatar:   avatar,
 		ExpireAt: expireAt,
 	}, nil
 }
