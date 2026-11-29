@@ -1,7 +1,7 @@
 # Beaver Server Open — Beaver IM Open Platform Service
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.0.5-blue.svg)](VERSION)
 [![Go](https://img.shields.io/badge/go-1.26.8-blue.svg)](https://golang.org/)
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ Group](https://img.shields.io/badge/QQ-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
@@ -10,7 +10,7 @@ Single-process Go-Zero service (`open_api`) hosting Open APIs, developer portal 
 
 Optional Value-Added Service: This repository is an independent, optional add-on under `beaver-server-package`. The core [beaver-server](https://github.com/beaver-im/beaver-server) is a self-contained IM closed loop—core IM works normally without deploying this service.
 
-**Current version: [3.0.4](VERSION)** (see [`VERSION`](VERSION))
+**Current version: [3.0.5](VERSION)** (see [`VERSION`](VERSION))
 
 [English](README_EN.md) | [中文](README.md)
 
