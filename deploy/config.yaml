@@ -13,11 +13,11 @@
 #
 # ★ S2S 密钥跨仓配对铁律（改任何一个都必须同步对端仓，否则验签失败）:
 #   - S2S.Secret（本仓入站验票）仅本仓东西向入站验票，不再同步网关
-#   - S2S.Clients.account_api/relation_api/message_api == 主仓 open 签发给 server 的值
-#   - S2S.Clients.admin_api == backend RemoteProxy.open.ClientSecret
-#   - RemoteProxy.beaver.ClientSecret == 主仓 core 签发给 open 的值
-#   - RemoteProxy.ai.ClientSecret   == agent_api S2S.Clients.open_api.ClientSecret
-#   - RemoteProxy.doc.ClientSecret  == office_api S2S.Clients.open_api.ClientSecret
+#   - S2S.Clients.account/relation_api/message_api == 主仓 open 签发给 server 的值
+#   - S2S.Clients.admin == backend RemoteProxy.open.ClientSecret
+#   - RemoteProxy.account.ClientSecret == 主仓 core 签发给 open 的值
+#   - RemoteProxy.agent.ClientSecret   == agent_api S2S.Clients.open.ClientSecret
+#   - RemoteProxy.office.ClientSecret  == office_api S2S.Clients.open.ClientSecret
 #   - 出站统一走 RemoteProxy.* 的 client_credentials 换票，本服务不自签机器票、不持有对端团队的共用密钥
 
 rules:
@@ -47,13 +47,13 @@ rules:
 
   # ========== 服务地址 ==========
   addresses:
-    - name: 主站 beaver-server 网关地址（RemoteProxy.Beaver）
+    - name: 主站 beaver-server 网关地址（RemoteProxy.account）
       old: "http://127.0.0.1:20800"
       new: "http://10.0.24.6:20800"
-    - name: AI 服务地址（RemoteProxy.Ai，ai_api 22200 / agent_api 22300）
+    - name: AI 服务地址（RemoteProxy.agent，ai_api 22200 / agent_api 22300）
       old: "http://127.0.0.1:22300"
       new: "http://10.0.24.6:22300"
-    - name: 在线文档地址（RemoteProxy.Doc，doc_api 22400）
+    - name: 在线文档地址（RemoteProxy.office，doc_api 22400）
       old: "http://127.0.0.1:22400"
       new: "http://10.0.24.6:22400"
     - name: 对外域名 Domain（开发者控制台调用主站的地址）
@@ -71,44 +71,44 @@ rules:
   s2s:
     # core 团队签发
     core:
-      - name: core 签发给 open（RemoteProxy.beaver.ClientSecret）
+      - name: core 签发给 open（RemoteProxy.account.ClientSecret）
         key: CORE_OPEN
-        old: "beaver-s2s-account_api-open_api-d20742355d8840ba925d26e055246d96"
+        old: "beaver-s2s-account-open-d20742355d8840ba925d26e055246d96"
         new: "REPLACE_ME_CORE_OPEN"
 
     # open 团队签发（本仓验票）
     open:
       - name: open 共用验票密钥（本仓 S2S.Secret，本仓东西向入站）
         key: OPEN
-        old: "beaver-s2s-open_api-a1c9e7d3405b4f268e5a1d7c9b3f6402"
+        old: "beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402"
         new: "REPLACE_ME_OPEN"
-      - name: open 签发给 server（S2S.Clients.account_api）
+      - name: open 签发给 server（S2S.Clients.account）
         key: OPEN_SERVER
-        old: "beaver-s2s-open_api-account_api-256bf11a40d14dfda744da14969a5a1a"
+        old: "beaver-s2s-open-account-256bf11a40d14dfda744da14969a5a1a"
         new: "REPLACE_ME_OPEN_SERVER"
-      - name: open 签发给 server（S2S.Clients.relation_api）
+      - name: open 签发给 server（S2S.Clients.relation）
         key: OPEN_SERVER_RELATION
-        old: "beaver-s2s-open_api-relation_api-256bf11a40d14dfda744da14969a5a1a"
+        old: "beaver-s2s-open-relation-256bf11a40d14dfda744da14969a5a1a"
         new: "REPLACE_ME_OPEN_SERVER_RELATION"
-      - name: open 签发给 server（S2S.Clients.message_api）
+      - name: open 签发给 server（S2S.Clients.message）
         key: OPEN_SERVER_MESSAGE
-        old: "beaver-s2s-open_api-message_api-256bf11a40d14dfda744da14969a5a1a"
+        old: "beaver-s2s-open-message-256bf11a40d14dfda744da14969a5a1a"
         new: "REPLACE_ME_OPEN_SERVER_MESSAGE"
-      - name: open 签发给 backend（S2S.Clients.admin_api）
+      - name: open 签发给 backend（S2S.Clients.admin）
         key: OPEN_BACKEND
-        old: "beaver-s2s-open_api-admin_api-5e8b2a1f7c9d4e63a0b5f2d8c7e91364"
+        old: "beaver-s2s-open-admin-5e8b2a1f7c9d4e63a0b5f2d8c7e91364"
         new: "REPLACE_ME_OPEN_BACKEND"
 
     # ai 团队签发
     ai:
-      - name: ai 签发给 open（RemoteProxy.ai.ClientSecret）
+      - name: ai 签发给 open（RemoteProxy.agent.ClientSecret）
         key: AI_OPEN
-        old: "beaver-s2s-agent_api-open_api-5f2c8a1d9e6b4073c5f2a8d1e9b60374"
+        old: "beaver-s2s-agent-open-5f2c8a1d9e6b4073c5f2a8d1e9b60374"
         new: "REPLACE_ME_AI_OPEN"
 
     # doc 团队签发（beaver-server-online）
     doc:
-      - name: doc 签发给 open（RemoteProxy.doc.ClientSecret）
+      - name: doc 签发给 open（RemoteProxy.office.ClientSecret）
         key: DOC_OPEN
-        old: "beaver-s2s-office_api-open_api-9d2c5f8a1e6b4073c5d9f2a8b1e60374"
+        old: "beaver-s2s-office-open-9d2c5f8a1e6b4073c5d9f2a8b1e60374"
         new: "REPLACE_ME_DOC_OPEN"

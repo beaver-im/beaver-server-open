@@ -1,5 +1,5 @@
 services:
-  open_api:
+  open:
     image: wsrh8888/open_api:3.0.4
     container_name: open_api
     network_mode: "host"

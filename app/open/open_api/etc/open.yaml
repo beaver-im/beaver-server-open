@@ -14,56 +14,26 @@ Log:
 Middlewares:
   Log: false
 Etcd: 127.0.0.1:2379
-# RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 各域 api 的内网直连地址
-# （不过 gateway_api：出站是机器到机器，机器票由被调方业务面校验，网关只服务外部客户端）；
-# 其它团队各是独立的产品整体、并列登记。
-# RemoteProxy 出站注册表：团队名直接作为子键，团队下是密钥 + 服务地址表。
-# 服务地址一律写成 http(s):// 内网直连地址（如 http://127.0.0.1:20100），不走服务发现。
-# 加服务只改这里，不改代码。密钥挂在团队级，绝不写进 etcd。
+# RemoteProxy 按服务扁平登记：每个对端各自一把 ClientSecret（issuer-caller）。
 RemoteProxy:
-  beaver:
-    ClientSecret: beaver-s2s-account_api-open_api-d20742355d8840ba925d26e055246d96
-    Services:
-      account: http://127.0.0.1:20100
-      relation: http://127.0.0.1:20200
-      message: http://127.0.0.1:20300
-      asset: http://127.0.0.1:20600
-      notification: http://127.0.0.1:21000
-      platform: http://127.0.0.1:21600
-  ai:
-    ClientSecret: beaver-s2s-agent_api-open_api-5f2c8a1d9e6b4073c5f2a8d1e9b60374
-    Services:
-      agent: http://127.0.0.1:22300
-  doc:
-    ClientSecret: beaver-s2s-office_api-open_api-9d2c5f8a1e6b4073c5d9f2a8b1e60374
-    Services:
-      office: http://127.0.0.1:22400
-
-Assertion:
-  Issuer: beaver-gateway
-  JWKS: |
-    {"keys":[{"alg":"ES256","crv":"P-256","kid":"gateway-2026-11","kty":"EC","use":"sig","x":"46Jx5dTVRu4EQsot-rtD1lBS302SYrVJ7EJsHblRtig","y":"wEbsT3a7M4uWO7nZLxM4tHCx9-QN-MnZAOn1jyqC6Zw"}]}
-S2S:
-  Secret: beaver-s2s-open_api-a1c9e7d3405b4f268e5a1d7c9b3f6402
-  Clients:
-    admin_api:
-      ClientSecret: beaver-s2s-open_api-admin_api-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
-    account_api:
-      ClientSecret: beaver-s2s-open_api-account_api-256bf11a40d14dfda744da14969a5a1a
-    relation_api:
-      ClientSecret: beaver-s2s-open_api-relation_api-256bf11a40d14dfda744da14969a5a1a
-    message_api:
-      ClientSecret: beaver-s2s-open_api-message_api-256bf11a40d14dfda744da14969a5a1a
-RocketMQ:
-  Addr: 127.0.0.1:9876
-  AccessKey: rootuser
-  SecretKey: '123456a'
-# 开发者控制台面（原独立控制台进程已并入本进程，统一 21900）
-Auth:
-  AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b
-  AccessExpire: 43200
-Domain: "http://192.168.3.4:20800"
-# 第三平面：asset 发给本平台的产品凭据（内网直连换票，非 S2S、不经网关）
-Upload:
-  ClientID: open_api
-  ClientSecret: beaver-asset_api-open_api-3f8a1c9e6b2d4075c5a8e1f9d2b60384
+  account:
+    BaseURL: http://127.0.0.1:20100
+    ClientSecret: beaver-s2s-account-open-d20742355d8840ba925d26e055246d96
+  relation:
+    BaseURL: http://127.0.0.1:20200
+    ClientSecret: beaver-s2s-relation-open-909ff59fa17eae2a96e41d100e49705b
+  message:
+    BaseURL: http://127.0.0.1:20300
+    ClientSecret: beaver-s2s-message-open-05f1864626499e820364af1e0b0ee633
+  asset:
+    BaseURL: http://127.0.0.1:20600
+    ClientSecret: beaver-s2s-asset-open-42b85e166a37291645c08942b47bfe9d
+  notification:
+    BaseURL: http://127.0.0.1:21000
+    ClientSecret: beaver-s2s-notification-open-3b5f339564b7554e7dcddef6f377624b
+  agent:
+    BaseURL: http://127.0.0.1:22300
+    ClientSecret: beaver-s2s-agent-open-5f2c8a1d9e6b4073c5f2a8d1e9b60374
+  office:
+    BaseURL: http://127.0.0.1:22400
+    ClientSecret: beaver-s2s-office-open-9d2c5f8a1e6b4073c5d9f2a8b1e60374

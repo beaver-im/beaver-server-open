@@ -65,9 +65,12 @@ func PreviewAssetFileApi(ctx context.Context, in *servertype.PreviewAssetFileReq
 
 // doFileTransfer 补上出站机器票后发请求，返回未解析的原始响应（Body 由调用方 Close）。
 func doFileTransfer(req *http.Request, timeout time.Duration) (*http.Response, error) {
-	h, err := bearerHeader(req.Context(), nil)
+	if client == nil {
+		return nil, fmt.Errorf("asset：Beaver 端点未初始化（remote/server.Init 未调用）")
+	}
+	h, err := client.authHeader(req.Context(), "asset", nil)
 	if err != nil {
-		return nil, fmt.Errorf("换取出站令牌失败: %w", err)
+		return nil, fmt.Errorf("asset：换取出站令牌失败: %w", err)
 	}
 	for k, vs := range h {
 		for _, v := range vs {
