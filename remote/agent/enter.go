@@ -21,7 +21,7 @@
 
 // Package agent beaver-ai（agent 服务）的 S2S 出站客户端。
 //
-// 跨仓不允许 etcd gRPC 直连；本包经 /beaver-ai/api/ai/{aiconfig|aiknowledge}/v1/* 换票调用。
+// 跨仓不允许 etcd gRPC 直连；本包经 /beaver-ai/api/agent/{aiconfig|aiknowledge}/v1/* 换票调用。
 // Req/Res 在 types/remote/agent。域名与凭据来自 RemoteProxy.agent → commonconfig.AgentUrl/AgentSecret。
 package agent
 
