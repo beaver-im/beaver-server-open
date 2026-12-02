@@ -10,14 +10,14 @@
 package bot
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 )
@@ -52,11 +52,11 @@ func (l *ApplyBotWorkIdLogic) ApplyBotWorkId(req *types.ApplyBotWorkIdReq) (*typ
 		return &types.ApplyBotWorkIdRes{BotID: row.BotID, UserID: row.UserID}, nil
 	}
 
-	createRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
+	createRes, err := account.UserCreateApi(l.ctx, nil, &accounttype.UserCreateReq{
 		NickName: row.Name,
 		Abstract: row.Description,
-		UserType: servertype.UserTypeBot,
-		Source:   servertype.SourceGroup,
+		UserType: accounttype.UserTypeBot,
+		Source:   accounttype.SourceGroup,
 	})
 	if err != nil {
 		return nil, errors.New("申请工号失败，请重试")
@@ -68,11 +68,11 @@ func (l *ApplyBotWorkIdLogic) ApplyBotWorkId(req *types.ApplyBotWorkIdReq) (*typ
 
 	// 新建的 IM 用户默认「正常」。机器人还是草稿（未发布）时立即置为禁用，
 	// 等发布才真正可用；已发布的保持正常，避免出现「本地已发布、IM 却不可用」的错位。
-	userStatus := servertype.UserStatusNormal
+	userStatus := accounttype.UserStatusNormal
 	if row.Status != botmodels.BotStatusPublished {
-		userStatus = servertype.UserStatusDisabled
+		userStatus = accounttype.UserStatusDisabled
 	}
-	if _, err := server.UpdateUsersStatusApi(l.ctx, nil, &servertype.UpdateUsersStatusReq{
+	if _, err := account.UpdateUsersStatusApi(l.ctx, nil, &accounttype.UpdateUsersStatusReq{
 		UserIDs: []string{workID},
 		Status:  userStatus,
 	}); err != nil {
@@ -82,7 +82,7 @@ func (l *ApplyBotWorkIdLogic) ApplyBotWorkId(req *types.ApplyBotWorkIdReq) (*typ
 
 	// 头像同步到 IM 用户（创建 IM 用户时还不存在，现在补上）。
 	if row.Avatar != "" {
-		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, _ = account.UserUpdateDisplayApi(l.ctx, nil, &accounttype.UserUpdateDisplayReq{
 			UserID: workID,
 			Avatar: row.Avatar,
 		})

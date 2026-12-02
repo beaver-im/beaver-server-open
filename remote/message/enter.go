@@ -19,26 +19,25 @@
  * beaver-server-header-v1
  */
 
-// A 主体（beaver-server）文件类出站接口的出入参类型（asset 域）。
-//
-// 预览是字节流透传，不是 {code,msg,result} 信封：主站可能 302 到私有签 URL，
-// Res 用状态码 + 透传头 + Body 描述。
-package server
+// Package message 本仓 → message 的 S2S 出站客户端。
+package message
 
-import "io"
-
-// 取主站文件预览：GET /beaver/api/asset/file_public/v1/preview?fileKey=
-type (
-	PreviewAssetFileReq struct {
-		FileKey string
-	}
-	PreviewAssetFileRes struct {
-		StatusCode         int
-		ContentType        string
-		ContentLength      int64
-		ContentDisposition string
-		CacheControl       string
-		Body               io.ReadCloser // 调用方负责 Close
-	}
+import (
+	"sync"
+	"time"
 )
 
+var client *Client
+
+// Init 装配出站身份（client_id = 本服务 Name 短名）。
+func Init(clientID string) {
+	client = &Client{clientID: clientID}
+}
+
+type Client struct {
+	clientID string
+
+	mu        sync.Mutex
+	bearer    string
+	expiresAt time.Time
+}

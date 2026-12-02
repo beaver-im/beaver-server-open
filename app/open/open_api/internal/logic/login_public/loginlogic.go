@@ -22,6 +22,8 @@
 package login_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"fmt"
@@ -33,8 +35,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type LoginLogic struct {
@@ -54,7 +54,7 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 
 func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error) {
 	// 账号解析（手机号/邮箱/userId）+ 密码校验由主站一次完成，不在本地拼「先查用户再验密码」。
-	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
+	verifyRes, err := account.VerifyPasswordApi(l.ctx, nil, &accounttype.VerifyPasswordReq{
 		Account:  req.Username,
 		Password: req.Password,
 	})
@@ -86,7 +86,7 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 
 	// 头像不在密码校验结果里，补查一次用户资料；取不到不阻断登录，前端回退到默认头像
 	avatar := ""
-	userRes, userErr := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: verifyRes.UserID})
+	userRes, userErr := account.UserInfoApi(l.ctx, nil, &accounttype.UserInfoReq{UserID: verifyRes.UserID})
 	if userErr == nil && userRes != nil && userRes.UserInfo != nil {
 		avatar = userRes.UserInfo.Avatar
 	} else {

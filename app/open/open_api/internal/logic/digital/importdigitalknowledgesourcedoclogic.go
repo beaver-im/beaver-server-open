@@ -14,7 +14,7 @@ import (
 	"errors"
 	"strings"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
@@ -22,7 +22,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 	doctype "github.com/beaver-im/beaver-server-open/types/remote/doc"
 )
 
@@ -39,7 +39,7 @@ func NewImportDigitalKnowledgeSourceDocLogic(ctx context.Context, svcCtx *svc.Se
 // ImportDigitalKnowledgeSourceDoc 把用户粘贴的海狸内部在线文档地址导入到知识源。
 //
 // 这里不做任何正文搬运：先按 user_id 调 doc_rpc.GetDoc 鉴权（文档不可见 / 无权限直接计入失败），
-// 再用 source_type=doc 调 aitype.CreateDocument 建立引用，正文与索引由 platform 的
+// 再用 source_type=doc 调 agenttype.CreateDocument 建立引用，正文与索引由 platform 的
 // ingest 异步从在线文档拉取（飞书/钉钉「引用云文档」语义）。在线文档本体永远留在 doc 域，
 // 知识源这一侧只存引用与索引产物。
 func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(req *types.ImportDigitalKnowledgeSourceDocReq) (resp *types.ImportDigitalKnowledgeSourceDocRes, err error) {
@@ -83,7 +83,7 @@ func (l *ImportDigitalKnowledgeSourceDocLogic) ImportDigitalKnowledgeSourceDoc(r
 		if docType == "" {
 			docType = "doc"
 		}
-		if _, createErr := ai.CreateDocumentApi(l.ctx, nil, &aitype.CreateDocumentReq{
+		if _, createErr := agent.CreateDocumentApi(l.ctx, nil, &agenttype.CreateDocumentReq{
 			CollectionId: collectionID,
 			DocType:      docType,
 			SourceType:   "doc",

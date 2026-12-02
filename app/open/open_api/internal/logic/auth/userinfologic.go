@@ -10,6 +10,8 @@
 package auth
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
@@ -19,8 +21,6 @@ import (
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type UserInfoLogic struct {
@@ -44,7 +44,7 @@ func (l *UserInfoLogic) UserInfo(req *types.UserInfoReq) (resp *types.UserInfoRe
 		return nil, errors.New("未登录")
 	}
 
-	res, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: req.UserID})
+	res, err := account.UserInfoApi(l.ctx, nil, &accounttype.UserInfoReq{UserID: req.UserID})
 	if err != nil || res == nil || res.UserInfo == nil {
 		l.logger.Error(model.LogMsg{Text: "查询当前用户资料失败", Data: map[string]interface{}{"user_id": req.UserID, "err": err}})
 		return nil, errors.New("获取用户信息失败")

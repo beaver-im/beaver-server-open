@@ -29,8 +29,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
@@ -75,7 +75,7 @@ func (l *GetDigitalConfigLogic) GetDigitalConfig(req *types.GetDigitalConfigReq)
 
 	// 编排详情从 AI 侧 agents 表读，open 只持有 agent_id 引用。
 	if digital.AgentID != "" && digital.Runtime != digitalmodels.DigitalRuntimeExternal {
-		if agentRes, aErr := ai.GetAgentApi(l.ctx, nil, &aitype.GetAgentReq{AgentID: digital.AgentID}); aErr == nil && agentRes.Agent != nil && agentRes.Agent.ConfigDetail != nil {
+		if agentRes, aErr := agent.GetAgentApi(l.ctx, nil, &agenttype.GetAgentReq{AgentID: digital.AgentID}); aErr == nil && agentRes.Agent != nil && agentRes.Agent.ConfigDetail != nil {
 			var detail types.AgentConfigDetail
 			if b, mErr := json.Marshal(agentRes.Agent.ConfigDetail); mErr == nil && json.Unmarshal(b, &detail) == nil {
 				resp.ConfigDetail = &detail

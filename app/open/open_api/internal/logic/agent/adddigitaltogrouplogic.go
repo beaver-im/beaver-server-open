@@ -22,6 +22,8 @@
 package agent
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/relation"
+	relationtype "github.com/beaver-im/beaver-server-open/types/remote/relation"
 	"context"
 	"errors"
 
@@ -31,8 +33,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/openevent"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type AddDigitalToGroupLogic struct {
@@ -56,7 +56,7 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 		return nil, err
 	}
 
-	groupRes, err := server.GetGroupsListByIdsApi(l.ctx, nil, &servertype.GetGroupsListByIdsReq{
+	groupRes, err := relation.GetGroupsListByIdsApi(l.ctx, nil, &relationtype.GetGroupsListByIdsReq{
 		GroupIDs: []string{req.GroupID},
 	})
 	if err != nil || len(groupRes.Groups) == 0 {
@@ -66,7 +66,7 @@ func (l *AddDigitalToGroupLogic) AddDigitalToGroup(req *types.AddDigitalToGroupR
 	if digital.UserID == "" {
 		return nil, errors.New("该数字伙伴尚未申请工号，无法加入群组")
 	}
-	_, err = server.AddGroupMemberApi(l.ctx, nil, &servertype.AddGroupMemberReq{
+	_, err = relation.AddGroupMemberApi(l.ctx, nil, &relationtype.AddGroupMemberReq{
 		GroupID:    req.GroupID,
 		UserID:     digital.UserID,
 		OperatedBy: digital.UserID,

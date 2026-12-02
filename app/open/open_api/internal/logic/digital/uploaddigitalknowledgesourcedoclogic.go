@@ -16,14 +16,14 @@ import (
 	"path"
 	"strings"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 // maxKnowledgeUploadBytes 单个本地文件的 base64 解码后上限（20MB，与 doc 域导入一致）。
@@ -102,7 +102,7 @@ func (l *UploadDigitalKnowledgeSourceDocLogic) UploadDigitalKnowledgeSourceDoc(r
 		mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 	}
 
-	created, createErr := ai.CreateDocumentApi(l.ctx, nil, &aitype.CreateDocumentReq{
+	created, createErr := agent.CreateDocumentApi(l.ctx, nil, &agenttype.CreateDocumentReq{
 		CollectionId: collectionID,
 		Title:        title,
 		MediaType:    mediaType,

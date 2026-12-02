@@ -29,8 +29,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"gorm.io/gorm"
@@ -88,7 +88,7 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 		if effectiveAgentID == "" {
 			return nil, errors.New("编排配置需要先绑定 agentId")
 		}
-		_, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+		_, err := agent.UpdateAgentApi(l.ctx, nil, &agenttype.UpdateAgentReq{
 			AgentID:      effectiveAgentID,
 			ConfigDetail: toAIConfigDetail(req.ConfigDetail),
 		})
@@ -121,11 +121,11 @@ func (l *SaveDigitalConfigLogic) SaveDigitalConfig(req *types.SaveDigitalConfigR
 }
 
 // toAIConfigDetail 把产品 API 的编排对象转成 AI 侧同构 DTO；块内字段原样透传，不做字段级映射。
-func toAIConfigDetail(d *types.AgentConfigDetail) *aitype.AgentConfigDetail {
+func toAIConfigDetail(d *types.AgentConfigDetail) *agenttype.AgentConfigDetail {
 	if d == nil {
 		return nil
 	}
-	out := &aitype.AgentConfigDetail{Type: d.Type}
+	out := &agenttype.AgentConfigDetail{Type: d.Type}
 	if d.Prompt != nil {
 		out.Prompt, _ = json.Marshal(d.Prompt)
 	}

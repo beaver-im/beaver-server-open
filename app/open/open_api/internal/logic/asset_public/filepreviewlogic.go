@@ -22,6 +22,8 @@
 package asset_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/asset"
+	assettype "github.com/beaver-im/beaver-server-open/types/remote/asset"
 	"context"
 	"io"
 	"net/http"
@@ -29,8 +31,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 )
@@ -53,9 +53,9 @@ func NewFilePreviewLogic(ctx context.Context, svcCtx *svc.ServiceContext) *FileP
 // FilePreview 按 fileKey 取主站预览并原样回写。
 //
 // 走 <img src> 的浏览器请求不带令牌头，所以本路由公开；域名全程停在 beaver-open。
-// 主站可能 302 到私有签 URL，remote/server 的 client 会跟随，最终拿到文件字节。
+// 主站可能 302 到私有签 URL，remote/asset 的 client 会跟随，最终拿到文件字节。
 func (l *FilePreviewLogic) FilePreview(req *types.FilePreviewReq, w http.ResponseWriter, r *http.Request) (resp *types.FilePreviewRes, err error) {
-	res, err := server.PreviewAssetFileApi(l.ctx, &servertype.PreviewAssetFileReq{FileKey: req.FileKey})
+	res, err := asset.PreviewAssetFileApi(l.ctx, &assettype.PreviewAssetFileReq{FileKey: req.FileKey})
 	if err != nil {
 		return nil, err
 	}

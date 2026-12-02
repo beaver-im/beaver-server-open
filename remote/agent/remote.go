@@ -19,7 +19,7 @@
  * beaver-server-header-v1
  */
 
-package ai
+package agent
 
 import (
 	"context"
@@ -35,7 +35,7 @@ import (
 // 各业务线的对端、凭据、路径各不相同，所以这份 plumbing 每个业务线各存一份，不抽公共包。
 //
 // 换票请求在 token.go 的 GetToken，域名由业务方法在自己的调用行写全
-// commonconfig.AiUrl + 路径。
+// commonconfig.AgentUrl + 路径。
 
 const (
 	// tokenTTL 对端没给 expires_in 时的兜底有效期。

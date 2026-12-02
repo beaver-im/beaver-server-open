@@ -15,14 +15,14 @@ import (
 	"strings"
 
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type SaveDigitalKnowledgeSourceLogic struct {
@@ -63,7 +63,7 @@ func (l *SaveDigitalKnowledgeSourceLogic) SaveDigitalKnowledgeSource(req *types.
 			topK = knowledgemodels.DefaultKnowledgeSourceTopK
 		}
 		// 新建知识源时同步建一个 platform 索引集合，文档引用（在线文档）都挂在这个集合上。
-		collRes, collErr := ai.CreateCollectionApi(l.ctx, nil, &aitype.CreateCollectionReq{
+		collRes, collErr := agent.CreateCollectionApi(l.ctx, nil, &agenttype.CreateCollectionReq{
 			Name: name,
 		})
 		if collErr != nil {

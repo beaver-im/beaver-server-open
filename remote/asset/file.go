@@ -19,11 +19,8 @@
  * beaver-server-header-v1
  */
 
-// A 主体（beaver-server / asset 域）文件类出站接口。
-//
-// 预览是字节流透传，不能被 ajax 解成信封，所以只用本 peer 的带票工具（AuthHeader）取票，
-// 再发原始 HTTP 请求把 Body 交给调用方。
-package server
+// asset 文件类出站：预览是字节流透传，不能被 ajax 解成信封。
+package asset
 
 import (
 	"context"
@@ -32,18 +29,19 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/beaver-im/beaver-server-open/commonconfig"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
+	assettype "github.com/beaver-im/beaver-server-open/types/remote/asset"
 	"github.com/beaver-im/beaver-server-open/utils/ajax"
 )
 
 const previewAssetFileTimeout = 30 * time.Second
 
 // PreviewAssetFileApi 按 fileKey 取主站文件预览。
-//
-// 默认 client 跟随主站的 302（七牛私有签 URL），最终拿到的是文件字节流。
-func PreviewAssetFileApi(ctx context.Context, in *servertype.PreviewAssetFileReq) (*servertype.PreviewAssetFileRes, error) {
-	endpoint := commonconfig.BeaverAssetUrl + "/beaver/api/asset/file_public/v1/preview?fileKey=" + url.QueryEscape(in.FileKey)
+func PreviewAssetFileApi(ctx context.Context, in *assettype.PreviewAssetFileReq) (*assettype.PreviewAssetFileRes, error) {
+	base, err := BaseURL()
+	if err != nil {
+		return nil, err
+	}
+	endpoint := base + "/beaver/api/asset/file_public/v1/preview?fileKey=" + url.QueryEscape(in.FileKey)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, fmt.Errorf("预览请求构造失败: %w", err)
@@ -53,7 +51,7 @@ func PreviewAssetFileApi(ctx context.Context, in *servertype.PreviewAssetFileReq
 	if err != nil {
 		return nil, err
 	}
-	return &servertype.PreviewAssetFileRes{
+	return &assettype.PreviewAssetFileRes{
 		StatusCode:         resp.StatusCode,
 		ContentType:        resp.Header.Get("Content-Type"),
 		ContentLength:      resp.ContentLength,
@@ -63,12 +61,15 @@ func PreviewAssetFileApi(ctx context.Context, in *servertype.PreviewAssetFileReq
 	}, nil
 }
 
-// doFileTransfer 补上出站机器票后发请求，返回未解析的原始响应（Body 由调用方 Close）。
 func doFileTransfer(req *http.Request, timeout time.Duration) (*http.Response, error) {
 	if client == nil {
-		return nil, fmt.Errorf("asset：Beaver 端点未初始化（remote/server.Init 未调用）")
+		return nil, fmt.Errorf("asset：端点未初始化（remote/asset.Init 未调用）")
 	}
-	h, err := client.authHeader(req.Context(), "asset", nil)
+	base, secret, err := cred()
+	if err != nil {
+		return nil, err
+	}
+	h, err := client.authHeader(req.Context(), base, secret, nil)
 	if err != nil {
 		return nil, fmt.Errorf("asset：换取出站令牌失败: %w", err)
 	}

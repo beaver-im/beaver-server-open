@@ -22,6 +22,11 @@
 package svc
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/notification"
+	"github.com/beaver-im/beaver-server-open/remote/asset"
+	"github.com/beaver-im/beaver-server-open/remote/relation"
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	"github.com/beaver-im/beaver-server-open/remote/account"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
@@ -29,9 +34,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/core/coregorm"
 	"github.com/beaver-im/beaver-server-open/core/coreredis"
 	"github.com/beaver-im/beaver-server-open/core/corerocketmq"
-	aicli "github.com/beaver-im/beaver-server-open/remote/ai"
+	agentcli "github.com/beaver-im/beaver-server-open/remote/agent"
 	doccli "github.com/beaver-im/beaver-server-open/remote/doc"
-	"github.com/beaver-im/beaver-server-open/remote/server"
 	"github.com/go-redis/redis"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
@@ -82,8 +86,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	}
 
-	server.Init(c.Name)
-	aicli.Init(c.Name, c.RemoteProxy.Agent.ClientSecret)
+	account.Init(c.Name)
+	message.Init(c.Name)
+	relation.Init(c.Name)
+	asset.Init(c.Name)
+	notification.Init(c.Name)
+	agentcli.Init(c.Name, c.RemoteProxy.Agent.ClientSecret)
 	doccli.Init(c.Name, c.RemoteProxy.Doc.ClientSecret)
 
 	return &ServiceContext{

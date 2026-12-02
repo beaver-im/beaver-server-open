@@ -22,6 +22,8 @@
 package agent
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/relation"
+	relationtype "github.com/beaver-im/beaver-server-open/types/remote/relation"
 	"context"
 	"errors"
 
@@ -31,8 +33,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	"github.com/beaver-im/beaver-server-open/common/openevent"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type RemoveDigitalFromGroupLogic struct {
@@ -59,7 +59,7 @@ func (l *RemoveDigitalFromGroupLogic) RemoveDigitalFromGroup(req *types.RemoveDi
 	if digital.UserID == "" {
 		return nil, errors.New("该数字伙伴尚未申请工号，无法退出群组")
 	}
-	_, err = server.RemoveGroupMemberApi(l.ctx, nil, &servertype.RemoveGroupMemberReq{
+	_, err = relation.RemoveGroupMemberApi(l.ctx, nil, &relationtype.RemoveGroupMemberReq{
 		GroupID:    req.GroupID,
 		UserID:     digital.UserID,
 		OperatedBy: digital.UserID,

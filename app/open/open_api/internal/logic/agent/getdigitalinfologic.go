@@ -22,14 +22,14 @@
 package agent
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type GetDigitalInfoLogic struct {
@@ -57,7 +57,7 @@ func (l *GetDigitalInfoLogic) GetDigitalInfo(req *types.GetDigitalInfoReq) (resp
 	resp.DigitalName = partner.Name
 	resp.Avatar = partner.Avatar
 	if partner.UserID != "" {
-		if userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
+		if userRes, err := account.UserInfoApi(l.ctx, nil, &accounttype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
 			resp.DigitalName = userRes.UserInfo.NickName
 			resp.Avatar = userRes.UserInfo.Avatar
 		}

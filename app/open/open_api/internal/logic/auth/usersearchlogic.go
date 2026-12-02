@@ -10,6 +10,8 @@
 package auth
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
@@ -18,8 +20,6 @@ import (
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type UserSearchLogic struct {
@@ -44,7 +44,7 @@ func (l *UserSearchLogic) UserSearch(req *types.UserSearchReq) (resp *types.User
 		searchType = "email"
 	}
 
-	res, err := server.SearchUserApi(l.ctx, nil, &servertype.SearchUserReq{
+	res, err := account.SearchUserApi(l.ctx, nil, &accounttype.SearchUserReq{
 		Keyword: req.Keyword,
 		Type:    searchType,
 	})

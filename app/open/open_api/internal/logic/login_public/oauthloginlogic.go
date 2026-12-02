@@ -22,6 +22,8 @@
 package login_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"time"
@@ -35,8 +37,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type OAuthLoginLogic struct {
@@ -88,7 +88,7 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		return nil, errors.New("获取用户信息失败")
 	}
 
-	userRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{
+	userRes, err := account.UserInfoApi(l.ctx, nil, &accounttype.UserInfoReq{
 		UserID: tokenRecord.UserID,
 	})
 	if err != nil || userRes.UserInfo == nil {

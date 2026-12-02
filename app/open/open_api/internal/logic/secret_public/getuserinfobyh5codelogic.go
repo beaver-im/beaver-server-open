@@ -22,6 +22,8 @@
 package secret_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"time"
@@ -31,8 +33,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type GetUserInfoByH5CodeLogic struct {
@@ -67,7 +67,7 @@ func (l *GetUserInfoByH5CodeLogic) GetUserInfoByH5Code(req *types.GetUserInfoByH
 		return nil, errors.New("服务内部异常")
 	}
 
-	userInfoRes, err := server.UserInfoApi(l.ctx, nil, &servertype.UserInfoReq{
+	userInfoRes, err := account.UserInfoApi(l.ctx, nil, &accounttype.UserInfoReq{
 		UserID: oauthCode.UserID,
 	})
 	if err != nil {

@@ -22,6 +22,8 @@
 package agent
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-open/types/remote/message"
 	"context"
 	"errors"
 	"fmt"
@@ -31,8 +33,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type DigitalSendMessageLogic struct {
@@ -66,20 +66,20 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 	}
 	msg := replyBody
 	if req.ReplyMsgID != "" {
-		originSnap := &servertype.Msg{
+		originSnap := &messagetype.Msg{
 			Type:    1,
-			TextMsg: &servertype.TextMsg{Content: "[消息]"},
+			TextMsg: &messagetype.TextMsg{Content: "[消息]"},
 		}
-		getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
+		getRes, getErr := message.GetChatMessageApi(l.ctx, nil, &messagetype.GetChatMessageReq{
 			ConversationID: req.ConversationID,
 			MessageID:      req.ReplyMsgID,
 		})
 		if getErr == nil && getRes != nil && getRes.Found && getRes.Msg != nil {
 			originSnap = getRes.Msg
 		}
-		msg = &servertype.Msg{
+		msg = &messagetype.Msg{
 			Type: 11,
-			ReplyMsg: &servertype.ReplyMsg{
+			ReplyMsg: &messagetype.ReplyMsg{
 				OriginMsgID: req.ReplyMsgID,
 				OriginMsg:   originSnap,
 				ReplyMsg:    replyBody,
@@ -91,7 +91,7 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 		return nil, errors.New("该数字伙伴尚未申请工号，无法发送消息")
 	}
 	messageID := fmt.Sprintf("digital_%s_%d", digital.UserID, time.Now().UnixNano())
-	chatRes, err := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
+	chatRes, err := message.SendMsgApi(l.ctx, nil, &messagetype.SendMsgReq{
 		UserID:         digital.UserID,
 		ConversationID: req.ConversationID,
 		MessageID:      messageID,
@@ -108,17 +108,17 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 	}, nil
 }
 
-func buildDigitalChatMsg(msgType, content string) (*servertype.Msg, error) {
+func buildDigitalChatMsg(msgType, content string) (*messagetype.Msg, error) {
 	switch msgType {
 	case "text", "":
-		return &servertype.Msg{
+		return &messagetype.Msg{
 			Type:    1,
-			TextMsg: &servertype.TextMsg{Content: content},
+			TextMsg: &messagetype.TextMsg{Content: content},
 		}, nil
 	case "markdown":
-		return &servertype.Msg{
+		return &messagetype.Msg{
 			Type: 13,
-			MarkdownMsg: &servertype.MarkdownMsg{
+			MarkdownMsg: &messagetype.MarkdownMsg{
 				Content: content,
 			},
 		}, nil

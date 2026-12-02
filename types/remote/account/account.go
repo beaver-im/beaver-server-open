@@ -23,7 +23,7 @@
 //
 // 手写 JSON DTO：字段名与 json tag 与对端 proto 的 JSON 编码逐字段一致，
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
-package server
+package account
 
 // 用户类型（UserCreateReq.UserType）：与 A 主体 user 域约定值一致。
 const (

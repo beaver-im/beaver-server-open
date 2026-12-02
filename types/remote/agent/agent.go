@@ -23,7 +23,7 @@
 //
 // 手写 JSON DTO：字段名与 json tag 与对端 FastAPI handler 的 JSON 逐字段一致，
 // 不依赖 protobuf 运行时（无 protoimpl / protoreflect / state）。
-package ai
+package agent
 
 import "encoding/json"
 

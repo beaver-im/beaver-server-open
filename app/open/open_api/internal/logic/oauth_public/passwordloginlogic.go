@@ -22,6 +22,8 @@
 package oauth_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"fmt"
@@ -35,8 +37,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	"gorm.io/gorm"
 )
@@ -74,7 +74,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 
 	// 账号解析 + 密码校验由主站一次完成：调用方的 account 可能是邮箱/手机号/userId，
 	// 「账号不存在」与「密码错误」在主站内部归一成 valid=false，这里不需要也不该先查用户。
-	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
+	verifyRes, err := account.VerifyPasswordApi(l.ctx, nil, &accounttype.VerifyPasswordReq{
 		Account:  req.Account,
 		Password: req.Password,
 	})

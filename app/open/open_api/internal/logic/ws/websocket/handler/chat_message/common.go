@@ -22,14 +22,14 @@
 package chat_message
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-open/types/remote/message"
 	"context"
 	"errors"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/conversation"
 
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 var logger = beaverlog.New("open_ws_chat_message")
@@ -76,7 +76,7 @@ func resolveRecipients(ctx context.Context, userID, conversationID string) ([]st
 // 统一走 S2S 的 conversation_members 接口。该接口同时覆盖群聊与圈子，并支持 ExcludeUserId
 // 排除机器人自己；这里一次取全量后本地过滤，顺带完成「机器人在不在这个会话里」的校验。
 func resolveGroupRecipients(ctx context.Context, userID, conversationID string) ([]string, error) {
-	res, err := server.ConversationMembersApi(ctx, nil, &servertype.ConversationMembersReq{
+	res, err := message.ConversationMembersApi(ctx, nil, &messagetype.ConversationMembersReq{
 		ConversationID: conversationID,
 	})
 	if err != nil {

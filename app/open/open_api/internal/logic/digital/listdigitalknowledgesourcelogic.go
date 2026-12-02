@@ -14,14 +14,14 @@ import (
 	"errors"
 
 	knowledgemodels "github.com/beaver-im/beaver-server-open/app/open/open_models/knowledge"
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type ListDigitalKnowledgeSourceLogic struct {
@@ -70,7 +70,7 @@ func collectionDocCount(ctx context.Context, svcCtx *svc.ServiceContext, logger 
 	if collectionID == "" {
 		return 0
 	}
-	res, rpcErr := ai.ListDocumentsApi(ctx, nil, &aitype.ListDocumentsReq{
+	res, rpcErr := agent.ListDocumentsApi(ctx, nil, &agenttype.ListDocumentsReq{
 		CollectionId: collectionID,
 		Page:         1,
 		PageSize:     1,

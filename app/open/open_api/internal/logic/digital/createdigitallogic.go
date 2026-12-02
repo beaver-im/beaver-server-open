@@ -16,8 +16,8 @@ import (
 	"github.com/google/uuid"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 
@@ -58,12 +58,12 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 	// 否则保存编排时 builtin/workflow 会因没有 agentId 而死锁。external 大脑在外部，不建。
 	agentID := ""
 	if runtime != digitalmodels.DigitalRuntimeExternal {
-		agentRes, err := ai.CreateAgentApi(l.ctx, nil, &aitype.CreateAgentReq{
+		agentRes, err := agent.CreateAgentApi(l.ctx, nil, &agenttype.CreateAgentReq{
 			Name:        req.Name,
 			Description: req.Description,
 			OwnerUserId: req.UserID,
-			Source:      aitype.AgentSourceCustom,   // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
-			Status:      aitype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
+			Source:      agenttype.AgentSourceCustom,   // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
+			Status:      agenttype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
 		})
 		if err != nil {
 			return nil, errors.New("创建数字伙伴大脑失败")
@@ -108,7 +108,7 @@ func (l *CreateDigitalLogic) CreateDigital(req *types.CreateDigitalReq) (resp *t
 	if err := l.svcCtx.DB.Create(&partner).Error; err != nil {
 		// 大脑已建但渠道落库失败：回收 Agent，避免留下无人引用的悬空 Agent。
 		if agentID != "" {
-			_, _ = ai.DeleteAgentApi(l.ctx, nil, &aitype.DeleteAgentReq{AgentID: agentID})
+			_, _ = agent.DeleteAgentApi(l.ctx, nil, &agenttype.DeleteAgentReq{AgentID: agentID})
 		}
 		return nil, errors.New("创建数字伙伴失败")
 	}
