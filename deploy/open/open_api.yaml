@@ -22,7 +22,7 @@ Etcd: 127.0.0.1:2379
 # 加服务只改这里，不改代码。密钥挂在团队级，绝不写进 etcd。
 RemoteProxy:
   beaver:
-    ClientSecret: beaver-s2s-core-open-d20742355d8840ba925d26e055246d96
+    ClientSecret: beaver-s2s-account_api-open_api-d20742355d8840ba925d26e055246d96
     Services:
       account: http://127.0.0.1:20100
       relation: http://127.0.0.1:20200
@@ -31,11 +31,11 @@ RemoteProxy:
       notification: http://127.0.0.1:21000
       platform: http://127.0.0.1:21600
   ai:
-    ClientSecret: beaver-s2s-ai-open-5f2c8a1d9e6b4073c5f2a8d1e9b60374
+    ClientSecret: beaver-s2s-agent_api-open_api-5f2c8a1d9e6b4073c5f2a8d1e9b60374
     Services:
       agent: http://127.0.0.1:22300
   doc:
-    ClientSecret: beaver-s2s-doc-open-9d2c5f8a1e6b4073c5d9f2a8b1e60374
+    ClientSecret: beaver-s2s-office_api-open_api-9d2c5f8a1e6b4073c5d9f2a8b1e60374
     Services:
       office: http://127.0.0.1:22400
 
@@ -44,16 +44,16 @@ Assertion:
   JWKS: |
     {"keys":[{"alg":"ES256","crv":"P-256","kid":"gateway-2026-11","kty":"EC","use":"sig","x":"46Jx5dTVRu4EQsot-rtD1lBS302SYrVJ7EJsHblRtig","y":"wEbsT3a7M4uWO7nZLxM4tHCx9-QN-MnZAOn1jyqC6Zw"}]}
 S2S:
-  Secret: beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402
+  Secret: beaver-s2s-open_api-a1c9e7d3405b4f268e5a1d7c9b3f6402
   Clients:
-    backend_admin:
-      ClientSecret: beaver-s2s-open-backend-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
-    account:
-      ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
-    relation:
-      ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
-    message_rpc:
-      ClientSecret: beaver-s2s-open-server-256bf11a40d14dfda744da14969a5a1a
+    admin_api:
+      ClientSecret: beaver-s2s-open_api-admin_api-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
+    account_api:
+      ClientSecret: beaver-s2s-open_api-account_api-256bf11a40d14dfda744da14969a5a1a
+    relation_api:
+      ClientSecret: beaver-s2s-open_api-relation_api-256bf11a40d14dfda744da14969a5a1a
+    message_api:
+      ClientSecret: beaver-s2s-open_api-message_api-256bf11a40d14dfda744da14969a5a1a
 RocketMQ:
   Addr: 127.0.0.1:9876
   AccessKey: rootuser
@@ -65,5 +65,5 @@ Auth:
 Domain: "http://192.168.3.4:20800"
 # 第三平面：asset 发给本平台的产品凭据（内网直连换票，非 S2S、不经网关）
 Upload:
-  ClientID: open
-  ClientSecret: beaver-asset-open-3f8a1c9e6b2d4075c5a8e1f9d2b60384
+  ClientID: open_api
+  ClientSecret: beaver-asset_api-open_api-3f8a1c9e6b2d4075c5a8e1f9d2b60384

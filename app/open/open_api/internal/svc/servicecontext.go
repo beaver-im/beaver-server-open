@@ -83,9 +83,9 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	}
 
-	server.Init(c.Name, commonconfig.TeamSecret("beaver"))
-	aicli.Init(c.Name, commonconfig.TeamSecret("ai"))
-	doccli.Init(c.Name, commonconfig.TeamSecret("doc"))
+	server.Init(c.Name+"_api", commonconfig.TeamSecret("beaver"))
+	aicli.Init(c.Name+"_api", commonconfig.TeamSecret("ai"))
+	doccli.Init(c.Name+"_api", commonconfig.TeamSecret("doc"))
 
 	return &ServiceContext{
 		Config:   c,
