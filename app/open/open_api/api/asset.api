@@ -1,8 +1,7 @@
 syntax = "v1"
 
-// Portal 上传 BFF：登录面已验身份后，用 asset 发给本平台的产品秘钥
-// 内网直连 asset 换 beaver:upload 短时票；浏览器再经网关带票上传。
-// 换票不经网关、不用 S2S；不自签上传票。
+// Portal 上传 BFF：登录面已验身份后，经 S2S 调 asset 受保护换票口
+// 领 beaver:upload 短时票；浏览器再经网关带票上传。不自签上传票。
 
 type (
 	GetUploadTokenReq {

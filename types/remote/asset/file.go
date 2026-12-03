@@ -40,3 +40,13 @@ type (
 	}
 )
 
+// 代领 asset 短时上传能力票：POST /beaver/api/asset/file/v1/upload_token（S2S 保护）。
+type (
+	GetUploadTokenReq struct {
+		UserID string `json:"userId"`
+	}
+	GetUploadTokenRes struct {
+		UploadToken string `json:"uploadToken"`
+		ExpiresIn   int64  `json:"expiresIn"`
+	}
+)
