@@ -11,8 +11,6 @@ Log:
   Encoding: json
   TimeFormat: 2006-01-02T15:04:05
   Stat: false
-Middlewares:
-  Log: false
 Etcd: 127.0.0.1:2379
 # RemoteProxy 按服务扁平登记：每个对端各自一把 ClientSecret（issuer-caller）。
 RemoteProxy:
