@@ -19,6 +19,7 @@ type (
 	}
 	CreateDigitalRes {
 		DigitalID string `json:"digitalId"`
+		Avatar        string `json:"avatar"`
 		DigitalKey    string `json:"digitalKey,optional"`
 		DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 	}
@@ -427,6 +428,7 @@ type (
 	}
 	PlatformCreateDigitalRes {
 		DigitalID     string `json:"digitalId"`
+		Avatar        string `json:"avatar"`
 		DigitalKey    string `json:"digitalKey,optional"`
 		DigitalSecret string `json:"digitalSecret,optional"` // 仅 external 创建时返回一次
 	}

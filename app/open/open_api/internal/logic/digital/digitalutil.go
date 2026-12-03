@@ -2,14 +2,14 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"fmt"
@@ -17,8 +17,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -126,7 +124,7 @@ func fillDigitalInfo(ctx context.Context, svcCtx *svc.ServiceContext, partner *d
 	// 展示信息以本地表为准（创建时还没有 IM 用户）。已申请工号后，若本地字段为空
 	// （兼容存量回填的老数据），从 IM 侧补齐一次。
 	if partner.UserID != "" && (info.Name == "" || info.Avatar == "" || info.Description == "") {
-		if userRes, err := server.UserInfoApi(ctx, nil, &servertype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
+		if userRes, err := account.UserInfoApi(ctx, nil, &accounttype.UserInfoReq{UserID: partner.UserID}); err == nil && userRes.UserInfo != nil {
 			if info.Name == "" {
 				info.Name = userRes.UserInfo.NickName
 			}

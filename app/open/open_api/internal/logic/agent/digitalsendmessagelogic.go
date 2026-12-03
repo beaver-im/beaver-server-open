@@ -2,26 +2,26 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package agent
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-open/types/remote/message"
 	"context"
 	"errors"
 	"fmt"
@@ -31,8 +31,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type DigitalSendMessageLogic struct {
@@ -66,20 +64,20 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 	}
 	msg := replyBody
 	if req.ReplyMsgID != "" {
-		originSnap := &servertype.Msg{
+		originSnap := &messagetype.Msg{
 			Type:    1,
-			TextMsg: &servertype.TextMsg{Content: "[消息]"},
+			TextMsg: &messagetype.TextMsg{Content: "[消息]"},
 		}
-		getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
+		getRes, getErr := message.GetChatMessageApi(l.ctx, nil, &messagetype.GetChatMessageReq{
 			ConversationID: req.ConversationID,
 			MessageID:      req.ReplyMsgID,
 		})
 		if getErr == nil && getRes != nil && getRes.Found && getRes.Msg != nil {
 			originSnap = getRes.Msg
 		}
-		msg = &servertype.Msg{
+		msg = &messagetype.Msg{
 			Type: 11,
-			ReplyMsg: &servertype.ReplyMsg{
+			ReplyMsg: &messagetype.ReplyMsg{
 				OriginMsgID: req.ReplyMsgID,
 				OriginMsg:   originSnap,
 				ReplyMsg:    replyBody,
@@ -91,7 +89,7 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 		return nil, errors.New("该数字伙伴尚未申请工号，无法发送消息")
 	}
 	messageID := fmt.Sprintf("digital_%s_%d", digital.UserID, time.Now().UnixNano())
-	chatRes, err := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
+	chatRes, err := message.SendMsgApi(l.ctx, nil, &messagetype.SendMsgReq{
 		UserID:         digital.UserID,
 		ConversationID: req.ConversationID,
 		MessageID:      messageID,
@@ -108,17 +106,17 @@ func (l *DigitalSendMessageLogic) DigitalSendMessage(req *types.DigitalSendMessa
 	}, nil
 }
 
-func buildDigitalChatMsg(msgType, content string) (*servertype.Msg, error) {
+func buildDigitalChatMsg(msgType, content string) (*messagetype.Msg, error) {
 	switch msgType {
 	case "text", "":
-		return &servertype.Msg{
+		return &messagetype.Msg{
 			Type:    1,
-			TextMsg: &servertype.TextMsg{Content: content},
+			TextMsg: &messagetype.TextMsg{Content: content},
 		}, nil
 	case "markdown":
-		return &servertype.Msg{
+		return &messagetype.Msg{
 			Type: 13,
-			MarkdownMsg: &servertype.MarkdownMsg{
+			MarkdownMsg: &messagetype.MarkdownMsg{
 				Content: content,
 			},
 		}, nil

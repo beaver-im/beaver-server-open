@@ -17,7 +17,7 @@
 - 仓根 `main.go -db` 使用源码内本地 DSN，负责建库、AutoMigrate 和默认 OAuth 应用种子；业务启动不执行迁移。
 - 修改前检查暂存、未暂存和未跟踪差异；不覆盖他人工作，不擅自暂存、提交、推送、还原。
 - 不读取或输出真实密钥、Token、DSN、OAuth 应用凭据或用户隐私；部署、迁移、启动、压测另行授权。
-- Go 文件保留 `beaver-server-header-v1` 完整双语版权头；日志 `text` 用中文，结构化数据放 `data`。
+- Go 文件保留完整双语版权头（`SPDX-License-Identifier: MIT`）；日志 `text` 用中文，结构化数据放 `data`。
 
 ## 任务入口
 

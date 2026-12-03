@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package auth

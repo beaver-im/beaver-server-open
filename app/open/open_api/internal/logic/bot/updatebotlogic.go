@@ -2,14 +2,14 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package bot
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"strings"
@@ -19,8 +19,6 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/domain"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type UpdateBotLogic struct {
@@ -71,7 +69,7 @@ func (l *UpdateBotLogic) UpdateBot(req *types.UpdateBotReq) (*types.UpdateBotRes
 
 		// 未申请工号时 IM 里还没有这个实体，跳过同步；申请时会把本地三项一并带过去。
 		if row.UserID != "" {
-			if _, err := server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
+			if _, err := account.UpdateUsersApi(l.ctx, nil, &accounttype.UpdateUsersReq{
 				UserIDs:       []string{row.UserID},
 				PatchNickName: req.Name,
 				PatchAvatar:   req.Avatar,

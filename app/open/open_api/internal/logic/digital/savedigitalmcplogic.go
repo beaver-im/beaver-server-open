@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
@@ -14,14 +12,14 @@ import (
 	"errors"
 	"strings"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type SaveDigitalMcpLogic struct {
@@ -49,7 +47,7 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 	}
 	// 连接配置随客户端连接器包下发，服务端只存货架条目；不再接收 transport/config/tools。
 	if req.McpServerID == "" {
-		created, err := ai.CreateAgentMcpServerApi(l.ctx, nil, &aitype.CreateAgentMcpServerReq{
+		created, err := agent.CreateAgentMcpServerApi(l.ctx, nil, &agenttype.CreateAgentMcpServerReq{
 			Name:   name,
 			Status: 1,
 			Source: "custom",
@@ -62,7 +60,7 @@ func (l *SaveDigitalMcpLogic) SaveDigitalMcp(req *types.SaveDigitalMcpReq) (resp
 		return &types.SaveDigitalMcpRes{McpServerID: created.McpServerId}, nil
 	}
 
-	if _, err := ai.UpdateAgentMcpServerApi(l.ctx, nil, &aitype.UpdateAgentMcpServerReq{
+	if _, err := agent.UpdateAgentMcpServerApi(l.ctx, nil, &agenttype.UpdateAgentMcpServerReq{
 		McpServerId: req.McpServerID,
 		Name:        name,
 	}); err != nil {

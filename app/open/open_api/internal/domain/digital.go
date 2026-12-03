@@ -2,24 +2,22 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package domain
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 	"github.com/google/uuid"
@@ -40,12 +38,12 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 	// 自动建一个并绑定，避免保存编排时因没有 agentId 死锁；external 大脑在外部，不建。
 	agentID := in.AgentId
 	if in.Runtime != digitalmodels.DigitalRuntimeExternal && agentID == "" {
-		agentRes, err := ai.CreateAgentApi(ctx, nil, &aitype.CreateAgentReq{
+		agentRes, err := agent.CreateAgentApi(ctx, nil, &agenttype.CreateAgentReq{
 			Name:        in.Name,
 			Description: in.Description,
 			OwnerUserId: in.OwnerId,
-			Source:      aitype.AgentSourceCustom, // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
-			Status:      aitype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
+			Source:      agenttype.AgentSourceCustom, // AI 侧 source 是 official|custom，非 OpenDigital 的 system|open
+			Status:      agenttype.AgentStatusDisabled, // 创建时大脑不可用，发布才启用
 		})
 		if err != nil {
 			return nil, errors.New("创建数字伙伴大脑失败")
@@ -71,6 +69,12 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 	// 数字伙伴创建时不建 IM 用户：digitalId 是平台 UUID，工号（IM user_id）留空，
 	// 等用户手动调「申请工号」接口才生成。未申请前不进 IM，只在开放平台内可配置。
 	digitalID := uuid.New().String()
+	// 未传头像用默认数字伙伴头像；显式兜底，不依赖 AutoMigrate 是否同步了列默认值。
+	avatar := in.Avatar
+	if avatar == "" {
+		avatar = digitalmodels.DefaultDigitalAvatar
+	}
+
 	partner := digitalmodels.OpenDigital{
 		DigitalID:   digitalID,
 		OwnerID:     in.OwnerId,
@@ -80,11 +84,11 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 		Source:      in.Source,
 		Name:        in.Name,
 		Description: in.Description,
-		Avatar:      in.Avatar,
+		Avatar:      avatar,
 		Status:      digitalmodels.DigitalStatusUnpublished,
 		Version:     1,
 	}
-	res := &CreateDigitalRes{DigitalId: partner.DigitalID}
+	res := &CreateDigitalRes{DigitalId: partner.DigitalID, Avatar: avatar}
 	if in.Runtime == digitalmodels.DigitalRuntimeExternal {
 		digitalKey, digitalSecret := newExternalCredentials()
 		partner.DigitalKey = digitalKey
@@ -95,7 +99,7 @@ func CreateDigital(ctx context.Context, db *gorm.DB, in *CreateDigitalReq) (*Cre
 	if err := db.Create(&partner).Error; err != nil {
 		// 大脑已建但渠道落库失败：回收自动创建的大脑（外部显式传入的 agentId 不动）。
 		if agentID != "" && agentID != in.AgentId {
-			_, _ = ai.DeleteAgentApi(ctx, nil, &aitype.DeleteAgentReq{AgentID: agentID})
+			_, _ = agent.DeleteAgentApi(ctx, nil, &agenttype.DeleteAgentReq{AgentID: agentID})
 		}
 		return nil, errors.New("创建数字伙伴失败")
 	}
@@ -220,7 +224,7 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 		updates["name"] = in.Name
 		// 已申请工号才同步到 IM；未申请的数字伙伴只在平台本地表有展示信息。
 		if partner.UserID != "" {
-			if _, err := server.UserUpdateDisplayApi(ctx, nil, &servertype.UserUpdateDisplayReq{
+			if _, err := account.UserUpdateDisplayApi(ctx, nil, &accounttype.UserUpdateDisplayReq{
 				UserID:   partner.UserID,
 				NickName: in.Name,
 			}); err != nil {
@@ -251,14 +255,14 @@ func UpdateDigital(ctx context.Context, db *gorm.DB, in *UpdateDigitalReq) (*Upd
 // applyDigitalModuleStatus 联动 Agent 与 IM 账号到发布/未发布对应状态。
 // publishing=true 启用（Agent=1、user=1），false 停用（Agent=2、user=2）；缺失模块跳过。
 func applyDigitalModuleStatus(ctx context.Context, partner *digitalmodels.OpenDigital, publishing bool) error {
-	agentStatus := aitype.AgentStatusDisabled
-	userStatus := servertype.UserStatusDisabled
+	agentStatus := agenttype.AgentStatusDisabled
+	userStatus := accounttype.UserStatusDisabled
 	if publishing {
-		agentStatus = aitype.AgentStatusEnabled
-		userStatus = servertype.UserStatusNormal
+		agentStatus = agenttype.AgentStatusEnabled
+		userStatus = accounttype.UserStatusNormal
 	}
 	if partner.AgentID != "" {
-		if _, err := ai.UpdateAgentApi(ctx, nil, &aitype.UpdateAgentReq{
+		if _, err := agent.UpdateAgentApi(ctx, nil, &agenttype.UpdateAgentReq{
 			AgentID: partner.AgentID,
 			Status:  agentStatus,
 		}); err != nil {
@@ -266,7 +270,7 @@ func applyDigitalModuleStatus(ctx context.Context, partner *digitalmodels.OpenDi
 		}
 	}
 	if partner.UserID != "" {
-		if _, err := server.UpdateUsersStatusApi(ctx, nil, &servertype.UpdateUsersStatusReq{
+		if _, err := account.UpdateUsersStatusApi(ctx, nil, &accounttype.UpdateUsersStatusReq{
 			UserIDs: []string{partner.UserID},
 			Status:  userStatus,
 		}); err != nil {

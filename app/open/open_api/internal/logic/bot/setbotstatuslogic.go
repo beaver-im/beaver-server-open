@@ -2,22 +2,20 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package bot
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	botmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/bot"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 )
@@ -83,11 +81,11 @@ func (l *SetBotStatusLogic) applyUserStatus(row *botmodels.OpenBot, publishing b
 	if row.UserID == "" {
 		return nil
 	}
-	status := servertype.UserStatusDisabled
+	status := accounttype.UserStatusDisabled
 	if publishing {
-		status = servertype.UserStatusNormal
+		status = accounttype.UserStatusNormal
 	}
-	if _, err := server.UpdateUsersStatusApi(l.ctx, nil, &servertype.UpdateUsersStatusReq{
+	if _, err := account.UpdateUsersStatusApi(l.ctx, nil, &accounttype.UpdateUsersStatusReq{
 		UserIDs: []string{row.UserID},
 		Status:  status,
 	}); err != nil {

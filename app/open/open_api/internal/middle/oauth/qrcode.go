@@ -2,20 +2,16 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package oauth
 
 import (
-	"encoding/json"
 	"errors"
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
 	"time"
 
-	"github.com/beaver-im/beaver-server-open/common/constants"
 	util "github.com/beaver-im/beaver-server-open/utils/uuid"
 	"gorm.io/gorm"
 )
@@ -163,24 +159,18 @@ func (q *Qrcode) FindConfirmedCode(sceneID string, qrCode *oauthmodels.OpenOAuth
 
 func (q *Qrcode) createOAuthCode(oauthID, userID, scene, sceneRef string) error {
 	var app oauthmodels.OpenOAuth
-	scope := ""
-	if err := q.db.Where("oauth_id = ?", oauthID).First(&app).Error; err == nil && app.SupportedScopes != "" {
+	scope := oauthmodels.Scopes{}
+	if err := q.db.Where("oauth_id = ?", oauthID).First(&app).Error; err == nil {
 		scope = app.SupportedScopes
-	} else {
-		scopes := []string{
-			string(constants.ScopeUserProfileRead),
-			string(constants.ScopeUserAvatarRead),
-		}
-		data, _ := json.Marshal(scopes)
-		scope = string(data)
 	}
+	scopeJSON := scope.OrDefault().JSONString()
 
 	code := util.NewV4().String()
 	record := oauthmodels.OpenOAuthCode{
 		Code:      code,
 		OAuthID:   oauthID,
 		UserID:    userID,
-		Scope:     scope,
+		Scope:     scopeJSON,
 		ExpiresAt: time.Now().Add(oauthCodeTTL),
 		Scene:     scene,
 		State:     sceneRef,

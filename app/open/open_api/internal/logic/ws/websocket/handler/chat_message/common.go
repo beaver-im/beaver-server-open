@@ -2,34 +2,32 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package chat_message
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-open/types/remote/message"
 	"context"
 	"errors"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/conversation"
 
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 var logger = beaverlog.New("open_ws_chat_message")
@@ -76,7 +74,7 @@ func resolveRecipients(ctx context.Context, userID, conversationID string) ([]st
 // 统一走 S2S 的 conversation_members 接口。该接口同时覆盖群聊与圈子，并支持 ExcludeUserId
 // 排除机器人自己；这里一次取全量后本地过滤，顺带完成「机器人在不在这个会话里」的校验。
 func resolveGroupRecipients(ctx context.Context, userID, conversationID string) ([]string, error) {
-	res, err := server.ConversationMembersApi(ctx, nil, &servertype.ConversationMembersReq{
+	res, err := message.ConversationMembersApi(ctx, nil, &messagetype.ConversationMembersReq{
 		ConversationID: conversationID,
 	})
 	if err != nil {

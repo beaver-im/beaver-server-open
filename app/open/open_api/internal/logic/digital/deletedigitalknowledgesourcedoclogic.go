@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
@@ -13,14 +11,14 @@ import (
 	"context"
 	"errors"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type DeleteDigitalKnowledgeSourceDocLogic struct {
@@ -45,7 +43,7 @@ func (l *DeleteDigitalKnowledgeSourceDocLogic) DeleteDigitalKnowledgeSourceDoc(r
 	if _, err := loadOwnedKnowledgeSource(l.svcCtx.DB, req.UserID, req.DigitalID, req.KnowledgeSourceID); err != nil {
 		return nil, err
 	}
-	if _, rpcErr := ai.DeleteDocumentApi(l.ctx, nil, &aitype.DeleteDocumentReq{
+	if _, rpcErr := agent.DeleteDocumentApi(l.ctx, nil, &agenttype.DeleteDocumentReq{
 		DocumentId: req.DocumentID,
 	}); rpcErr != nil {
 		l.logger.Error(model.LogMsg{Text: "删除知识源在线文档引用失败", Data: map[string]interface{}{"documentId": req.DocumentID, "err": rpcErr.Error()}})

@@ -2,21 +2,19 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package oauth
@@ -26,6 +24,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/beaver-im/beaver-server-open/common/constants"
 	"gorm.io/gorm"
 )
 
@@ -43,7 +42,7 @@ type OpenOAuth struct {
 	Status      int    `gorm:"type:tinyint;not null;default:1;index;comment:1启用 0禁用"`
 
 	RequirePKCE     int    `gorm:"type:tinyint;not null;default:0;comment:是否强制 PKCE 1是 0否"`
-	SupportedScopes string `gorm:"type:json;comment:支持的权限范围 JSON 数组"`
+	SupportedScopes Scopes `gorm:"type:json;comment:支持的权限范围 JSON 数组"`
 	AccessTokenTTL  int    `gorm:"type:int;not null;default:7200;comment:Access Token 有效期秒"`
 	RefreshTokenTTL int    `gorm:"type:int;not null;default:2592000;comment:Refresh Token 有效期秒"`
 
@@ -53,6 +52,54 @@ type OpenOAuth struct {
 }
 
 func (OpenOAuth) TableName() string { return "open_oauth" }
+
+// Scopes OAuth 权限范围列表，以 JSON 数组落库。零值写 "[]"，不会再产生空文档。
+type Scopes []string
+
+// DefaultScopes 创建应用时自动授予的默认权限，统一取自 constants。
+func DefaultScopes() Scopes {
+	s := make(Scopes, 0, len(constants.DefaultScopes))
+	for _, scope := range constants.DefaultScopes {
+		s = append(s, string(scope))
+	}
+	return s
+}
+
+// OrDefault 空值回退到默认权限。
+func (s Scopes) OrDefault() Scopes {
+	if len(s) == 0 {
+		return DefaultScopes()
+	}
+	return s
+}
+
+// JSONString 输出 JSON 数组文本，供授权码/令牌的 varchar 列沿用。
+func (s Scopes) JSONString() string {
+	if len(s) == 0 {
+		return "[]"
+	}
+	data, _ := json.Marshal([]string(s))
+	return string(data)
+}
+
+func (s Scopes) Value() (driver.Value, error) {
+	if len(s) == 0 {
+		return []byte("[]"), nil
+	}
+	return json.Marshal([]string(s))
+}
+
+func (s *Scopes) Scan(value interface{}) error {
+	if value == nil {
+		*s = Scopes{}
+		return nil
+	}
+	bytes, ok := value.([]byte)
+	if !ok {
+		return errors.New("type assertion to []byte failed")
+	}
+	return json.Unmarshal(bytes, s)
+}
 
 type H5OAuth struct {
 	Enabled      bool     `json:"enabled"`

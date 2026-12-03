@@ -1,0 +1,66 @@
+Name: open
+Host: 0.0.0.0
+Port: 21900
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/beaver_open?charset=utf8mb4&parseTime=True&loc=Local
+Redis:
+  Addr: 127.0.0.1:6379
+  Password: '123456'
+  DB: 0
+Log:
+  Encoding: json
+  TimeFormat: 2006-01-02T15:04:05
+  Stat: false
+Etcd: 127.0.0.1:2379
+Auth:
+  Developer:
+    AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b
+    AccessExpire: 3600
+# RemoteProxy 按服务扁平登记：每个对端各自一把 ClientSecret（issuer-caller）。
+RemoteProxy:
+  account:
+    BaseURL: http://127.0.0.1:20100
+    ClientSecret: beaver-s2s-account-open-d20742355d8840ba925d26e055246d96
+  relation:
+    BaseURL: http://127.0.0.1:20200
+    ClientSecret: beaver-s2s-relation-open-909ff59fa17eae2a96e41d100e49705b
+  message:
+    BaseURL: http://127.0.0.1:20300
+    ClientSecret: beaver-s2s-message-open-05f1864626499e820364af1e0b0ee633
+  asset:
+    BaseURL: http://127.0.0.1:20600
+    ClientSecret: beaver-s2s-asset-open-42b85e166a37291645c08942b47bfe9d
+  notification:
+    BaseURL: http://127.0.0.1:21000
+    ClientSecret: beaver-s2s-notification-open-3b5f339564b7554e7dcddef6f377624b
+  agent:
+    BaseURL: http://127.0.0.1:22300
+    ClientSecret: beaver-s2s-agent-open-5f2c8a1d9e6b4073c5f2a8d1e9b60374
+  office:
+    BaseURL: http://127.0.0.1:22400
+    ClientSecret: beaver-s2s-office-open-9d2c5f8a1e6b4073c5d9f2a8b1e60374
+
+# 北向：JWKS 验网关 ES256 断言（公钥材料，可公开；轮换时 JWKS 可挂多 kid）。
+Assertion:
+  Issuer: beaver-gateway
+  JWKS: |
+    {"keys":[{"alg":"ES256","crv":"P-256","kid":"gateway-2026-11","kty":"EC","use":"sig","x":"46Jx5dTVRu4EQsot-rtD1lBS302SYrVJ7EJsHblRtig","y":"wEbsT3a7M4uWO7nZLxM4tHCx9-QN-MnZAOn1jyqC6Zw"}]}
+# S2S 入站凭据：client_credentials 换票（auth_public/v1/token）的注册表。
+# key 必须是对端 yaml 的 Name（换票时按 clientId 精确匹配），value 必须与对端 RemoteProxy.open.ClientSecret 逐字相同。
+S2S:
+  Secret: beaver-s2s-open-a1c9e7d3405b4f268e5a1d7c9b3f6402
+  Clients:
+    account:
+      ClientSecret: beaver-s2s-open-account-256bf11a40d14dfda744da14969a5a1a
+    relation:
+      ClientSecret: beaver-s2s-open-relation-256bf11a40d14dfda744da14969a5a1a
+    message:
+      ClientSecret: beaver-s2s-open-message-256bf11a40d14dfda744da14969a5a1a
+    admin_api:
+      ClientSecret: beaver-s2s-open-admin-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
+RocketMQ:
+  Addr: 127.0.0.1:9876
+  AccessKey: rootuser
+  SecretKey: '123456a'
+# 对外可访问的主站网关地址（换上传票、拼 webhook 等北向入口）。
+Domain: "http://192.168.3.4:20800"

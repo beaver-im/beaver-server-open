@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package bot
@@ -64,6 +62,7 @@ func (l *CreateBotLogic) CreateBot(req *types.CreateBotReq) (*types.CreateBotRes
 
 	return &types.CreateBotRes{
 		BotID:      rpcRes.BotId,
+		Avatar:     rpcRes.Avatar,
 		WebhookURL: buildBotWebhookURL(l.svcCtx.Config.Domain, rpcRes.Token),
 		Token:      rpcRes.Token,
 		Secret:     rpcRes.SignatureSecret,

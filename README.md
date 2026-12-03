@@ -3,7 +3,7 @@
 > 开发与 AI 协作请先读 [中文工程手册](docs/README.md) 与 [AGENTS.md](AGENTS.md)：`.api` 是 HTTP 契约事实源，先改 `app/open/open_api/api/*.api`，再用本仓 `template/` 生成 handler/routes/types。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.0.5-blue.svg)](VERSION)
 [![Go](https://img.shields.io/badge/go-1.26.8-blue.svg)](https://golang.org/)
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
@@ -12,7 +12,7 @@
 
 独立可选增值服务：本仓属于 `beaver-server-package` 下的可选扩展服务；核心仓 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即可形成完整 IM 闭环，未部署本服务时核心 IM 仍可正常使用。
 
-**当前版本：[3.0.4](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 为准）
+**当前版本：[3.0.5](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 为准）
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -112,7 +112,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 ## 文档与资源
 
 - 工程手册：[docs/README.md](docs/README.md)（架构 / 目录 / 契约 / 数据 / 构建 / 决策记录）
-- 文档站：[https://wsrh8888.github.io/beaver-docs/](https://wsrh8888.github.io/beaver-docs/)
+- 文档站：[https://beaver-im.github.io/beaver-docs/](https://beaver-im.github.io/beaver-docs/)
 - [变更记录](CHANGELOG.md) · [安全策略](SECURITY.md)
 - QQ 群：[1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
@@ -127,7 +127,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 | | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth 授权登录前端 |
 | 服务端子包 | beaver-server-open | [GitHub](https://github.com/beaver-im/beaver-server-open) | 开放平台 / 机器人服务（本仓库） |
 | | beaver-server-ai | [GitHub](https://github.com/beaver-im/beaver-server-ai) | AI Agent 服务（Python） |
-| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | 后台管理接口 `backend_admin` |
+| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | 后台管理接口 `admin_api` |
 | | beaver-server-call | [GitHub](https://github.com/beaver-im/beaver-server-call) | 音视频通话服务（LiveKit） |
 | | beaver-server-observability | [GitHub](https://github.com/beaver-im/beaver-server-observability) | 日志与可观测性服务 |
 | | beaver-server-online | [GitHub](https://github.com/beaver-im/beaver-server-online) | 在线文档服务（HTTP + Yjs WS） |
@@ -145,7 +145,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 - 闭源交付第三方、去掉署名或对外 SaaS 收费运营请采购商业授权
 
 完整免责与署名规范：[LEGAL.md](LEGAL.md)
-商业授权说明：[版权与商业授权](https://wsrh8888.github.io/beaver-docs/community/license.html)
+商业授权说明：[版权与商业授权](https://beaver-im.github.io/beaver-docs/community/license.html)
 联系：[751135385@qq.com](mailto:751135385@qq.com)
 
 ## Star 历史

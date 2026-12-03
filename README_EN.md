@@ -1,7 +1,7 @@
 # Beaver Server Open — Beaver IM Open Platform Service
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.0.5-blue.svg)](VERSION)
 [![Go](https://img.shields.io/badge/go-1.26.8-blue.svg)](https://golang.org/)
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ Group](https://img.shields.io/badge/QQ-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
@@ -10,7 +10,7 @@ Single-process Go-Zero service (`open_api`) hosting Open APIs, developer portal 
 
 Optional Value-Added Service: This repository is an independent, optional add-on under `beaver-server-package`. The core [beaver-server](https://github.com/beaver-im/beaver-server) is a self-contained IM closed loop—core IM works normally without deploying this service.
 
-**Current version: [3.0.4](VERSION)** (see [`VERSION`](VERSION))
+**Current version: [3.0.5](VERSION)** (see [`VERSION`](VERSION))
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -112,7 +112,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 ## Documentation & Resources
 
 - [Engineering Handbook](docs/README.md) (Chinese)
-- [Full Documentation](https://wsrh8888.github.io/beaver-docs/)
+- [Full Documentation](https://beaver-im.github.io/beaver-docs/)
 - [Changelog](CHANGELOG.md) · [Security Policy](SECURITY.md)
 - [QQ Group: 1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
@@ -127,7 +127,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 | | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth login portal |
 | Server Subrepos | beaver-server-open | [GitHub](https://github.com/beaver-im/beaver-server-open) | Open platform & bots (this repo) |
 | | beaver-server-ai | [GitHub](https://github.com/beaver-im/beaver-server-ai) | AI Agent service (Python) |
-| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`backend_admin`) |
+| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`admin_api`) |
 | | beaver-server-call | [GitHub](https://github.com/beaver-im/beaver-server-call) | Audio/video call service (LiveKit) |
 | | beaver-server-observability | [GitHub](https://github.com/beaver-im/beaver-server-observability) | Logging & observability service |
 | | beaver-server-online | [GitHub](https://github.com/beaver-im/beaver-server-online) | Online docs (HTTP + Yjs WS) |

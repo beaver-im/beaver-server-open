@@ -73,7 +73,7 @@ go test ./...
   cd app/open/open_api
   goctl api go -api open_api.api -dir . --home ../../../template
   ```
-- **Copyright Header**: Keep the `beaver-server-header-v1` bilingual license header on Go source files.
+- **Copyright Header**: Keep the MIT license header (`SPDX-License-Identifier: MIT`) on Go source files.
 - **Database & Cross-Repo Boundary**: This repo exclusively owns `beaver_open`. Outbound calls to core IM, AI, and Online Docs go through `remote/` S2S HTTP APIs.
 - **Logging**: Use `utils/beaverlog` (`logger.Info / Warn / Error(model.LogMsg{Text, Data})`), with Chinese `text` and structured `data`. Never log OAuth app secrets, tokens, or DSNs.
 - **Handbook Check**: Run `node scripts/check-knowledge.mjs` whenever modifying `docs/` or `AGENTS.md`.

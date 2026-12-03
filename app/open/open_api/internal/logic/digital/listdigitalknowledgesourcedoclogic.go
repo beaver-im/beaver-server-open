@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
@@ -14,14 +12,14 @@ import (
 	"errors"
 	"strings"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type ListDigitalKnowledgeSourceDocLogic struct {
@@ -49,7 +47,7 @@ func (l *ListDigitalKnowledgeSourceDocLogic) ListDigitalKnowledgeSourceDoc(req *
 		return &types.ListDigitalKnowledgeSourceDocRes{List: []types.DigitalKnowledgeSourceDoc{}, Total: 0}, nil
 	}
 
-	res, rpcErr := ai.ListDocumentsApi(l.ctx, nil, &aitype.ListDocumentsReq{
+	res, rpcErr := agent.ListDocumentsApi(l.ctx, nil, &agenttype.ListDocumentsReq{
 		CollectionId: collectionID,
 		Page:         1,
 		PageSize:     200,

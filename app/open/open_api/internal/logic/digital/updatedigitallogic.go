@@ -2,14 +2,14 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
@@ -19,8 +19,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type UpdateDigitalLogic struct {
@@ -56,7 +54,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 	}
 	if partner.UserID != "" {
 		if req.Name != "" || req.Avatar != "" {
-			if _, err = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+			if _, err = account.UserUpdateDisplayApi(l.ctx, nil, &accounttype.UserUpdateDisplayReq{
 				UserID:   partner.UserID,
 				NickName: req.Name,
 				Avatar:   req.Avatar,
@@ -66,7 +64,7 @@ func (l *UpdateDigitalLogic) UpdateDigital(req *types.UpdateDigitalReq) (resp *t
 		}
 		if req.Description != "" {
 			abstract := req.Description
-			if _, err = server.UpdateUsersApi(l.ctx, nil, &servertype.UpdateUsersReq{
+			if _, err = account.UpdateUsersApi(l.ctx, nil, &accounttype.UpdateUsersReq{
 				UserIDs:       []string{partner.UserID},
 				PatchAbstract: &abstract,
 			}); err != nil {

@@ -2,34 +2,32 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package digital
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
@@ -98,16 +96,16 @@ func (l *SetDigitalStatusLogic) SetDigitalStatus(req *types.SetDigitalStatusReq)
 // publishing=true 启用（Agent=1、user=1），false 停用（Agent=2、user=2）。
 // 未建大脑（external）、未申请工号的模块跳过。任一步失败即返回错误。
 func (l *SetDigitalStatusLogic) applyModuleStatus(partner *digitalmodels.OpenDigital, publishing bool) error {
-	agentStatus := aitype.AgentStatusDisabled
-	userStatus := servertype.UserStatusDisabled
+	agentStatus := agenttype.AgentStatusDisabled
+	userStatus := accounttype.UserStatusDisabled
 	if publishing {
-		agentStatus = aitype.AgentStatusEnabled
-		userStatus = servertype.UserStatusNormal
+		agentStatus = agenttype.AgentStatusEnabled
+		userStatus = accounttype.UserStatusNormal
 	}
 
 	// 大脑：external 模式没有 Agent，跳过。
 	if partner.AgentID != "" {
-		if _, err := ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+		if _, err := agent.UpdateAgentApi(l.ctx, nil, &agenttype.UpdateAgentReq{
 			AgentID: partner.AgentID,
 			Status:  agentStatus,
 		}); err != nil {
@@ -120,17 +118,17 @@ func (l *SetDigitalStatusLogic) applyModuleStatus(partner *digitalmodels.OpenDig
 
 	// IM 账号：未申请工号的数字伙伴没有 IM 用户，跳过。
 	if partner.UserID != "" {
-		if _, err := server.UpdateUsersStatusApi(l.ctx, nil, &servertype.UpdateUsersStatusReq{
+		if _, err := account.UpdateUsersStatusApi(l.ctx, nil, &accounttype.UpdateUsersStatusReq{
 			UserIDs: []string{partner.UserID},
 			Status:  userStatus,
 		}); err != nil {
 			// IM 切失败：把已切成功的大脑改回去，保持一致。
 			if partner.AgentID != "" {
-				rollbackStatus := aitype.AgentStatusEnabled
+				rollbackStatus := agenttype.AgentStatusEnabled
 				if publishing {
-					rollbackStatus = aitype.AgentStatusDisabled
+					rollbackStatus = agenttype.AgentStatusDisabled
 				}
-				_, _ = ai.UpdateAgentApi(l.ctx, nil, &aitype.UpdateAgentReq{
+				_, _ = agent.UpdateAgentApi(l.ctx, nil, &agenttype.UpdateAgentReq{
 					AgentID: partner.AgentID,
 					Status:  rollbackStatus,
 				})

@@ -2,9 +2,7 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
@@ -13,14 +11,14 @@ import (
 	"context"
 	"errors"
 
-	ai "github.com/beaver-im/beaver-server-open/remote/ai"
+	agent "github.com/beaver-im/beaver-server-open/remote/agent"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 )
 
 type DeleteDigitalMcpLogic struct {
@@ -46,7 +44,7 @@ func (l *DeleteDigitalMcpLogic) DeleteDigitalMcp(req *types.DeleteDigitalMcpReq)
 	if req.McpServerID == "" {
 		return nil, errors.New("mcpServerId 不能为空")
 	}
-	if _, err := ai.DeleteAgentMcpServerApi(l.ctx, nil, &aitype.DeleteAgentMcpServerReq{
+	if _, err := agent.DeleteAgentMcpServerApi(l.ctx, nil, &agenttype.DeleteAgentMcpServerReq{
 		McpServerId: req.McpServerID,
 	}); err != nil {
 		l.logger.Error(model.LogMsg{Text: "删除 MCP 服务失败", Data: map[string]interface{}{"err": err.Error()}})

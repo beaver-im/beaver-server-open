@@ -2,34 +2,32 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package digital
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 )
@@ -64,11 +62,11 @@ func (l *ApplyWorkIdLogic) ApplyWorkId(req *types.ApplyWorkIdReq) (resp *types.A
 		return &types.ApplyWorkIdRes{DigitalID: partner.DigitalID, UserID: partner.UserID}, nil
 	}
 
-	createRes, err := server.UserCreateApi(l.ctx, nil, &servertype.UserCreateReq{
+	createRes, err := account.UserCreateApi(l.ctx, nil, &accounttype.UserCreateReq{
 		NickName: partner.Name,
 		Abstract: partner.Description,
-		UserType: servertype.UserTypeDigital,
-		Source:   servertype.SourceGroup,
+		UserType: accounttype.UserTypeDigital,
+		Source:   accounttype.SourceGroup,
 	})
 	if err != nil {
 		return nil, errors.New("申请工号失败，请重试")
@@ -79,9 +77,9 @@ func (l *ApplyWorkIdLogic) ApplyWorkId(req *types.ApplyWorkIdReq) (resp *types.A
 	workID := createRes.UserID
 
 	// 新建的 IM 用户默认是「正常」，这里立即置为「禁用」——数字伙伴要等发布才真正可用。
-	if _, err := server.UpdateUsersStatusApi(l.ctx, nil, &servertype.UpdateUsersStatusReq{
+	if _, err := account.UpdateUsersStatusApi(l.ctx, nil, &accounttype.UpdateUsersStatusReq{
 		UserIDs: []string{workID},
-		Status:  servertype.UserStatusDisabled,
+		Status:  accounttype.UserStatusDisabled,
 	}); err != nil {
 		l.logger.Error(model.LogMsg{Text: "禁用新申请的工号失败", Data: map[string]any{"userId": workID, "err": err.Error()}})
 		return nil, errors.New("申请工号失败，请重试")
@@ -89,7 +87,7 @@ func (l *ApplyWorkIdLogic) ApplyWorkId(req *types.ApplyWorkIdReq) (resp *types.A
 
 	// 头像同步到 IM 用户（创建时还不存在，现在补上）。同步失败不影响工号落库，展示信息以本地表为准。
 	if partner.Avatar != "" {
-		_, _ = server.UserUpdateDisplayApi(l.ctx, nil, &servertype.UserUpdateDisplayReq{
+		_, _ = account.UserUpdateDisplayApi(l.ctx, nil, &accounttype.UserUpdateDisplayReq{
 			UserID: workID,
 			Avatar: partner.Avatar,
 		})

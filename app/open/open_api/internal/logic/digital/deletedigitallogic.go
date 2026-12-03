@@ -2,14 +2,14 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
- *
- * beaver-server-header-v1
+ * https://github.com/beaver-im/beaver-server
  */
 
 package digital
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 
@@ -20,8 +20,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	"gorm.io/gorm"
 )
@@ -66,7 +64,7 @@ func (l *DeleteDigitalLogic) DeleteDigital(req *types.DeleteDigitalReq) (resp *t
 	// IM 用户是另一个域的实体，失败不回滚：主表已删，鉴权层查不到就是不可用。
 	// 未申请工号的数字伙伴在 IM 里不存在，跳过删除。
 	if partner.UserID != "" {
-		if _, err := server.DeleteUsersApi(l.ctx, nil, &servertype.DeleteUsersReq{
+		if _, err := account.DeleteUsersApi(l.ctx, nil, &accounttype.DeleteUsersReq{
 			UserIDs: []string{partner.UserID},
 		}); err != nil {
 			l.logger.Error(model.LogMsg{

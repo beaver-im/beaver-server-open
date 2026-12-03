@@ -2,28 +2,27 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package oauth_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -36,9 +35,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	"github.com/beaver-im/beaver-server-open/common/constants"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 
 	"gorm.io/gorm"
 )
@@ -76,7 +72,7 @@ func (l *PasswordLoginLogic) PasswordLogin(req *types.PasswordLoginReq) (resp *t
 
 	// 账号解析 + 密码校验由主站一次完成：调用方的 account 可能是邮箱/手机号/userId，
 	// 「账号不存在」与「密码错误」在主站内部归一成 valid=false，这里不需要也不该先查用户。
-	verifyRes, err := server.VerifyPasswordApi(l.ctx, nil, &servertype.VerifyPasswordReq{
+	verifyRes, err := account.VerifyPasswordApi(l.ctx, nil, &accounttype.VerifyPasswordReq{
 		Account:  req.Account,
 		Password: req.Password,
 	})
@@ -135,15 +131,7 @@ func createOAuthCode(db *gorm.DB, oauthID, userID, scene, sceneRef string) (stri
 		return "", 0, errors.New("应用不存在或未启用")
 	}
 
-	scope := app.SupportedScopes
-	if scope == "" {
-		scopes := []string{
-			string(constants.ScopeUserProfileRead),
-			string(constants.ScopeUserAvatarRead),
-		}
-		data, _ := json.Marshal(scopes)
-		scope = string(data)
-	}
+	scope := app.SupportedScopes.OrDefault().JSONString()
 
 	const ttl = 5 * time.Minute
 	code := util.NewV4().String()

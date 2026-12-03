@@ -2,21 +2,19 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package digital
@@ -29,8 +27,8 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
 	digitalmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/digital"
-	"github.com/beaver-im/beaver-server-open/remote/ai"
-	aitype "github.com/beaver-im/beaver-server-open/types/remote/ai"
+	"github.com/beaver-im/beaver-server-open/remote/agent"
+	agenttype "github.com/beaver-im/beaver-server-open/types/remote/agent"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
@@ -75,7 +73,7 @@ func (l *GetDigitalConfigLogic) GetDigitalConfig(req *types.GetDigitalConfigReq)
 
 	// 编排详情从 AI 侧 agents 表读，open 只持有 agent_id 引用。
 	if digital.AgentID != "" && digital.Runtime != digitalmodels.DigitalRuntimeExternal {
-		if agentRes, aErr := ai.GetAgentApi(l.ctx, nil, &aitype.GetAgentReq{AgentID: digital.AgentID}); aErr == nil && agentRes.Agent != nil && agentRes.Agent.ConfigDetail != nil {
+		if agentRes, aErr := agent.GetAgentApi(l.ctx, nil, &agenttype.GetAgentReq{AgentID: digital.AgentID}); aErr == nil && agentRes.Agent != nil && agentRes.Agent.ConfigDetail != nil {
 			var detail types.AgentConfigDetail
 			if b, mErr := json.Marshal(agentRes.Agent.ConfigDetail); mErr == nil && json.Unmarshal(b, &detail) == nil {
 				resp.ConfigDetail = &detail

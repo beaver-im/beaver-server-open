@@ -2,26 +2,28 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-server
- * https://github.com/wsrh8888/beaver-server
+ * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
 package bot_public
 
 import (
+	"github.com/beaver-im/beaver-server-open/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-open/types/remote/message"
+	"github.com/beaver-im/beaver-server-open/remote/relation"
+	relationtype "github.com/beaver-im/beaver-server-open/types/remote/relation"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -38,8 +40,6 @@ import (
 
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
-	server "github.com/beaver-im/beaver-server-open/remote/server"
-	servertype "github.com/beaver-im/beaver-server-open/types/remote/server"
 )
 
 type BotSendLogic struct {
@@ -151,7 +151,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	}
 
 	// 6. 构建 chat_rpc 的消息对象
-	msg := &servertype.Msg{}
+	msg := &messagetype.Msg{}
 	atUserIds := []string{}
 
 	allowedBotMsgTypes := map[string]bool{
@@ -170,7 +170,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("text content is required")
 		}
 		msg.Type = 1 // 文本消息
-		msg.TextMsg = &servertype.TextMsg{
+		msg.TextMsg = &messagetype.TextMsg{
 			Content: req.Text.Content,
 		}
 		if req.Text.At != nil {
@@ -182,7 +182,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("markdown content is required")
 		}
 		msg.Type = 13 // Markdown 消息
-		msg.MarkdownMsg = &servertype.MarkdownMsg{
+		msg.MarkdownMsg = &messagetype.MarkdownMsg{
 			Title:   req.Markdown.Title,
 			Content: req.Markdown.Content,
 		}
@@ -195,7 +195,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("image content is required")
 		}
 		msg.Type = 2 // 图片消息
-		msg.ImageMsg = &servertype.ImageMsg{
+		msg.ImageMsg = &messagetype.ImageMsg{
 			FileUrl: req.Image.URL,
 			Width:   int32(req.Image.Width),
 			Height:  int32(req.Image.Height),
@@ -206,7 +206,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("video content is required")
 		}
 		msg.Type = 3 // 视频消息
-		msg.VideoMsg = &servertype.VideoMsg{
+		msg.VideoMsg = &messagetype.VideoMsg{
 			FileUrl:      req.Video.URL,
 			Width:        int32(req.Video.Width),
 			Height:       int32(req.Video.Height),
@@ -219,7 +219,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("file content is required")
 		}
 		msg.Type = 4 // 文件消息
-		msg.FileMsg = &servertype.FileMsg{
+		msg.FileMsg = &messagetype.FileMsg{
 			FileUrl:  req.File.URL,
 			FileName: req.File.FileName,
 			Size:     req.File.FileSize,
@@ -231,7 +231,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("voice content is required")
 		}
 		msg.Type = 5 // 语音消息
-		msg.VoiceMsg = &servertype.VoiceMsg{
+		msg.VoiceMsg = &messagetype.VoiceMsg{
 			FileUrl:  req.Voice.URL,
 			Duration: int32(req.Voice.Duration),
 			Size:     req.Voice.FileSize,
@@ -242,7 +242,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("audio file content is required")
 		}
 		msg.Type = 8 // 音频文件消息
-		msg.AudioFileMsg = &servertype.AudioFileMsg{
+		msg.AudioFileMsg = &messagetype.AudioFileMsg{
 			FileUrl:  req.AudioFile.URL,
 			FileName: req.AudioFile.FileName,
 			Duration: int32(req.AudioFile.Duration),
@@ -254,7 +254,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("emoji content is required")
 		}
 		msg.Type = 6 // 表情消息
-		msg.EmojiMsg = &servertype.EmojiMsg{
+		msg.EmojiMsg = &messagetype.EmojiMsg{
 			FileUrl: req.Emoji.URL,
 			Width:   req.Emoji.Width,
 			Height:  req.Emoji.Height,
@@ -265,7 +265,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("notification content is required")
 		}
 		msg.Type = 7 // 通知消息
-		msg.NotificationMsg = &servertype.NotificationMsg{
+		msg.NotificationMsg = &messagetype.NotificationMsg{
 			Type:   req.Notification.Type,
 			Actors: req.Notification.Actors,
 		}
@@ -275,7 +275,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("call content is required")
 		}
 		msg.Type = 9 // 通话消息
-		msg.CallMsg = &servertype.CallMsg{
+		msg.CallMsg = &messagetype.CallMsg{
 			RoomID:   req.Call.RoomID,
 			CallType: req.Call.CallType,
 			Status:   req.Call.Status,
@@ -296,23 +296,23 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		if req.Reply.OriginMsgID == "" {
 			return nil, fmt.Errorf("reply originMsgId is required")
 		}
-		replyBody := &servertype.Msg{}
+		replyBody := &messagetype.Msg{}
 		switch req.Reply.MsgType {
 		case "text", "":
 			replyBody.Type = 1
-			replyBody.TextMsg = &servertype.TextMsg{Content: req.Reply.Content}
+			replyBody.TextMsg = &messagetype.TextMsg{Content: req.Reply.Content}
 		case "markdown":
 			replyBody.Type = 13
-			replyBody.MarkdownMsg = &servertype.MarkdownMsg{Content: req.Reply.Content}
+			replyBody.MarkdownMsg = &messagetype.MarkdownMsg{Content: req.Reply.Content}
 		default:
 			return nil, fmt.Errorf("unsupported reply msgType: %s", req.Reply.MsgType)
 		}
-		originSnap := &servertype.Msg{
+		originSnap := &messagetype.Msg{
 			Type:    1,
-			TextMsg: &servertype.TextMsg{Content: "[消息]"},
+			TextMsg: &messagetype.TextMsg{Content: "[消息]"},
 		}
 		msg.Type = 11
-		msg.ReplyMsg = &servertype.ReplyMsg{
+		msg.ReplyMsg = &messagetype.ReplyMsg{
 			OriginMsgID: req.Reply.OriginMsgID,
 			OriginMsg:   originSnap,
 			ReplyMsg:    replyBody,
@@ -323,7 +323,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("forward content is required")
 		}
 		msg.Type = 12 // 转发消息
-		msg.ForwardMsg = &servertype.ForwardMsg{
+		msg.ForwardMsg = &messagetype.ForwardMsg{
 			Title:    req.Forward.Title,
 			RecordID: req.Forward.RecordID,
 			Count:    req.Forward.Count,
@@ -334,7 +334,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 			return nil, fmt.Errorf("link content is required")
 		}
 		msg.Type = 14 // 链接卡片消息
-		msg.LinkMsg = &servertype.LinkMsg{
+		msg.LinkMsg = &messagetype.LinkMsg{
 			Url:      req.Link.URL,
 			Title:    req.Link.Title,
 			Desc:     req.Link.Desc,
@@ -348,7 +348,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	// 设置 @ 用户列表
 	msg.AtUserIDs = atUserIds
 
-	groupRes, err := server.GetUserGroupIDsApi(l.ctx, nil, &servertype.GetUserGroupIDsReq{UserID: bot.UserID})
+	groupRes, err := relation.GetUserGroupIDsApi(l.ctx, nil, &relationtype.GetUserGroupIDsReq{UserID: bot.UserID})
 	if err != nil || groupRes == nil || len(groupRes.GroupIDs) == 0 {
 		return nil, fmt.Errorf("bot is not in any group")
 	}
@@ -357,7 +357,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 	var lastSendTime int64
 	for _, groupID := range groupRes.GroupIDs {
 		if msg.ReplyMsg != nil {
-			getRes, getErr := server.GetChatMessageApi(l.ctx, nil, &servertype.GetChatMessageReq{
+			getRes, getErr := message.GetChatMessageApi(l.ctx, nil, &messagetype.GetChatMessageReq{
 				ConversationID: "group_" + groupID,
 				MessageID:      msg.ReplyMsg.OriginMsgID,
 			})
@@ -367,7 +367,7 @@ func (l *BotSendLogic) BotSend(req *types.BotSendReq, clientIP string) (resp *ty
 		}
 
 		messageId := fmt.Sprintf("bot_%d_%d", bot.ID, time.Now().UnixNano())
-		chatRes, sendErr := server.SendMsgApi(l.ctx, nil, &servertype.SendMsgReq{
+		chatRes, sendErr := message.SendMsgApi(l.ctx, nil, &messagetype.SendMsgReq{
 			UserID:         bot.UserID,
 			ConversationID: "group_" + groupID,
 			MessageID:      messageId,
