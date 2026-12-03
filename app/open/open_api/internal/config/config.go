@@ -55,10 +55,8 @@ type Config struct {
 	}
 
 	// 以下为开发者控制台面配置。
-	Auth struct {
-		AccessSecret string
-		AccessExpire int
-	}
+	// Auth 本服务签发开发者票（beaver:developer），只用 Developer 槽位。
+	Auth commonconfig.AuthConfigs `json:",optional"`
 	// Domain 对外可访问的主站网关地址（换上传票、拼 webhook 等北向入口）。
 	Domain string
 	// Upload 第三平面：asset 发给本平台的产品凭据（beaver-asset-{本服务}_api，内网直连换票）。

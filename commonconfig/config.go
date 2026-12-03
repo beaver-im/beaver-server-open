@@ -26,6 +26,21 @@ const (
 	AuthClientCredentials = "client_credentials"
 )
 
+// JWTConf 单个外部票种的签名/验签参数。
+// AccessSecret 是密钥，AccessExpire 是签发有效期（秒）；只验票的服务不需要填 AccessExpire。
+type JWTConf struct {
+	AccessSecret string `json:",optional"`
+	AccessExpire int    `json:",optional"`
+}
+
+// AuthConfigs 三类外部票的统一配置槽位。
+// 按票种固定为 User / Developer / Admin，不负责的票种留空；各服务密钥独立、可单独轮换。
+type AuthConfigs struct {
+	User      JWTConf `json:",optional"`
+	Developer JWTConf `json:",optional"`
+	Admin     JWTConf `json:",optional"`
+}
+
 // Endpoint 出站被调方：域名 + 该对端签发的换票凭据。
 type Endpoint struct {
 	BaseURL      string `json:",optional"`
@@ -64,14 +79,14 @@ var (
 	BeaverNotificationSecret string
 	BeaverPlatformSecret     string
 
-	AgentUrl            string
+	AgentUrl         string
 	OpenUrl          string
 	SocialUrl        string
 	DocUrl           string
 	ObservabilityUrl string
 	PushUrl          string
 
-	AgentSecret            string
+	AgentSecret         string
 	OpenSecret          string
 	SocialSecret        string
 	DocSecret           string

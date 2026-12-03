@@ -20,10 +20,10 @@
 package login_public
 
 import (
-	"github.com/beaver-im/beaver-server-open/remote/account"
-	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"time"
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
@@ -94,8 +94,8 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		return nil, errors.New("获取用户信息失败")
 	}
 
-	secretKey := l.svcCtx.Config.Auth.AccessSecret
-	expireHours := l.svcCtx.Config.Auth.AccessExpire / 3600
+	secretKey := l.svcCtx.Config.Auth.Developer.AccessSecret
+	expireHours := l.svcCtx.Config.Auth.Developer.AccessExpire / 3600
 	if expireHours == 0 {
 		expireHours = 12
 	}

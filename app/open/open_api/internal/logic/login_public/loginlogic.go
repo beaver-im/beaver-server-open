@@ -20,11 +20,11 @@
 package login_public
 
 import (
-	"github.com/beaver-im/beaver-server-open/remote/account"
-	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/beaver-im/beaver-server-open/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
 	"time"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
@@ -65,8 +65,8 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginRes, err error
 		return nil, errors.New("用户名或密码错误")
 	}
 
-	secretKey := l.svcCtx.Config.Auth.AccessSecret
-	expireHours := l.svcCtx.Config.Auth.AccessExpire / 3600
+	secretKey := l.svcCtx.Config.Auth.Developer.AccessSecret
+	expireHours := l.svcCtx.Config.Auth.Developer.AccessExpire / 3600
 	if expireHours == 0 {
 		expireHours = 12
 	}
