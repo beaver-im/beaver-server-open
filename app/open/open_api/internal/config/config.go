@@ -38,7 +38,7 @@ type Config struct {
 		Password string
 		Db       int
 	}
-	Etcd string
+	Etcd commonconfig.EtcdConf
 	// RemoteProxy 唯一出站注册表：按团队 → 服务两层登记内网直连地址，不经网关。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
 	// Assertion 北向：用 JWKS 验网关 ES256 断言（iss + kid）。
