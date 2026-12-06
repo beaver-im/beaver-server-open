@@ -12,5 +12,5 @@
   ],
   "chapters": ["01-architecture", "02-layout", "03-contracts", "04-data", "05-build", "06-decisions"],
   "tocExempt": [],
-  "requiredPaths": ["AGENTS.md", "go.mod", "main.go", "app/open/open_api/open.go", "app/open/open_api/open_api.api", "app/open/open_api/api/auth_public.api", "app/open/open_api/api/ws_public.api", "app/open/open_api/internal/svc/servicecontext.go", "app/open/open_api/etc/open.yaml", "app/open/open_models", "database/oauth", "remote", "types/remote", "commonconfig", "template", "deploy/open/docker-compose.yaml", "scripts/check-knowledge.mjs"]
+  "requiredPaths": ["AGENTS.md", "go.mod", "main.go", "app/open/open_api/open.go", "app/open/open_api/open_api.api", "app/open/open_api/api/auth_public.api", "app/open/open_api/api/ws_public.api", "app/open/open_api/internal/svc/servicecontext.go", "app/open/open_api/etc/open.yaml", "app/open/open_models", "database/oauth", "remote", "types/remote", "commonconfig", "template", "deploy/docker/docker-compose.yaml", "deploy/docker/open/open_api.yaml", "deploy/k8s/open.yaml", "scripts/check-knowledge.mjs"]
 }
