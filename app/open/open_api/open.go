@@ -26,6 +26,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/handler"
 	wssvc "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
 	"github.com/beaver-im/beaver-server-open/common/etcd"
 	commonMiddleware "github.com/beaver-im/beaver-server-open/common/middleware/http"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog"
@@ -66,7 +67,7 @@ func main() {
 		}()
 	}
 
-	etcd.DeliveryAddress(c.Etcd.Addrs(), c.Etcd.User, c.Etcd.Pass, c.Name, fmt.Sprintf("%s:%d", c.Host, c.Port), c.AdvertiseHost)
+	etcd.DeliveryAddress(c.Etcd.Addrs(), c.Etcd.User, c.Etcd.Pass, commonconfig.HTTPDiscoveryName(c.Name), fmt.Sprintf("%s:%d", c.Host, c.Port))
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()

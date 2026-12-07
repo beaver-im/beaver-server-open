@@ -14,8 +14,8 @@ Log:
 Etcd:
   Hosts:
   - 127.0.0.1:2379
-  User: beaver
-  Pass: 'beaver123456'
+  User: root
+  Pass: 'root123456'
 Auth:
   Developer:
     AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b

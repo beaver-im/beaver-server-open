@@ -23,11 +23,10 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
-	"os"
 	"strings"
 	"time"
 
-	"github.com/zeromicro/go-zero/core/netx"
+	"github.com/beaver-im/beaver-server-open/commonconfig"
 
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
@@ -91,23 +90,7 @@ func initEtcd(etcdAddrs []string, user, pass string) (*clientv3.Client, error) {
 }
 
 // 注册服务地址到etcd，并设置租约
-// ResolveAdvertiseIP 决定注册到 etcd 的 IP。
-// 优先级：显式 AdvertiseHost > 已配置的监听 host > POD_IP > 网卡探测。
-// 监听仍可保持 0.0.0.0，注册地址则由 POD_IP / AdvertiseHost 显式给出。
-func ResolveAdvertiseIP(host, advertiseHost string) string {
-	if advertiseHost != "" {
-		return advertiseHost
-	}
-	if host != "" && host != "0.0.0.0" {
-		return host
-	}
-	if ip := os.Getenv("POD_IP"); ip != "" {
-		return ip
-	}
-	return netx.InternalIp()
-}
-
-func DeliveryAddress(etcdAddrs []string, user, pass, serviceName, addr, advertiseHost string) {
+func DeliveryAddress(etcdAddrs []string, user, pass, serviceName, addr string) {
 	list := strings.Split(addr, ":")
 	if len(list) != 2 {
 		beaverlog.New("etcd").Error(model.LogMsg{
@@ -116,7 +99,7 @@ func DeliveryAddress(etcdAddrs []string, user, pass, serviceName, addr, advertis
 		})
 		return
 	}
-	ip := ResolveAdvertiseIP(list[0], advertiseHost)
+	ip := commonconfig.ResolveAdvertiseIP(list[0])
 	addr = ip + ":" + list[1]
 
 	client, err := initEtcd(etcdAddrs, user, pass)
@@ -127,7 +110,9 @@ func DeliveryAddress(etcdAddrs []string, user, pass, serviceName, addr, advertis
 		})
 		return
 	}
-	defer client.Close()
+	// client 的生命周期与进程一致：KeepAlive 依赖它持续续约租约。
+	// 此处绝不能 Close，否则注册后立即断连、租约失效并触发无谓的重连窗口。
+	// 真正的断线重连由 keepAliveService -> reconnectEtcd 负责（那里会关闭旧 client 再重建）。
 
 	err = registerServiceWithRetry(client, etcdAddrs, user, pass, serviceName, addr)
 	if err != nil {
@@ -171,7 +156,7 @@ func registerService(client *clientv3.Client, etcdAddrs []string, user, pass, se
 	}
 	beaverlog.New("etcd").Info(model.LogMsg{
 		Text: "上送etcd地址成功",
-		Data: map[string]any{"addr": addr, "leaseID": resp.ID},
+		Data: map[string]any{"serviceName": serviceName, "addr": addr, "leaseID": resp.ID},
 	})
 
 	// 自动续约

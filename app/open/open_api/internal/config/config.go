@@ -38,8 +38,7 @@ type Config struct {
 		Password string
 		Db       int
 	}
-	Etcd          commonconfig.EtcdConf
-	AdvertiseHost string // 注册到 etcd 的广播地址；留空时读 POD_IP，再退回监听 host
+	Etcd commonconfig.EtcdConf
 	// RemoteProxy 唯一出站注册表：按团队 → 服务两层登记内网直连地址，不经网关。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
 	// Assertion 北向：用 JWKS 验网关 ES256 断言（iss + kid）。
