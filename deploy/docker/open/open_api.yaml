@@ -60,7 +60,7 @@ S2S:
       ClientSecret: beaver-s2s-open-relation-256bf11a40d14dfda744da14969a5a1a
     message:
       ClientSecret: beaver-s2s-open-message-256bf11a40d14dfda744da14969a5a1a
-    admin_api:
+    admin:
       ClientSecret: beaver-s2s-open-admin-5e8b2a1f7c9d4e63a0b5f2d8c7e91364
 RocketMQ:
   Addr: 127.0.0.1:9876
