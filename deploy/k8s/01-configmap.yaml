@@ -1,0 +1,88 @@
+# open_api 的 K8s 配置（ConfigMap）。
+#
+# ⚠️ 下面 open_api.yaml 里的占位符不会被任何代码展开：apply 前必须渲染，二选一：
+#   1) 渲染后 apply（推荐，取值来自 02-secret.yaml 里的 Secret）：
+#      set -a; . ./beaver-open.env; set +a
+#      envsubst < 01-configmap.yaml | kubectl apply -f -
+#   2) 把占位符直接换成字面量再 apply（值含明文密钥，勿提交）。
+#
+# 服务发现：open_api 启动即把 <podIP>:21900 注册到 etcd（common/etcd/etcd.go，10s 租约续约），
+# 网关按 etcd 里的 /services/open_api/<addr> 找上游，所以 Etcd 必须指向集群内可达的 etcd。
+# 代码里没有 k8s 原生服务发现开关，这里也不写 core k8s 草稿里的 DISCOVERY_MODE / k8s:// Target。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beaver-open-config
+  namespace: beaver
+data:
+  open_api.yaml: |
+    Name: open
+    Host: 0.0.0.0
+    Port: 21900
+    Mysql:
+      DataSource: ${MYSQL_DSN}
+    Redis:
+      Addr: ${REDIS_ADDR}
+      Password: ${REDIS_PASSWORD}
+      DB: 0
+    Log:
+      Encoding: json
+      TimeFormat: 2006-01-02T15:04:05
+      Stat: false
+    Etcd:
+      Hosts:
+      - ${ETCD_ENDPOINT}
+      User: ${ETCD_USER}
+      Pass: ${ETCD_PASS}
+    Auth:
+      Developer:
+        AccessSecret: ${JWT_OPEN_SECRET}
+        AccessExpire: 3600
+    # 跨仓出站：集群内按 Service 名直连，地址与各仓 deploy/k8s 的 Service 名一致。
+    # ClientSecret 必须与对端 S2S.Clients.open.ClientSecret 逐字相同。
+    RemoteProxy:
+      account:
+        BaseURL: http://account-api:20100
+        ClientSecret: ${S2S_CORE_OPEN}
+      relation:
+        BaseURL: http://relation-api:20200
+        ClientSecret: ${S2S_RELATION_OPEN}
+      message:
+        BaseURL: http://message-api:20300
+        ClientSecret: ${S2S_MESSAGE_OPEN}
+      asset:
+        BaseURL: http://asset-api:20600
+        ClientSecret: ${S2S_ASSET_OPEN}
+      notification:
+        BaseURL: http://notification-api:21000
+        ClientSecret: ${S2S_NOTIFICATION_OPEN}
+      agent:
+        BaseURL: http://agent-api:22300
+        ClientSecret: ${S2S_AGENT_OPEN}
+      office:
+        BaseURL: http://office-api:22400
+        ClientSecret: ${S2S_OFFICE_OPEN}
+    # 北向：验网关 ES256 断言用的 JWKS（公钥材料，可公开）。
+    # 轮换网关密钥时，本文件与 gateway 的 ASSERTION_KID / 私钥三处必须同步。
+    Assertion:
+      Issuer: beaver-gateway
+      JWKS: |
+        {"keys":[{"alg":"ES256","crv":"P-256","kid":"gateway-2026-11","kty":"EC","use":"sig","x":"46Jx5dTVRu4EQsot-rtD1lBS302SYrVJ7EJsHblRtig","y":"wEbsT3a7M4uWO7nZLxM4tHCx9-QN-MnZAOn1jyqC6Zw"}]}
+    # S2S 入站注册表：key 必须是对端 yaml 的 Name，value 必须与对端 RemoteProxy.open.ClientSecret 逐字相同。
+    S2S:
+      Secret: ${S2S_OPEN_INBOUND}
+      Clients:
+        account:
+          ClientSecret: ${S2S_OPEN_ACCOUNT}
+        relation:
+          ClientSecret: ${S2S_OPEN_RELATION}
+        message:
+          ClientSecret: ${S2S_OPEN_MESSAGE}
+        admin_api:
+          ClientSecret: ${S2S_OPEN_ADMIN}
+    RocketMQ:
+      Addr: ${ROCKETMQ_ADDR}
+      AccessKey: ${ROCKETMQ_ACCESS_KEY}
+      SecretKey: ${ROCKETMQ_SECRET_KEY}
+    # 对外可访问的主站网关地址（换上传票、拼机器人 webhook），必须与网关 Ingress 域名一致。
+    Domain: "${OPEN_DOMAIN}"

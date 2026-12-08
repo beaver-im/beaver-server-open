@@ -20,7 +20,8 @@
 | `remote/`、`types/remote/` | A 主体、AI、Doc 出站 | 不引用他仓 model |
 | `commonconfig/` | 出站地址注册表 | A 主体按域直连 |
 | `template/` | goctl 模板 | 从服务目录用 `../../../template` |
-| `deploy/open/` | Docker、yaml、compose | 环境操作需授权 |
+| `deploy/docker/` | Dockerfile、根 compose、按域 yaml、config 规则与 start/stop/update | 环境操作需授权 |
+| `deploy/k8s/` | Kubernetes 清单（namespace / ConfigMap / Secret / Deployment+Service） | 草稿态，apply 前需渲染占位符 |
 | `scripts/check-knowledge.mjs` | 文档只读校验 | 不编译、不测试 |
 | `docs/` | 工程手册与 ADR | 不放需求与流水账 |
 
@@ -29,4 +30,4 @@
 - 加开放接口：`api/<域>.api` → 总入口 import → 生成物 → `internal/logic/<域>/`。
 - 加票据/WS 能力：先读 `auth_public.api`、`ws_public.api` 与 `internal/middleware/`。
 - 加本地表：`app/open/open_models/<域>/` → 根 `main.go -db` 迁移清单。
-- 查启动失败：`open.go` → `config.Config` → `NewServiceContext` → `deploy/open/`。
+- 查启动失败：`open.go` → `config.Config` → `NewServiceContext` → `deploy/docker/open/`。

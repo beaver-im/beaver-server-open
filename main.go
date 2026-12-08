@@ -40,8 +40,8 @@ import (
 
 const (
 	// 本地初始化连接凭据：要连别的实例时自己替换这两行
-	mysqlUser = "root:4N2nyJMrQkNI"
-	mysqlAddr = "43.138.28.65:42718"
+	mysqlUser = "root:123456"
+	mysqlAddr = "127.0.0.1:3306"
 	// openDBName 本仓独占库（开放平台域）
 	openDBName = "beaver_open"
 )
