@@ -117,7 +117,7 @@ rules:
         key: OPEN_SERVER_MESSAGE
         old: "beaver-s2s-open-message-256bf11a40d14dfda744da14969a5a1a"
         new: "REPLACE_ME_S2S_OPEN_04"
-      - name: open 签发给 backend（S2S.Clients.admin_api）
+      - name: open 签发给 backend（S2S.Clients.admin）
         key: OPEN_BACKEND
         old: "beaver-s2s-open-admin-5e8b2a1f7c9d4e63a0b5f2d8c7e91364"
         new: "REPLACE_ME_S2S_OPEN_05"

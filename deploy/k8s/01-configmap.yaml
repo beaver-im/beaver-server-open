@@ -78,7 +78,7 @@ data:
           ClientSecret: ${S2S_OPEN_RELATION}
         message:
           ClientSecret: ${S2S_OPEN_MESSAGE}
-        admin_api:
+        admin:
           ClientSecret: ${S2S_OPEN_ADMIN}
     RocketMQ:
       Addr: ${ROCKETMQ_ADDR}
