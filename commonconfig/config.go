@@ -53,6 +53,7 @@ type Endpoint struct {
 // RemoteProxy 出站注册表：yaml 键 = 对端服务短名。
 type RemoteProxy struct {
 	Account       Endpoint `json:"account,optional"`
+	Auth          Endpoint `json:"auth,optional"` // 鉴权中心：会话注册/作废出站
 	Relation      Endpoint `json:"relation,optional"`
 	Message       Endpoint `json:"message,optional"`
 	Asset         Endpoint `json:"asset,optional"`
@@ -68,6 +69,7 @@ type RemoteProxy struct {
 
 var (
 	BeaverAccountUrl      string
+	BeaverAuthUrl         string
 	BeaverRelationUrl     string
 	BeaverMessageUrl      string
 	BeaverAssetUrl        string
@@ -75,6 +77,7 @@ var (
 	BeaverPlatformUrl     string
 
 	BeaverAccountSecret      string
+	BeaverAuthSecret         string
 	BeaverRelationSecret     string
 	BeaverMessageSecret      string
 	BeaverAssetSecret        string
@@ -99,6 +102,7 @@ var (
 // Load 灌入各对端 BaseURL 与 ClientSecret。
 func Load(p RemoteProxy) {
 	BeaverAccountUrl = p.Account.BaseURL
+	BeaverAuthUrl = p.Auth.BaseURL
 	BeaverRelationUrl = p.Relation.BaseURL
 	BeaverMessageUrl = p.Message.BaseURL
 	BeaverAssetUrl = p.Asset.BaseURL
@@ -106,6 +110,7 @@ func Load(p RemoteProxy) {
 	BeaverPlatformUrl = p.Platform.BaseURL
 
 	BeaverAccountSecret = p.Account.ClientSecret
+	BeaverAuthSecret = p.Auth.ClientSecret
 	BeaverRelationSecret = p.Relation.ClientSecret
 	BeaverMessageSecret = p.Message.ClientSecret
 	BeaverAssetSecret = p.Asset.ClientSecret

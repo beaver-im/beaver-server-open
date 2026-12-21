@@ -54,6 +54,10 @@ rules:
       old: "http://127.0.0.1:20100"
       new: "REPLACE_ME_ADDRESSES_01"
       section: RemoteProxy
+    - name: RemoteProxy.auth auth（鉴权中心）
+      old: "http://127.0.0.1:20190"
+      new: "REPLACE_ME_ADDRESSES_09"
+      section: RemoteProxy
     - name: RemoteProxy.account relation
       old: "http://127.0.0.1:20200"
       new: "REPLACE_ME_ADDRESSES_02"
@@ -100,6 +104,10 @@ rules:
         key: CORE_OPEN
         old: "beaver-s2s-account-open-d20742355d8840ba925d26e055246d96"
         new: "REPLACE_ME_S2S_CORE_01"
+      - name: auth 签发给 open（RemoteProxy.auth，会话注册/作废）
+        key: AUTH_OPEN
+        old: "beaver-s2s-auth-open-3740c907349d7b64673c653412f0b874"
+        new: "REPLACE_ME_S2S_CORE_02"
     open:
       - name: open 入站验票（S2S.Secret）
         key: OPEN

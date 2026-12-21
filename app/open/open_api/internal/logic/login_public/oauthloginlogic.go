@@ -23,7 +23,9 @@ import (
 	"context"
 	"errors"
 	"github.com/beaver-im/beaver-server-open/remote/account"
+	authcli "github.com/beaver-im/beaver-server-open/remote/auth"
 	accounttype "github.com/beaver-im/beaver-server-open/types/remote/account"
+	authremotetype "github.com/beaver-im/beaver-server-open/types/remote/auth"
 	"time"
 
 	oauthmodels "github.com/beaver-im/beaver-server-open/app/open/open_models/oauth"
@@ -100,12 +102,28 @@ func (l *OAuthLoginLogic) OAuthLogin(req *types.OAuthLoginReq) (resp *types.OAut
 		expireHours = 12
 	}
 
+	// 生成会话 ID：签进票面并注册到鉴权中心，同一 (user, portal) 的旧 sid 当场覆盖。
+	sid := jwts.NewSID()
+
 	token, err := jwts.GenToken(jwts.JwtPayLoad{
 		UserID:   userRes.UserInfo.UserID,
 		NickName: userRes.UserInfo.NickName,
+		SID:      sid,
 	}, secretKey, int(expireHours), jwts.AudienceDeveloper)
 	if err != nil {
 		l.logger.Error(model.LogMsg{Text: "生成 token 失败", Data: map[string]interface{}{"err": err.Error()}})
+		return nil, errors.New("服务内部异常")
+	}
+
+	// 注册会话到鉴权中心：网关凭 sid 校验登录态，重新登录/作废准实时生效。
+	if err = authcli.RegisterSessionApi(l.ctx, authremotetype.RegisterSessionReq{
+		SID:      sid,
+		Audience: jwts.AudienceDeveloper,
+		UserID:   userRes.UserInfo.UserID,
+		Group:    "portal",
+		TTL:      int64(expireHours) * 3600,
+	}); err != nil {
+		l.logger.Error(model.LogMsg{Text: "注册开发者门户会话失败", Data: map[string]interface{}{"user_id": userRes.UserInfo.UserID, "err": err.Error()}})
 		return nil, errors.New("服务内部异常")
 	}
 

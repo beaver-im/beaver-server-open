@@ -25,6 +25,7 @@ import (
 	"github.com/beaver-im/beaver-server-open/remote/relation"
 	"github.com/beaver-im/beaver-server-open/remote/message"
 	"github.com/beaver-im/beaver-server-open/remote/account"
+	authcli "github.com/beaver-im/beaver-server-open/remote/auth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/config"
 	oauthmiddle "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middle/oauth"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/middleware"
@@ -73,6 +74,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// fail-closed：open 用到 A 主体五个域，解析后地址缺一就别启动（换票也走 account）。
 	beaverAddrs := []struct{ name, addr string }{
 		{"account", commonconfig.BeaverAccountUrl},
+		{"auth", commonconfig.BeaverAuthUrl},
 		{"relation", commonconfig.BeaverRelationUrl},
 		{"message", commonconfig.BeaverMessageUrl},
 		{"asset", commonconfig.BeaverAssetUrl},
@@ -85,6 +87,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	}
 
 	account.Init(c.Name)
+	authcli.Init(c.Name)
 	message.Init(c.Name)
 	relation.Init(c.Name)
 	asset.Init(c.Name)

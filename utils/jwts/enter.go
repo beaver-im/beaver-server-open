@@ -20,6 +20,8 @@
 package jwts
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"time"
 
 	"github.com/golang-jwt/jwt/v4"
@@ -37,6 +39,14 @@ type JwtPayLoad struct {
 	NickName string `json:"nickName"`
 	UserID   string `json:"userId"`
 	DeviceID string `json:"deviceId"` // 绑定的物理设备唯一标识 (GUID)
+	SID      string `json:"sid"`      // 会话 ID：网关验签后凭它查鉴权中心，作废准实时生效
+}
+
+// NewSID 生成会话 ID（16 字节随机 hex）。登录签票时生成，同时注册到鉴权中心。
+func NewSID() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
 }
 
 type CustomClaims struct {
