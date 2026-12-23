@@ -18,7 +18,6 @@ Etcd:
   Pass: 'root123456'
 Auth:
   Developer:
-    AccessSecret: beaver-jwt-open-089b1407d2b0408dbef868f651750d4b
     AccessExpire: 3600
 # RemoteProxy 按服务扁平登记：每个对端各自一把 ClientSecret（issuer-caller）。
 RemoteProxy:

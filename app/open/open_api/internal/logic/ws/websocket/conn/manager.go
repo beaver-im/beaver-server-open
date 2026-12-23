@@ -1,18 +1,18 @@
 /*
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-server
  * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -22,10 +22,10 @@ package conn
 import (
 	"sync"
 
-	"github.com/beaver-im/beaver-server-open/common/wsEnum/wsCommandConst"
-	type_struct "github.com/beaver-im/beaver-server-open/types/ws/types"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/delivery"
 	beaverlog "github.com/beaver-im/beaver-server-open/utils/beaverlog"
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
+	"github.com/go-redis/redis"
 )
 
 var logger = beaverlog.New("open_ws_conn")
@@ -95,7 +95,7 @@ func Unregister(digitalID, addr string) {
 	}
 }
 
-// IsOnline 判断数字伙伴当前是否有活跃连接（供事件生产侧判断投递方式）
+// IsOnline 判断数字伙伴当前是否有活跃连接（webhook 回调据此让位于长连接通道）。
 func IsOnline(digitalID string) bool {
 	BotWsMapMutex.RLock()
 	defer BotWsMapMutex.RUnlock()
@@ -104,9 +104,12 @@ func IsOnline(digitalID string) bool {
 	return ok && len(info.WsClientMap) > 0
 }
 
-// SendMsgToDigital 把事件推送给指定数字伙伴的所有活跃连接。
-// 先在读锁下收集目标连接，再释放锁后发送，避免在锁内写 WebSocket。
-func SendMsgToDigital(digitalID string, command wsCommandConst.Command, content type_struct.WsContent) {
+// PushPending 把该数字伙伴未确认的待投递事件按 seq 顺序推送到本机持有的所有活跃连接。
+//
+// 这是可靠投递的统一下发入口：MQ 事件入队后、以及重连注册后都调用它。
+// 先在读锁下收集目标连接并释放锁，再逐连接拉取 pending 并推送，避免在锁内做 Redis/WS IO。
+// 离线时（无连接）不消费 pending，事件留在 Redis 等待重连补推。
+func PushPending(digitalID string, rdb *redis.Client) {
 	BotWsMapMutex.RLock()
 	var targets []*Client
 	if info, ok := BotOnlineWsMap[digitalID]; ok {
@@ -117,11 +120,17 @@ func SendMsgToDigital(digitalID string, command wsCommandConst.Command, content 
 	BotWsMapMutex.RUnlock()
 
 	for _, client := range targets {
-		if err := client.SafeSend(command, content); err != nil {
+		frames, err := delivery.PendingAfter(rdb, digitalID, client.LastSentSeq(), delivery.MaxReplay)
+		if err != nil {
 			logger.Error(model.LogMsg{
-				Text: "推送事件给机器人失败",
+				Text: "拉取机器人待投递事件失败",
 				Data: map[string]any{"digitalId": digitalID, "err": err.Error()},
 			})
+			continue
 		}
+		if len(frames) == 0 {
+			continue
+		}
+		client.SendDeliveryFrames(frames, logger, digitalID)
 	}
 }

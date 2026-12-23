@@ -390,12 +390,22 @@ type DigitalMcpItem struct {
 	Tools       string `json:"tools,optional"` // 工具清单 JSON
 }
 
+type DigitalResource struct {
+	URL      string `json:"url,optional"`
+	FileName string `json:"fileName,optional"`
+	Size     int64  `json:"size,optional"`
+	MimeType string `json:"mimeType,optional"`
+	Title    string `json:"title,optional"`
+	Desc     string `json:"desc,optional"`
+	ImageURL string `json:"imageUrl,optional"`
+}
+
 type DigitalSendMessageReq struct {
-	UserID         string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
-	ConversationID string `json:"conversationId"`
-	MsgType        string `json:"msgType"` // text / markdown
-	Content        string `json:"content"`
-	ReplyMsgID     string `json:"replyMsgId,optional"`
+	ConversationID string           `json:"conversationId"`
+	MsgType        string           `json:"msgType"` // text / markdown / image / file / link
+	Content        string           `json:"content,optional"`
+	Resource       *DigitalResource `json:"resource,optional"`
+	ReplyMsgID     string           `json:"replyMsgId,optional"`
 }
 
 type DigitalSendMessageRes struct {
@@ -722,8 +732,9 @@ type OAuthLoginRes struct {
 }
 
 type OpenWsReq struct {
-	DigitalKey string `form:"digitalKey"`
-	Ticket     string `form:"ticket"`
+	DigitalKey  string `form:"digitalKey"`
+	Ticket      string `form:"ticket"`
+	LastEventId string `form:"lastEventId,optional"` // 重连补推游标：最后确认的传输层 seq
 }
 
 type OpenWsRes struct {

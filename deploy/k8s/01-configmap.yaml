@@ -36,7 +36,6 @@ data:
       Pass: ${ETCD_PASS}
     Auth:
       Developer:
-        AccessSecret: ${JWT_OPEN_SECRET}
         AccessExpire: 3600
     # 跨仓出站：集群内按 Service 名直连，地址与各仓 deploy/k8s 的 Service 名一致。
     # ClientSecret 必须与对端 S2S.Clients.open.ClientSecret 逐字相同。

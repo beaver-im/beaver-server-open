@@ -8,12 +8,14 @@ syntax = "v1"
 //   ticket = POST /beaver-open/api/open/auth_public/v1/token 换得的 accessToken
 //   服务端据 digitalKey 加载 OpenDigital（runtime=external），连接代表该数字伙伴
 //
-// 回复统一走 OAPI POST /beaver-open/api/open/agent/v1/send_message，不走本连接。
+// 回复统一走 OAPI POST /beaver-open/api/open/agent_public/v1/send_message，不走本连接。
 
 type (
 	OpenWsReq {
 		DigitalKey string `form:"digitalKey"`
 		Ticket string `form:"ticket"`
+		// 重连补推游标：客户端最后确认处理的传输层 seq（ACK messageId），缺省从头补推
+		LastEventId string `form:"lastEventId,optional"`
 	}
 
 	OpenWsRes {

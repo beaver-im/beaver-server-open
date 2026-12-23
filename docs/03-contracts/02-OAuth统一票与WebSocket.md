@@ -26,7 +26,7 @@ GET /beaver-open/api/open/ws_public/v1/connect?digitalKey=...&ticket=...
 `ticket` 来自统一换票端点。服务端按 digitalKey 加载外部数字伙伴并校验连接归属；回复不走 WS，统一调用：
 
 ```text
-POST /beaver-open/api/open/agent/v1/send_message
+POST /beaver-open/api/open/agent_public/v1/send_message
 ```
 
 Ticket 放 query 会增加日志、代理和浏览器历史暴露风险；现有契约变更需同时评估网关脱敏、访问日志和客户端兼容，不得把完整票据写入日志。
