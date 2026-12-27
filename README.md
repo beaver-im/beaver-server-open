@@ -2,8 +2,8 @@
 
 > 开发与 AI 协作请先读 [中文工程手册](docs/README.md) 与 [AGENTS.md](AGENTS.md)：`.api` 是 HTTP 契约事实源，先改 `app/open/open_api/api/*.api`，再用本仓 `template/` 生成 handler/routes/types。
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.5-blue.svg)](VERSION)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-3.1.5-blue.svg)](VERSION)
 [![Go](https://img.shields.io/badge/go-1.26.8-blue.svg)](https://golang.org/)
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
@@ -12,7 +12,7 @@
 
 独立可选增值服务：本仓属于 `beaver-server-package` 下的可选扩展服务；核心仓 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即可形成完整 IM 闭环，未部署本服务时核心 IM 仍可正常使用。
 
-**当前版本：[3.0.5](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 为准）
+**当前版本：[3.1.0](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 为准）
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -139,7 +139,7 @@ goctl api go -api open_api.api -dir . --home ../../../template
 
 ## 开源协议与免责声明
 
-本项目基于 [MIT](LICENSE) 协议开源，详见 [LICENSE](LICENSE)。
+本项目基于 [Apache-2.0](LICENSE) 协议开源，详见 [LICENSE](LICENSE)。
 
 - 闭源自用商用、二次开源均可免费，但须保留根目录 `LICENSE` 与源码版权注释，上线前端须保留「基于 海狸 IM (Beaver IM)」署名
 - 闭源交付第三方、去掉署名或对外 SaaS 收费运营请采购商业授权

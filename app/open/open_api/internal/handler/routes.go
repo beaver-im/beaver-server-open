@@ -31,25 +31,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				{
 					// 将 Digital 加入群
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/agent/v1/add_to_group",
+					Path:    "/beaver-open/api/open/agent_public/v1/add_to_group",
 					Handler: agent.AddDigitalToGroupHandler(serverCtx),
 				},
 				{
 					// 获取 Digital 自身信息
 					Method:  http.MethodGet,
-					Path:    "/beaver-open/api/open/agent/v1/info",
+					Path:    "/beaver-open/api/open/agent_public/v1/info",
 					Handler: agent.GetDigitalInfoHandler(serverCtx),
 				},
 				{
 					// 将 Digital 从群移除
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/agent/v1/remove_from_group",
+					Path:    "/beaver-open/api/open/agent_public/v1/remove_from_group",
 					Handler: agent.RemoveDigitalFromGroupHandler(serverCtx),
 				},
 				{
 					// Digital 发送消息到 IM 会话
 					Method:  http.MethodPost,
-					Path:    "/beaver-open/api/open/agent/v1/send_message",
+					Path:    "/beaver-open/api/open/agent_public/v1/send_message",
 					Handler: agent.DigitalSendMessageHandler(serverCtx),
 				},
 			}...,

@@ -1,18 +1,18 @@
 /*
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-server
  * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -34,10 +34,11 @@ import (
 	"github.com/beaver-im/beaver-server-open/utils/beaverlog/model"
 
 	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/delivery"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 )
 
-// MqConsumerLogic 消费 IM 事件并推送给在线机器人连接。
+// MqConsumerLogic 消费 IM 事件，持久化到待投递队列并推送给机器人长连接。
 //
 // 事件由 chat_rpc 在消息落库后投递到 TopicRealtimeBot，payload 形如：
 //
@@ -89,16 +90,6 @@ func (l *MqConsumerLogic) StartConsumer() error {
 			return nil
 		}
 
-		// 本实例没有该机器人的连接：直接丢弃。
-		// 长连接模式下「没连上」即「对方离线」，事件不补推（重连后由机器人自己拉取）。
-		if !ws_conn.IsOnline(targetID) {
-			l.logger.Info(model.LogMsg{
-				Text: "机器人当前无连接事件已丢弃",
-				Data: map[string]any{"digitalId": targetID},
-			})
-			return nil
-		}
-
 		command, err := payloadString(msg.Payload, "command")
 		if err != nil {
 			l.logger.Error(model.LogMsg{Text: "机器人事件缺少字段", Data: map[string]any{"field": "command", "err": err.Error()}})
@@ -128,6 +119,14 @@ func (l *MqConsumerLogic) StartConsumer() error {
 			return err
 		}
 
+		// event_id 来自标准事件信封（与业务消息 ID 一致），用于广播消费多实例去重
+		eventID := ""
+		if bodyMap, ok := body.(map[string]interface{}); ok {
+			if v, ok := bodyMap["event_id"].(string); ok {
+				eventID = v
+			}
+		}
+
 		content := type_struct.WsContent{
 			Timestamp: time.Now().UnixMilli(),
 			Data: type_struct.WsData{
@@ -138,7 +137,21 @@ func (l *MqConsumerLogic) StartConsumer() error {
 			},
 		}
 
-		ws_conn.SendMsgToDigital(targetID, wsCommandConst.Command(command), content)
+		// 1. 事件先持久化到 Redis 待投递队列（幂等），离线不再丢弃
+		seq, _, err := delivery.Enqueue(l.svcCtx.Redis, targetID, eventID, wsCommandConst.Command(command), content)
+		if err != nil {
+			l.logger.Error(model.LogMsg{
+				Text: "机器人事件入队失败",
+				Data: map[string]any{"digitalId": targetID, "eventId": eventID, "err": err.Error()},
+			})
+			return err // 交还 MQ 重试（入队幂等）
+		}
+		if seq == 0 {
+			return nil // 重复事件，已入队过
+		}
+
+		// 2. 若本机持有该机器人连接，按游标推送未确认事件；离线则留在队列等待重连补推
+		ws_conn.PushPending(targetID, l.svcCtx.Redis)
 		return nil
 	}
 
@@ -153,6 +166,9 @@ func (l *MqConsumerLogic) StartConsumer() error {
 		l.logger.Error(model.LogMsg{Text: "启动机器人事件消费者失败", Data: map[string]any{"err": err.Error()}})
 		return err
 	}
+
+	// 启动 webhook 回调投递器（与长连接互补，服务无长连接的 external 智能体）
+	l.StartCallbackDispatcher()
 
 	l.logger.Info(model.LogMsg{Text: "机器人事件消费者启动成功"})
 	return nil

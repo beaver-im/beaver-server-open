@@ -20,7 +20,7 @@ func GetTokenApi(ctx context.Context, clientID, clientSecret string) (string, in
 	form.Set("client_id", clientID)
 	form.Set("client_secret", clientSecret)
 
-	out, err := ajax.PostForm[remotetype.OAuthFormTokenResponse](ctx, commonconfig.DocUrl+"/beaver-doc/api/doc/machine/v1/token", nil, form)
+	out, err := ajax.PostForm[remotetype.OAuthFormTokenResponse](ctx, commonconfig.DocUrl+"/beaver-online/api/doc/machine/v1/token", nil, form)
 	if err != nil {
 		return "", 0, fmt.Errorf("换票失败: %w", err)
 	}

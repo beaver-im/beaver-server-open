@@ -54,6 +54,10 @@ rules:
       old: "http://127.0.0.1:20100"
       new: "REPLACE_ME_ADDRESSES_01"
       section: RemoteProxy
+    - name: RemoteProxy.auth auth（鉴权中心）
+      old: "http://127.0.0.1:20190"
+      new: "REPLACE_ME_ADDRESSES_09"
+      section: RemoteProxy
     - name: RemoteProxy.account relation
       old: "http://127.0.0.1:20200"
       new: "REPLACE_ME_ADDRESSES_02"
@@ -87,19 +91,16 @@ rules:
       old: '{"keys":[{"alg":"ES256","crv":"P-256","kid":"gateway-2026-11","kty":"EC","use":"sig","x":"46Jx5dTVRu4EQsot-rtD1lBS302SYrVJ7EJsHblRtig","y":"wEbsT3a7M4uWO7nZLxM4tHCx9-QN-MnZAOn1jyqC6Zw"}]}'
       new: "REPLACE_ME_ASSERTION_01"
 
-  jwt:
-    - name: JWT 开放平台开发者票（本服务签发、网关 AuthOpen 验票）
-      key: JWT_OPEN
-      section: Auth
-      old: "beaver-jwt-open-089b1407d2b0408dbef868f651750d4b"
-      new: "REPLACE_ME_JWT_01"
-
   s2s:
     core:
       - name: core 签发给 open（RemoteProxy.account）
         key: CORE_OPEN
         old: "beaver-s2s-account-open-d20742355d8840ba925d26e055246d96"
         new: "REPLACE_ME_S2S_CORE_01"
+      - name: auth 签发给 open（RemoteProxy.auth，会话注册/作废）
+        key: AUTH_OPEN
+        old: "beaver-s2s-auth-open-3740c907349d7b64673c653412f0b874"
+        new: "REPLACE_ME_S2S_CORE_02"
     open:
       - name: open 入站验票（S2S.Secret）
         key: OPEN
@@ -117,7 +118,7 @@ rules:
         key: OPEN_SERVER_MESSAGE
         old: "beaver-s2s-open-message-256bf11a40d14dfda744da14969a5a1a"
         new: "REPLACE_ME_S2S_OPEN_04"
-      - name: open 签发给 backend（S2S.Clients.admin_api）
+      - name: open 签发给 backend（S2S.Clients.admin）
         key: OPEN_BACKEND
         old: "beaver-s2s-open-admin-5e8b2a1f7c9d4e63a0b5f2d8c7e91364"
         new: "REPLACE_ME_S2S_OPEN_05"

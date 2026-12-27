@@ -1,7 +1,7 @@
 # Beaver Server Open — Beaver IM Open Platform Service
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.5-blue.svg)](VERSION)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-3.1.5-blue.svg)](VERSION)
 [![Go](https://img.shields.io/badge/go-1.26.8-blue.svg)](https://golang.org/)
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ Group](https://img.shields.io/badge/QQ-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
@@ -10,7 +10,7 @@ Single-process Go-Zero service (`open_api`) hosting Open APIs, developer portal 
 
 Optional Value-Added Service: This repository is an independent, optional add-on under `beaver-server-package`. The core [beaver-server](https://github.com/beaver-im/beaver-server) is a self-contained IM closed loop—core IM works normally without deploying this service.
 
-**Current version: [3.0.5](VERSION)** (see [`VERSION`](VERSION))
+**Current version: [3.1.0](VERSION)** (see [`VERSION`](VERSION))
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -139,7 +139,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License & Legal Disclaimer
 
-Licensed under the [MIT License](LICENSE). See [LICENSE](LICENSE) and [LEGAL.md](LEGAL.md) for attribution and commercial licensing details.
+Licensed under the [Apache-2.0 License](LICENSE). See [LICENSE](LICENSE) and [LEGAL.md](LEGAL.md) for attribution and commercial licensing details.
 
 Contact: [751135385@qq.com](mailto:751135385@qq.com)
 

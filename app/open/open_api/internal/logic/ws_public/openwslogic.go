@@ -1,18 +1,18 @@
 /*
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-server
  * https://github.com/beaver-im/beaver-server
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -30,6 +30,7 @@ import (
 	ws "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket"
 	ws_auth "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/auth"
 	ws_conn "github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/conn"
+	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/delivery"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/logic/ws/websocket/heartbeat"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/svc"
 	"github.com/beaver-im/beaver-server-open/app/open/open_api/internal/types"
@@ -86,6 +87,8 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 
 	client := ws_conn.NewClient(wsConn)
 	addr := wsConn.RemoteAddr().String()
+	// 重连游标：客户端最后确认处理的 seq，用于按序补推离线期间未确认的事件
+	client.SetLastSentSeq(delivery.ParseCursor(req.LastEventId))
 
 	// 4. 注册到独立注册表（key = digitalId），同一机器人重复建连会踢掉旧连接
 	if kicked := ws_conn.Register(identity.DigitalID, client); kicked > 0 {
@@ -97,11 +100,23 @@ func (l *OpenWsLogic) OpenWs(req *types.OpenWsReq, w http.ResponseWriter, r *htt
 	l.logger.Info(model.LogMsg{
 		Text: "机器人长连接已建立",
 		Data: map[string]any{
-			"digitalKey": identity.DigitalKey,
-			"digitalId":  identity.DigitalID,
-			"remoteAddr": addr,
+			"digitalKey":  identity.DigitalKey,
+			"digitalId":   identity.DigitalID,
+			"remoteAddr":  addr,
+			"lastEventId": req.LastEventId,
 		},
 	})
+
+	// 4.5 对账累计 ACK（防止上次连接的 ACK 帧丢失导致队列残留），再补推未确认事件
+	if req.LastEventId != "" {
+		if err := delivery.Ack(l.svcCtx.Redis, identity.DigitalID, req.LastEventId); err != nil {
+			l.logger.Error(model.LogMsg{
+				Text: "重连对账ACK失败",
+				Data: map[string]any{"digitalId": identity.DigitalID, "lastEventId": req.LastEventId, "err": err.Error()},
+			})
+		}
+	}
+	ws_conn.PushPending(identity.DigitalID, l.svcCtx.Redis)
 
 	defer func() {
 		_ = wsConn.Close()
